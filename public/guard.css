@@ -1,0 +1,20 @@
+/*!
+ * Ace Solar Energy website
+ * Designed and built by Umer Masood Studio, Islamabad
+ * https://umermasood.com | hello@umermasood.com
+ * Copyright (c) 2026 Umer Masood Studio. Delivered to Ace Solar Energy (SMC-Pvt) Ltd;
+ * use of the code is as set out in the Investment Plan. See NOTICE.md.
+ */
+/* Copy guard for the private preview (Umer, 9 Nov 2026). Public pages only. */
+html, body, body * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+img, video, canvas, svg { -webkit-user-drag: none; user-drag: none; }
+@media print {
+  body { display: none !important; }
+  html::after { content: "This page cannot be printed."; display: block; padding: 40px; font: 600 18px system-ui, sans-serif; color: #000; }
+}
+/* Watermark (Umer, 9 Nov 2026): visible on screen and in any screenshot; never blocks clicks. */
+.pv-wm { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='300'%3E%3Cg transform='rotate(-24 230 150)' font-family='system-ui,Segoe UI,Arial,sans-serif' font-size='17' font-weight='600' letter-spacing='2' text-anchor='middle'%3E%3Ctext x='230' y='140' fill='rgba(255,255,255,.14)' stroke='rgba(0,0,0,.13)' stroke-width='.8'%3EPRIVATE PREVIEW%3C/text%3E%3Ctext x='230' y='164' fill='rgba(255,255,255,.14)' stroke='rgba(0,0,0,.13)' stroke-width='.8' font-size='13'%3EUmer Masood Studio%3C/text%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat; }
+@media print { .pv-wm { display: none; } }

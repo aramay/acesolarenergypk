@@ -1,0 +1,200 @@
+<!doctype html>
+<!--
+  Ace Solar Energy website
+  Designed and built by Umer Masood Studio, Islamabad
+  https://umermasood.com | hello@umermasood.com
+  Copyright (c) 2026 Umer Masood Studio. Delivered to Ace Solar Energy (SMC-Pvt) Ltd;
+  use of the code is as set out in the Investment Plan. See NOTICE.md.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Umer Masood Studio">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ace Solar | Website Dashboard</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="img/ace-logo.png">
+<script>(function(){var t;try{t=localStorage.getItem('ace-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t)})();</script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@24,500,0..1&display=block" rel="stylesheet">
+<link rel="stylesheet" href="admin.css?v=20261105000200">
+</head>
+<body>
+<!-- Sign in -->
+<div class="login" id="login">
+  <button class="theme-sw" type="button" role="switch" aria-checked="false" aria-label="Light mode" title="Switch to light mode"><span class="knob" aria-hidden="true"></span><span class="ms t-sun" aria-hidden="true">light_mode</span><span class="ms t-moon" aria-hidden="true">dark_mode</span></button>
+  <form class="login-card" id="loginForm">
+    <img data-logo src="img/ace-logo-light.png" alt="Ace Solar Energy" width="170" height="65">
+    <h1>Website dashboard</h1>
+    <p>Sign in to manage enquiries, prices, projects and contact details.</p>
+    <label for="user">Username</label>
+    <input id="user" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    <label for="pass">Password</label>
+    <div class="pass-wrap"><input id="pass" type="password" autocomplete="current-password" required><button type="button" class="eye" id="eye" aria-label="Show password"><span class="ms">visibility</span></button></div>
+    <p class="err" id="loginErr" hidden></p>
+    <button class="btn red big" type="submit">Sign in <span class="ms">arrow_forward</span></button>
+    <a class="back" href="./"><span class="ms">arrow_back</span>Back to website</a>
+  </form>
+</div>
+
+<div class="app" id="app" hidden>
+  <aside class="side">
+    <div class="side-top"><img class="logo" data-logo src="img/ace-logo-light.png" alt="Ace Solar Energy" width="140" height="53"><div class="side-row"><span class="side-tag">Dashboard</span><button class="theme-sw" type="button" role="switch" aria-checked="false" aria-label="Light mode" title="Switch to light mode"><span class="knob" aria-hidden="true"></span><span class="ms t-sun" aria-hidden="true">light_mode</span><span class="ms t-moon" aria-hidden="true">dark_mode</span></button></div></div>
+    <nav class="tabs" aria-label="Dashboard sections">
+      <button data-v="home" aria-current="page"><span class="ms">space_dashboard</span><span>Overview</span></button>
+      <button data-v="leads"><span class="ms">inbox</span><span>Enquiries</span><i class="badge" id="navLeads" hidden></i></button>
+      <button data-v="packages"><span class="ms">sell</span><span>Packages</span></button>
+      <button data-v="projects"><span class="ms">photo_library</span><span>Projects</span></button>
+      <button data-v="contact"><span class="ms">contact_phone</span><span>Contact</span></button>
+      <button data-v="sheet"><span class="ms">table_view</span><span>Sheets</span></button>
+      <button data-v="team"><span class="ms">group</span><span>Team</span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="me" id="me"></div>
+      <a class="side-link" href="./" target="_blank" rel="noopener"><span class="ms">open_in_new</span>View website</a>
+      <button class="side-link" id="logout" type="button"><span class="ms">logout</span>Sign out</button>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="mobile-top"><img data-logo src="img/ace-logo-light.png" alt="Ace Solar Energy" width="100" height="38"><div class="vh-r"><button class="theme-sw" type="button" role="switch" aria-checked="false" aria-label="Light mode" title="Switch to light mode"><span class="knob" aria-hidden="true"></span><span class="ms t-sun" aria-hidden="true">light_mode</span><span class="ms t-moon" aria-hidden="true">dark_mode</span></button><a class="icon-btn" href="./" target="_blank" rel="noopener" aria-label="View website"><span class="ms">open_in_new</span></a><button class="icon-btn" id="logout2" type="button" aria-label="Sign out"><span class="ms">logout</span></button></div></div>
+
+    <!-- Overview -->
+    <section class="view" data-view="home">
+      <header class="vh"><div><h1 id="hello">Welcome back</h1><p class="muted">Here is what is happening on your website.</p></div></header>
+      <div class="stats" id="homeStats"></div>
+      <div class="cols">
+        <div class="card">
+          <div class="card-h"><h2>Latest enquiries</h2><button class="link" data-go="leads">See all <span class="ms">arrow_forward</span></button></div>
+          <div id="homeLeads"></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Quick actions</h2></div>
+          <div class="quick">
+            <button data-go="packages"><span class="ms">sell</span><b>Update prices</b><span>Packages and lithium suites</span></button>
+            <button data-go="projects"><span class="ms">add_photo_alternate</span><b>Add a project</b><span>Show new installations</span></button>
+            <button data-go="contact"><span class="ms">schedule</span><b>Change hours</b><span>Phones, email, address</span></button>
+            <button data-go="sheet"><span class="ms">table_view</span><b>Google Sheet</b><span id="quickSheet">Where enquiries are saved</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Enquiries -->
+    <section class="view" data-view="leads" hidden>
+      <header class="vh"><div><h1>Enquiries</h1><p class="muted">Survey requests from the website. Every one is also saved in your Google Sheet.</p></div>
+        <div class="vh-r"><div class="search"><span class="ms">search</span><input id="leadSearch" placeholder="Search name, phone or area" aria-label="Search enquiries"></div></div></header>
+      <div class="chips" id="statusFilter" role="group" aria-label="Filter by status"></div>
+      <div class="chips" id="leadFilter" role="group" aria-label="Filter by solution"><button class="on" data-f="">All</button><button data-f="On-Grid">On-Grid</button><button data-f="Hybrid">Hybrid</button><button data-f="Off-Grid">Off-Grid</button><button data-f="Captive">Captive</button></div>
+      <div class="card flush"><div id="leadList"></div></div>
+    </section>
+
+    <!-- Packages -->
+    <section class="view" data-view="packages" hidden>
+      <header class="vh"><div><h1>Packages and prices</h1><p class="muted">What visitors see in the Solar Packages pop-up. Prices are in PKR.</p></div>
+        <div class="vh-r"><button class="btn ghost" id="addPkg" type="button"><span class="ms">add</span>Add package</button></div></header>
+      <div class="chips" id="pkgSeg" role="group" aria-label="Solution"><button class="on" data-p="ongrid">On-Grid</button><button data-p="hybrid">Hybrid</button><button data-p="storage">Lithium suites</button><button data-p="offgrid">Off-Grid</button><button data-p="captive">Captive</button></div>
+      <div id="pkgList" class="stack"></div>
+    </section>
+
+    <!-- Projects -->
+    <section class="view" data-view="projects" hidden>
+      <header class="vh"><div><h1>Projects</h1><p class="muted">Shown in the projects strip on your home page, in this order.</p></div>
+        <div class="vh-r"><button class="btn ghost" id="addProj" type="button"><span class="ms">add</span>Add project</button></div></header>
+      <div id="projList" class="proj-grid"></div>
+    </section>
+
+    <!-- Contact -->
+    <section class="view" data-view="contact" hidden>
+      <header class="vh"><div><h1>Contact details</h1><p class="muted">Used in the top bar, menu, office section, footer and the WhatsApp and call buttons.</p></div></header>
+      <div class="card">
+        <h2 class="sub-h">Phone and messaging</h2>
+        <div class="grid2">
+          <div class="field"><label for="cPhone1">Main phone</label><input id="cPhone1" data-phone="0" inputmode="tel"></div>
+          <div class="field"><label for="cPhone2">Second phone</label><input id="cPhone2" data-phone="1" inputmode="tel"></div>
+          <div class="field"><label for="cWa">WhatsApp number</label><input id="cWa" data-k="whatsapp" inputmode="tel"><p class="hint">With country code, no spaces. Example: 923340555295</p></div>
+          <div class="field"><label for="cEmail">Email</label><input id="cEmail" type="email" data-k="email"></div>
+        </div>
+        <h2 class="sub-h">Office</h2>
+        <div class="grid2">
+          <div class="field"><label for="cCompany">Company name</label><input id="cCompany" data-k="company"></div>
+          <div class="field"><label for="cHours">Working hours</label><input id="cHours" data-k="hours"></div>
+          <div class="field span2"><label for="cAddr">Head office address</label><input id="cAddr" data-k="address"></div>
+          <div class="field span2"><label for="cMap">Map location</label><input id="cMap" data-k="mapQuery"><p class="hint">The place name Google Maps should pin, for example "ACE Solar Energy, Naval Anchorage, Islamabad".</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Google Sheet -->
+    <section class="view" data-view="sheet" hidden>
+      <header class="vh"><div><h1>Google Sheets</h1><p class="muted">Every survey request is added as a new row in this sheet.</p></div><span class="status" id="sheetStatus"></span></header>
+      <div class="card">
+        <div class="grid2">
+          <div class="field span2"><label for="sheetUrl">Google Sheet link</label><input id="sheetUrl" placeholder="https://docs.google.com/spreadsheets/d/..."><p class="hint">Copy it from your browser's address bar while the sheet is open.</p></div>
+          <div class="field"><label for="sheetTab">Tab name</label><input id="sheetTab" placeholder="Website Leads"><p class="hint">Created automatically if it doesn't exist.</p></div>
+        </div>
+        <div class="row-btns"><button class="btn red" id="saveSheet" type="button"><span class="ms">save</span>Save sheet</button><button class="btn ghost" id="testSheet" type="button"><span class="ms">send</span>Send a test row</button><a class="btn ghost" id="openSheet" target="_blank" rel="noopener"><span class="ms">open_in_new</span>Open sheet</a></div>
+      </div>
+      <div class="card tip"><span class="ms">lightbulb</span><div><b>Starting a new sheet?</b><p>Create it in Google Sheets, share it with the Google account that runs the website connection, paste its link above and save. The next enquiry goes to the new sheet.</p></div></div>
+    </section>
+    <!-- Team: role-based access -->
+    <section class="view" data-view="team" hidden>
+      <header class="vh"><div><h1>Team</h1><p class="muted">Give staff their own sign-in and choose exactly what each person can see and change.</p></div>
+        <div class="vh-r"><button class="btn red" id="addUser" type="button"><span class="ms">person_add</span>Add team member</button></div></header>
+      <div class="card" id="userForm" hidden>
+        <div class="card-h"><h2 id="ufTitle">Add team member</h2><button class="icon-btn" id="ufClose" type="button" aria-label="Close"><span class="ms">close</span></button></div>
+        <div class="grid2">
+          <div class="field"><label for="ufName">Full name</label><input id="ufName" autocomplete="off"></div>
+          <div class="field"><label for="ufUser">Username</label><input id="ufUser" autocomplete="off" autocapitalize="none" spellcheck="false"><p class="hint">3 to 30 characters: letters, numbers, dot, dash or underscore.</p></div>
+          <div class="field"><label for="ufPass">Password</label><input id="ufPass" type="text" autocomplete="new-password"><p class="hint" id="ufPassHint">At least 8 characters. Share it with them privately.</p></div>
+          <div class="field"><label>Role</label><div class="seg2" id="ufRole" role="radiogroup" aria-label="Role"><button type="button" data-r="staff" role="radio" aria-checked="true"><b>Staff</b><span>Only the areas you tick</span></button><button type="button" data-r="admin" role="radio" aria-checked="false"><b>Admin</b><span>Everything, including Team</span></button></div></div>
+        </div>
+        <h2 class="sub-h">What this person can access</h2>
+        <div class="perms" id="ufPerms"></div>
+        <label class="switch"><input type="checkbox" id="ufActive" checked><span></span>Account active</label>
+        <p class="err" id="ufErr" hidden></p>
+        <div class="row-btns"><button class="btn red" id="ufSave" type="button"><span class="ms">save</span>Save team member</button><button class="btn ghost" id="ufCancel" type="button">Cancel</button></div>
+      </div>
+      <div class="card flush"><div id="userList"></div></div>
+    </section>
+  </main>
+</div>
+
+<!-- Unsaved changes bar -->
+<div class="savebar" id="savebar" hidden>
+  <span><span class="ms">edit_note</span>You have unsaved changes</span>
+  <div><button class="btn ghost" id="discard" type="button">Discard</button><button class="btn red" id="saveBtn" type="button"><span class="ms">save</span>Save changes</button></div>
+</div>
+<!-- Enquiry card -->
+<div class="lc-back" id="leadCard" hidden>
+  <div class="lc" role="dialog" aria-modal="true" aria-labelledby="lcName">
+    <header class="lc-h">
+      <span class="av lg" id="lcAv"></span>
+      <div class="lc-t"><h2 id="lcName"></h2><span id="lcWhen"></span></div>
+      <div class="lc-nav"><button class="icon-btn" id="lcPrev" type="button" aria-label="Previous enquiry"><span class="ms">chevron_left</span></button><button class="icon-btn" id="lcNext" type="button" aria-label="Next enquiry"><span class="ms">chevron_right</span></button><button class="icon-btn" id="lcClose" type="button" aria-label="Close"><span class="ms">close</span></button></div>
+    </header>
+    <div class="lc-body" data-lenis-prevent>
+      <div class="lc-sec"><h3>Follow-up status</h3><div class="st-seg" id="lcStatus" role="radiogroup" aria-label="Follow-up status"></div></div>
+      <div class="lc-acts">
+        <a class="btn wa-btn" id="lcWa" target="_blank" rel="noopener"><span class="ms">chat</span>WhatsApp</a>
+        <a class="btn ghost" id="lcCall"><span class="ms">call</span>Call</a>
+        <button class="btn ghost" id="lcCopyNum" type="button"><span class="ms">content_copy</span>Copy number</button>
+        <a class="btn ghost" id="lcMap" target="_blank" rel="noopener"><span class="ms">map</span>Open area in Maps</a>
+        <button class="btn ghost" id="lcCopyAll" type="button"><span class="ms">assignment</span>Copy all details</button>
+      </div>
+      <div class="lc-grid" id="lcInfo"></div>
+      <div class="lc-sec" id="lcMsgWrap"><h3>Customer&rsquo;s message</h3><blockquote class="lc-msg" id="lcMsg"></blockquote></div>
+      <div class="lc-sec">
+        <h3>Team notes and history</h3>
+        <div class="lc-note"><textarea id="lcNote" placeholder="Add a note for your team, e.g. survey fixed for Saturday 11 AM" maxlength="1000"></textarea><button class="btn red" id="lcAddNote" type="button"><span class="ms">add_comment</span>Add note</button></div>
+        <ol class="lc-act" id="lcAct"></ol>
+      </div>
+    </div>
+    <footer class="lc-f"><button class="del" id="lcDel" type="button"><span class="ms">delete</span>Delete enquiry</button><button class="btn ghost" id="lcDone" type="button">Close</button></footer>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="admin.js?v=20261105000200"></script>
+</body>
+</html>

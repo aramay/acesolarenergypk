@@ -1,0 +1,241 @@
+{
+  "contact": {
+    "company": "Ace Solar Energy (SMC-Pvt) Ltd",
+    "phones": [
+      "0334-0555295",
+      "0334-5555690"
+    ],
+    "whatsapp": "923340555295",
+    "email": "info@acesolarenergypk.com",
+    "address": "5th Floor, Anchor Arcade, Commercial-3, Block I, Naval Anchorage, Islamabad",
+    "hours": "Monday to Saturday, 9:00 AM to 6:00 PM",
+    "mapQuery": "ACE Solar Energy, Anchor Arcade, Naval Anchorage, Islamabad",
+    "social": {
+      "facebook": "https://www.facebook.com/acesolarenergy.pk",
+      "instagram": "https://www.instagram.com/acesolar.energy/",
+      "linkedin": "https://www.linkedin.com/in/ace-solar-energy-islamabad-4aa53b2a0/",
+      "pinterest": "https://www.pinterest.com/AceSolarEnergyIslamabad/"
+    }
+  },
+  "stats": [
+    {
+      "value": 3000,
+      "suffix": "+",
+      "label": "Projects completed",
+      "sub": "Islamabad, Rawalpindi and KPK"
+    },
+    {
+      "value": 764,
+      "suffix": "+",
+      "label": "Engineers and consultants",
+      "sub": "PEC licensed professionals"
+    },
+    {
+      "value": 2950,
+      "suffix": "+",
+      "label": "Satisfied clients",
+      "sub": "Homes, villas and commercial"
+    },
+    {
+      "value": 5.0,
+      "suffix": "",
+      "label": "Google rating",
+      "sub": "Verified reviews",
+      "decimals": 1
+    }
+  ],
+  "packages": {
+    "ongrid": [
+      {
+        "name": "5 kW On-Grid System",
+        "tag": "Best seller, zero bill",
+        "fit": "Optimised for 10 Marla to 1 Kanal homes",
+        "price": 730400,
+        "note": "Includes Net Billing registration",
+        "items": [
+          "8 x 605 to 615 W Tier-1 Grade-A modules",
+          "1 x 10 kW Livoltek / Aotai high-yield inverter",
+          "Galvanised iron (GI) heavy wind structure",
+          "Pure copper DC and AC cables, Schneider breakers",
+          "Complete IESCO / WAPDA green meter Net Billing file",
+          "Dedicated after-sales and cloud monitoring"
+        ]
+      }
+    ],
+    "hybrid": [
+      {
+        "name": "3.5 kW Hybrid System",
+        "tag": "Uninterrupted UPS + solar",
+        "fit": "Zero downtime for fans, fridges and lights",
+        "price": 661205,
+        "note": "About 22,000 units saved per year",
+        "items": [
+          "1 x 4.5 kW Ziewnic or equivalent hybrid inverter",
+          "2 x 230 Ah (12 V) high-density lithium-ion batteries",
+          "Pre-engineered L-2 elevated roof framing",
+          "DC and AC distribution box with surge protection",
+          "Electrical load balancing and phase distribution",
+          "Mobile app telemetry and battery health"
+        ]
+      }
+    ],
+    "storage": [
+      {
+        "n": "01",
+        "panels": 5,
+        "inverter": 6,
+        "battery": 5,
+        "price": 895000,
+        "runs": "One to two 1.5 ton ACs, fridge, TV, lights and fans"
+      },
+      {
+        "n": "02",
+        "panels": 6,
+        "inverter": 6,
+        "battery": 5,
+        "price": 975000,
+        "runs": "One to two 1.5 ton ACs, fridge, TV, lights and fans"
+      },
+      {
+        "n": "03",
+        "panels": 6,
+        "inverter": 6,
+        "battery": 10,
+        "price": 1245000,
+        "runs": "One to two 1.5 ton ACs, fridge, TV, lights and fans"
+      },
+      {
+        "n": "04",
+        "panels": 7.5,
+        "inverter": 8,
+        "battery": 5,
+        "price": 1160000,
+        "runs": "Two to three 1.5 ton ACs, fridge, TV, lights and fans"
+      },
+      {
+        "n": "05",
+        "panels": 8.75,
+        "inverter": 8,
+        "battery": 10,
+        "price": 1515000,
+        "runs": "Two to three 1.5 ton ACs, fridge, TV, lights and fans"
+      },
+      {
+        "n": "06",
+        "panels": 8.75,
+        "inverter": 8,
+        "battery": 15,
+        "price": 1635000,
+        "runs": "Two to three 1.5 ton ACs, fridge, TV, lights and fans"
+      },
+      {
+        "n": "07",
+        "panels": 10,
+        "inverter": 10,
+        "battery": 10,
+        "price": 1730000,
+        "runs": "Three to four 1.5 ton ACs, fridge, TV, lights and fans"
+      },
+      {
+        "n": "08",
+        "panels": 10,
+        "inverter": 10,
+        "battery": 15,
+        "price": 1815000,
+        "runs": "Three to four 1.5 ton ACs, fridge, TV, lights and fans"
+      },
+      {
+        "n": "09",
+        "panels": 10,
+        "inverter": 10,
+        "battery": 30,
+        "price": 2465000,
+        "runs": "Three to four 1.5 ton ACs, fridge, TV, lights and fans"
+      }
+    ],
+    "offgrid": [],
+    "captive": [
+      {
+        "name": "5 kW Captive System",
+        "tag": "Commercial and low cost",
+        "fit": "Direct daytime power for ACs, motors and commercial loads",
+        "price": 450000,
+        "note": "No batteries required",
+        "items": [
+          "5 x 605 W Tier-1 high-efficiency panels",
+          "1 x 5 kW Ziewnic or equivalent inverter",
+          "Certified L-2 mounting frames",
+          "AC/DC cabling, breakers and safety disconnects",
+          "Full on-site commissioning and testing"
+        ]
+      }
+    ]
+  },
+  "projects": [
+    {
+      "size": "500 kW",
+      "type": "Agricultural",
+      "title": "Daula Farms",
+      "place": "Depalpur",
+      "detail": "A 500 kW solar plant powering the farm's agricultural operations.",
+      "img": "img/projects/daula-farms.webp"
+    },
+    {
+      "size": "420 kW",
+      "type": "Industrial",
+      "title": "Bhatti Cold Storage",
+      "place": "Depalpur",
+      "detail": "A 420 kW industrial installation that keeps the cold rooms running on solar power.",
+      "img": "img/projects/bhatti-cold-storage.webp"
+    },
+    {
+      "size": "400 kW",
+      "type": "Agricultural",
+      "title": "DF Farms",
+      "place": "Depalpur",
+      "detail": "A 400 kW ground-mounted array built for the farm's agricultural load.",
+      "img": "img/projects/df-farms.webp"
+    },
+    {
+      "size": "340 kW",
+      "type": "Industrial",
+      "title": "Makkah Cold Storage",
+      "place": "Depalpur",
+      "detail": "A 340 kW industrial solar solution, installed and commissioned by our own team.",
+      "img": "img/projects/makkah-cold-storage.webp"
+    },
+    {
+      "size": "276 kW",
+      "type": "Rooftop",
+      "title": "Al Huda International",
+      "place": "Islamabad",
+      "detail": "A 276 kW rooftop system installed across the buildings of Al Huda International.",
+      "img": "img/projects/al-huda.webp"
+    },
+    {
+      "size": "100 kW",
+      "type": "Industrial",
+      "title": "Jamal Ice Factory",
+      "place": "Okara",
+      "detail": "A 100 kW system supplying daytime power to the ice factory's production.",
+      "img": "img/projects/jamal-ice.webp"
+    }
+  ],
+  "testimonials": [
+    {
+      "quote": "Ace Solar team highly obliged for prompt and professional response to address the issue occurred in the system due to fluctuations of grid supply. That too after iftar when the team was off from duty. Well done, at least we can sleep with peace! Highly recommended.",
+      "name": "Atif Rasheed",
+      "place": "Naval Anchorage, Islamabad"
+    },
+    {
+      "quote": "I take the opportunity to convey my appreciation for the staff of Ace Solar Energy (SMC Pvt) Ltd for installation of 7.2 KW system at my residence. Engr Sheraz puts his best efforts and support for completion of tasks. The performance during installation is highly commendable.",
+      "name": "M Faisal Sherazi",
+      "place": "7.2 kW system owner"
+    },
+    {
+      "quote": "Dear Sheraz, I really appreciate you and Zain for carrying out the project in a timely manner. Extremely pleased with Dastageer, Zafar and Mohyuddin's hard work. Everything looks great, the team's service was very professional. I would definitely recommend. JazakAllah!",
+      "name": "Abdul Rafay",
+      "place": "Twin Cities residence"
+    }
+  ]
+}

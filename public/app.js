@@ -1,0 +1,522 @@
+/*!
+ * Ace Solar Energy website
+ * Designed and built by Umer Masood Studio, Islamabad
+ * https://umermasood.com | hello@umermasood.com
+ * Copyright (c) 2026 Umer Masood Studio. Delivered to Ace Solar Energy (SMC-Pvt) Ltd;
+ * use of the code is as set out in the Investment Plan. See NOTICE.md.
+ */
+/* Ace Solar Energy preview: content, loader, motion, calculator, packages dashboard, survey form. */
+(function () {
+  'use strict';
+  document.documentElement.classList.add('js');
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var PHONE = window.matchMedia('(max-width: 640px)').matches;
+  var HAS_GSAP = !!(window.gsap && window.ScrollTrigger);
+  var E = 'expo.out';
+  var C = null; // site content (content.json, overridden by the dashboard through /api/content)
+  var fmt = function (n) { return Math.round(n).toLocaleString('en-PK'); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var telHref = function (p) { return 'tel:' + String(p).replace(/[^\d+]/g, ''); };
+
+  /* ---------- Content ---------- */
+  function loadContent() {
+    return fetch('/api/content', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .catch(function () { return fetch('content.json').then(function (r) { return r.json(); }); });
+  }
+
+  function applyContact(c) {
+    var map = { phone0: c.phones[0], email: c.email, address: c.address, hours: c.hours, company: c.company, addressShort: c.address.split(',').slice(-2).join(',').trim() };
+    $$('[data-c]').forEach(function (el) { var k = el.getAttribute('data-c'); if (map[k]) el.textContent = map[k]; });
+    $$('[data-tel]').forEach(function (a) { a.href = telHref(c.phones[0]); });
+    $$('[data-mail]').forEach(function (a) { a.href = 'mailto:' + c.email; });
+    $$('[data-wa]').forEach(function (a) { a.href = 'https://wa.me/' + c.whatsapp; a.target = '_blank'; a.rel = 'noopener'; });
+    $('#phoneList').innerHTML = c.phones.map(function (p) { return '<a data-tel href="' + telHref(p) + '">' + esc(p) + '</a>'; }).join(' <span class="note">/</span> ');
+    Object.keys(c.social || {}).forEach(function (k) { $$('[data-s="' + k + '"]').forEach(function (a) { a.href = c.social[k]; }); });
+    if (c.mapQuery) $('#mapFrame').src = 'https://www.google.com/maps?q=' + encodeURIComponent(c.mapQuery) + '&z=17&output=embed';
+  }
+
+  function renderStats(stats) {
+    $('#stats').innerHTML = stats.map(function (s) {
+      return '<div class="stat rv"><b><span class="cnt" data-to="' + s.value + '" data-dec="' + (s.decimals || 0) + '">0</span><i>' + esc(s.suffix) + '</i></b><span>' + esc(s.label) + '</span><small>' + esc(s.sub) + '</small></div>';
+    }).join('');
+  }
+
+  function renderReviews(list) {
+    $('#revTrack').innerHTML = list.map(function (t) {
+      var ini = t.name.split(' ').map(function (w) { return w[0]; }).slice(0, 2).join('');
+      return '<article class="rev rv"><div class="g-stars" aria-label="5 out of 5">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>&ldquo;' + esc(t.quote) + '&rdquo;</blockquote><footer><span class="av">' + esc(ini) + '</span><div><b>' + esc(t.name) + '</b><span>' + esc(t.place) + '</span></div><span class="vf"><span class="ms">verified</span>Verified client</span></footer></article>';
+    }).join('');
+  }
+
+  function renderProjects(list) {
+    $('#prRail').innerHTML = list.map(function (p) {
+      var src = p.img && p.img.indexOf('/') === -1 && p.img.indexOf('.') === -1 ? 'img/' + p.img + '-800.webp' : p.img;
+      return '<article class="pr"><div class="pr-img"><img src="' + esc(src) + '" alt="' + esc(p.size + ' solar installation at ' + p.title) + '" loading="lazy"></div>' +
+        '<div class="pr-meta"><div class="pr-tags"><span class="pr-size">' + esc(p.size) + '</span><span class="pr-type">' + esc(p.type) + '</span></div>' +
+        '<h3>' + esc(p.title) + '</h3>' + (p.place ? '<span class="pr-place"><span class="ms">location_on</span>' + esc(p.place) + '</span>' : '') +
+        '<p>' + esc(p.detail) + '</p></div></article>';
+    }).join('');
+  }
+
+  /* ---------- Packages dashboard ---------- */
+  var TABS = {
+    ongrid: { title: 'On-Grid Net Billing', eyebrow: 'Fastest return', kpis: [['Best for', 'Homes with steady grid'], ['Typical payback', 'About 2 to 3 years'], ['Backup', 'None (grid-tied)']] },
+    hybrid: { title: 'Hybrid + Lithium Storage', eyebrow: 'Uninterrupted power', kpis: [['Best for', 'Load-shedding areas'], ['Switch-over', 'Milliseconds'], ['Battery', 'LiFePO4 lithium']] },
+    offgrid: { title: 'Off-Grid Standalone', eyebrow: '100% autonomy', kpis: [['Best for', 'Farmhouses and tubewells'], ['Grid needed', 'No'], ['Design', 'Custom engineered']] },
+    captive: { title: 'Captive Industrial Plant', eyebrow: 'Direct sun power', kpis: [['Best for', 'ACs, motors, cold rooms'], ['Batteries', 'Not required'], ['Paperwork', 'No Net Billing wait']] }
+  };
+  function pkgCard(p, kind) {
+    return '<article class="pkg"><span class="pkg-tag">' + esc(p.tag) + '</span><div><h3>' + esc(p.name) + '</h3><p class="fit">' + esc(p.fit) + '</p></div>' +
+      '<div class="pkg-price"><small>Complete turnkey package</small><b><i>Rs</i>' + fmt(p.price) + '</b><span>' + esc(p.note) + '</span></div>' +
+      '<ul class="ticks">' + p.items.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' +
+      '<a class="btn btn-red" href="#survey" data-close data-sol="' + kind + '" data-size="' + esc(p.name) + '">Order system consultation <span class="ms">arrow_forward</span></a></article>';
+  }
+  function storageGrid(list, filter) {
+    return list.filter(function (s) { return !filter || s.battery === filter; }).map(function (s) {
+      return '<div class="st"><div class="st-n"><span>Package</span><b>' + esc(s.n) + '</b></div><div class="st-specs"><div><b>' + s.panels + '</b><small>kW panels</small></div><div><b>' + s.inverter + '</b><small>kW inverter</small></div><div><b>' + s.battery + '</b><small>kWh lithium</small></div></div>' +
+        '<div class="st-price"><i>PKR</i>' + fmt(s.price) + '</div><p>Runs ' + esc(s.runs.charAt(0).toLowerCase() + s.runs.slice(1)) + '</p><a href="#survey" data-close data-sol="hybrid" data-size="Lithium package ' + esc(s.n) + '">Choose this package <span class="ms">arrow_forward</span></a></div>';
+    }).join('');
+  }
+  function renderPackages(P) {
+    var html = Object.keys(TABS).map(function (k) {
+      var t = TABS[k], body = '';
+      var kp = '<div class="pm-kpis">' + t.kpis.map(function (x) { return '<div class="pm-kpi"><small>' + x[0] + '</small><b>' + x[1] + '</b></div>'; }).join('') + '</div>';
+      if (k === 'offgrid' && !(P.offgrid || []).length) {
+        body = '<div class="og"><div class="og-img"><img src="img/hero-dusk-800.webp" alt="Off-grid solar home at dusk" loading="lazy"></div><div class="og-copy"><h3>Every off-grid plant is engineered to the site.</h3><p>Farmhouses, remote estates and tubewells need sizing for the exact load, run hours and generator. Our engineer surveys the site and designs the array and battery reserve for you.</p><ul class="ticks"><li>Complete grid immunity</li><li>High-capacity lithium reserves</li><li>Dedicated generator integration</li></ul><a class="btn btn-red" href="#survey" data-close data-sol="offgrid" data-size="Off-grid custom design">Book an off-grid survey <span class="ms">arrow_forward</span></a></div></div>';
+      } else {
+        body = '<div class="pkg-grid">' + (P[k] || []).map(function (p) { return pkgCard(p, k); }).join('') + '</div>';
+        if (k === 'hybrid' && P.storage && P.storage.length) {
+          var caps = P.storage.map(function (s) { return s.battery; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
+          body += '<div class="st-head"><div><p class="eyebrow">Turnkey lithium storage suites</p><h3>Pre-packaged hybrid + lithium systems</h3></div><div class="st-filter" role="group" aria-label="Filter by battery size"><button type="button" class="on" data-f="0">All</button>' + caps.map(function (c) { return '<button type="button" data-f="' + c + '">' + c + ' kWh</button>'; }).join('') + '</div></div><div class="st-grid" id="stGrid">' + storageGrid(P.storage) + '</div>';
+        }
+      }
+      return '<section class="pm-panel" role="tabpanel" id="p-' + k + '" aria-labelledby="t-' + k + '" hidden>' + kp + body + '</section>';
+    }).join('');
+    $('#pmPanels').innerHTML = html;
+    ['ongrid', 'hybrid', 'captive'].forEach(function (k) {
+      var list = (k === 'hybrid' ? (P.hybrid || []).concat(P.storage || []) : P[k]) || [];
+      var min = list.reduce(function (m, p) { return Math.min(m, p.price); }, Infinity);
+      $$('[data-from="' + k + '"]').forEach(function (el) { el.textContent = isFinite(min) ? 'Rs ' + fmt(min) : 'On request'; });
+    });
+    var f = $('.st-filter');
+    if (f) f.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      $$('button', f).forEach(function (x) { x.classList.toggle('on', x === b); });
+      var g = $('#stGrid'); g.innerHTML = storageGrid(P.storage, +b.dataset.f);
+      if (HAS_GSAP && !RM) gsap.from(g.children, { opacity: 0, y: 12, duration: 0.6, stagger: 0.04, ease: E });
+    });
+  }
+
+  var pm = $('#pm'), lastFocus = null, lenis = null;
+  function selectTab(k, focus) {
+    $$('.pm-tabs [role=tab]').forEach(function (b) {
+      var on = b.dataset.tab === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus();
+    });
+    $$('.pm-panel').forEach(function (p) { p.hidden = p.id !== 'p-' + k; });
+    $('#pmTitle').textContent = TABS[k].title; $('#pmEyebrow').textContent = TABS[k].eyebrow;
+    $('#pmPanels').scrollTop = 0;
+    var panel = $('#p-' + k);
+    if (HAS_GSAP && !RM && panel) gsap.fromTo(panel.children, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.06, ease: E });
+  }
+  function openPm(k) {
+    lastFocus = document.activeElement; pm.hidden = false; document.body.style.overflow = 'hidden'; if (lenis) lenis.stop();
+    selectTab(k || 'ongrid');
+    closeMnav();
+    if (HAS_GSAP && !RM) {
+      gsap.fromTo('.pm-backdrop', { opacity: 0 }, { opacity: 1, duration: 0.4 });
+      gsap.fromTo('.pm-win', PHONE ? { yPercent: 100 } : { opacity: 0, y: 24, scale: 0.98 }, PHONE ? { yPercent: 0, duration: 0.6, ease: E } : { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: E });
+    }
+    setTimeout(function () { var t = $('.pm-tabs [aria-selected=true]'); if (t) t.focus(); }, 30);
+  }
+  function closePm(after) {
+    // after(): runs once the pop-up is fully closed and scrolling is back on (used to jump to the survey form)
+    var done = function () {
+      pm.hidden = true; document.body.style.overflow = ''; if (lenis) lenis.start();
+      if (after) after(); else if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    };
+    if (HAS_GSAP && !RM) { gsap.to('.pm-backdrop', { opacity: 0, duration: 0.3 }); gsap.to('.pm-win', PHONE ? { yPercent: 100, duration: 0.4, ease: 'power2.in', onComplete: done } : { opacity: 0, y: 16, duration: 0.3, ease: 'power2.in', onComplete: done }); } else done();
+  }
+  document.addEventListener('click', function (e) {
+    var o = e.target.closest('[data-pkg]'); if (o) { e.preventDefault(); openPm(o.dataset.pkg); return; }
+    var c = e.target.closest('[data-close]');
+    if (c && !pm.hidden) {
+      if (c.dataset.sol) prefill(c.dataset.sol, c.dataset.size);
+      var toSurvey = c.getAttribute('href') === '#survey';
+      if (toSurvey) e.preventDefault();
+      closePm(toSurvey ? function () {
+        goTo('#survey');
+        setTimeout(function () { var n = $('#fName'); if (n) n.focus({ preventScroll: true }); }, RM ? 0 : 900);
+      } : null);
+    }
+  });
+  $('.pm-tabs').addEventListener('click', function (e) { var b = e.target.closest('[role=tab]'); if (b) selectTab(b.dataset.tab); });
+  $('.pm-tabs').addEventListener('keydown', function (e) {
+    var tabs = $$('.pm-tabs [role=tab]'), i = tabs.indexOf(document.activeElement);
+    var n = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (n && i > -1) { e.preventDefault(); selectTab(tabs[(i + n + tabs.length) % tabs.length].dataset.tab, true); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (pm.hidden) return;
+    if (e.key === 'Escape') { closePm(); return; }
+    if (e.key === 'Tab') { // keep focus inside the dialog
+      var f = $$('button, a[href], input, select', pm).filter(function (x) { return x.offsetParent !== null; });
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+
+  /* ---------- Navigation ---------- */
+  var mnav = $('#mnav'), burger = $('#burger');
+  function closeMnav() { mnav.hidden = true; burger.setAttribute('aria-expanded', 'false'); }
+  burger.addEventListener('click', function () { var open = mnav.hidden; mnav.hidden = !open; burger.setAttribute('aria-expanded', String(open)); });
+  mnav.addEventListener('click', function (e) { if (e.target.closest('a')) closeMnav(); });
+  /* Solar Solutions dropdown: opens on hover; a click or Enter toggles it; it closes on mouse leave, outside click, Esc or picking an item */
+  var dd = $('.dd'), ddBtn = $('.dd-btn');
+  function ddSet(open) { dd.classList.toggle('open', open); dd.classList.toggle('shut', !open); ddBtn.setAttribute('aria-expanded', String(open)); }
+  ddBtn.addEventListener('click', function () { ddSet(!dd.classList.contains('open')); });
+  dd.addEventListener('mouseleave', function () { ddSet(false); });
+  dd.addEventListener('mouseenter', function () { dd.classList.remove('shut'); });
+  dd.addEventListener('click', function (e) { if (e.target.closest('.dd-panel button')) { ddSet(false); ddBtn.blur(); } });
+  document.addEventListener('click', function (e) { if (!dd.contains(e.target) && dd.classList.contains('open')) ddSet(false); });
+  dd.addEventListener('keydown', function (e) { if (e.key === 'Escape') { ddSet(false); ddBtn.focus(); } });
+  dd.addEventListener('focusout', function (e) { if (!dd.contains(e.relatedTarget)) ddSet(false); });
+  function goTo(h) { var t = $(h); if (!t) return; if (lenis) lenis.scrollTo(t, { offset: -80 }); else t.scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]'); if (!a || a.hasAttribute('data-close')) return;
+    var h = a.getAttribute('href'); if (h.length < 2) return; e.preventDefault(); closeMnav(); goTo(h);
+  });
+  $('#yr').textContent = new Date().getFullYear();
+
+  /* Phone action bar appears once 70% of the hero has scrolled past, and hides again above that point */
+  var mbar = $('.mbar'), heroEl = $('.hero'), barTick = false;
+  function barCheck() {
+    barTick = false;
+    var limit = heroEl.offsetTop + heroEl.offsetHeight * 0.7;
+    mbar.classList.toggle('show', window.scrollY >= limit);
+    // Back-to-top appears once the savings calculator (financial feasibility tool) reaches mid-screen
+    totop.classList.toggle('show', window.scrollY + window.innerHeight * 0.5 >= calcEl.offsetTop);
+  }
+  var totop = $('#totop'), calcEl = $('#calculator');
+  setTimeout(barCheck, 0);
+  totop.addEventListener('click', function () { if (lenis) lenis.scrollTo(0, { duration: 1.4 }); else window.scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }); totop.blur(); });
+  window.addEventListener('scroll', function () { if (!barTick) { barTick = true; requestAnimationFrame(barCheck); } }, { passive: true });
+  window.addEventListener('resize', barCheck);
+
+  /* ---------- Calculator (same model as Ace's reference page) ---------- */
+  var bill = $('#bill');
+  function calc() {
+    var b = +bill.value, units = b / 60;
+    var kw = Math.max(1.5, Math.round(units / 100 * 2) / 2);
+    var save = b * 12, pay = (kw * 172800) / save, co2 = units * 12 * 0.911 / 1000;
+    $('#billOut').textContent = 'PKR ' + fmt(b) + (b >= 250000 ? '+' : '');
+    bill.style.setProperty('--p', ((b - bill.min) / (bill.max - bill.min) * 100) + '%');
+    $('#oKw').textContent = kw + ' kW';
+    $('#oSave').textContent = 'PKR ' + fmt(save);
+    $('#oPay').textContent = pay.toFixed(1) + ' years';
+    $('#oFree').textContent = 'Free electricity for the remaining ' + Math.max(0, Math.floor(25 - pay)) + '+ years';
+    $('#oCo2').textContent = co2.toFixed(1) + ' tons/yr';
+    $('#oTrees').textContent = 'Like planting ' + fmt(co2 * 16.5) + ' trees a year';
+    $$('.presets button').forEach(function (x) { x.classList.toggle('on', +x.dataset.bill === b); });
+    $('#fSize').value = kw + ' kW (bill PKR ' + fmt(b) + ')';
+  }
+  bill.addEventListener('input', calc);
+  $('.presets').addEventListener('click', function (e) { var x = e.target.closest('button'); if (!x) return; bill.value = x.dataset.bill; calc(); });
+  calc();
+  $('#calcCta').addEventListener('click', function () {
+    var b = +bill.value, opt = $$('#fBill option').filter(function (o) { return o.value; });
+    var idx = b < 40000 ? 0 : b < 70000 ? 1 : b < 120000 ? 2 : b < 200000 ? 3 : 4;
+    $('#fBill').value = opt[idx].value;
+  });
+
+  /* ---------- Survey form: Bootstrap-style validation, honeypot, Turnstile, Sheets via /api/lead ---------- */
+  var form = $('#leadForm');
+  function prefill(sol, size) {
+    var map = { ongrid: 'On-Grid', hybrid: 'Hybrid', offgrid: 'Off-Grid', captive: 'Captive' };
+    var r = $('input[name=solution][value="' + map[sol] + '"]', form); if (r) r.checked = true;
+    if (size) $('#fSize').value = size;
+  }
+  var rules = {
+    fName: function (v) { return v.trim().length >= 2; },
+    fPhone: function (v) { var d = v.replace(/\D/g, ''); return /^(03\d{9}|923\d{9})$/.test(d); },
+    fArea: function (v) { return !!v; },
+    fBill: function (v) { return !!v; }
+  };
+  function check(id) {
+    var el = $('#' + id), ok = rules[id](el.value), f = el.closest('.field');
+    f.classList.toggle('is-invalid', !ok); f.classList.toggle('is-valid', ok); el.setAttribute('aria-invalid', String(!ok));
+    var fb = $('.fb[data-for="' + id + '"]'); fb.id = 'fb-' + id; el.setAttribute('aria-describedby', fb.id);
+    return ok;
+  }
+  Object.keys(rules).forEach(function (id) {
+    var el = $('#' + id);
+    el.addEventListener('blur', function () { if (el.value) check(id); });
+    el.addEventListener('input', function () { if (el.closest('.field').classList.contains('is-invalid')) check(id); });
+    el.addEventListener('change', function () { check(id); });
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var bad = Object.keys(rules).filter(function (id) { return !check(id); });
+    var err = $('#fErr'); err.hidden = true;
+    if (bad.length) { $('#' + bad[0]).focus(); return; }
+    var btn = $('#fSubmit'); btn.disabled = true; $('.lbl', btn).textContent = 'Sending...';
+    // Give the invisible security check up to 1.5 seconds to produce its token, then send either way.
+    var waitToken = function () {
+      return new Promise(function (res) {
+        var t0 = Date.now();
+        (function poll() {
+          var i = $('[name="cf-turnstile-response"]', form);
+          if ((i && i.value) || !window.turnstile || Date.now() - t0 > 1500) return res();
+          setTimeout(poll, 200);
+        })();
+      });
+    };
+    var data;
+    waitToken().then(function () {
+      data = Object.fromEntries(new FormData(form).entries());
+      data.page = location.href; data.submittedAt = new Date().toISOString();
+      return fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || 'send'); return j; }); })
+      .then(function () {
+        $('#okName').textContent = data.name.trim().split(' ')[0]; $('#okPhone').textContent = data.phone;
+        $('#fBody').hidden = true; $('#fOk').hidden = false;
+        if (HAS_GSAP && !RM) gsap.from('#fOk > *', { opacity: 0, y: 12, duration: 0.8, stagger: 0.08, ease: E });
+      })
+      .catch(function (ex) {
+        var why = ex && ex.message && ex.message !== 'send' && ex.message !== 'Failed to fetch' ? esc(ex.message) + ' ' : '';
+        err.innerHTML = why + 'Sorry, we could not send your request just now. Please <a href="https://wa.me/' + (C ? C.contact.whatsapp : '923340555295') + '" target="_blank" rel="noopener">message us on WhatsApp</a> or call ' + esc(C ? C.contact.phones[0] : '0334-0555295') + '.';
+        err.hidden = false;
+      })
+      .then(function () { btn.disabled = false; $('.lbl', btn).textContent = 'Book free engineer survey'; if (window.turnstile) try { window.turnstile.reset(); } catch (x) {} });
+  });
+  var msg = $('#fMsg'), msgCount = $('#fMsgCount');
+  if (msg) msg.addEventListener('input', function () { msgCount.textContent = msg.value.length + ' / 600'; });
+  $('#fAgain').addEventListener('click', function () { form.reset(); if (msgCount) msgCount.textContent = '0 / 600'; $$('.field', form).forEach(function (f) { f.classList.remove('is-valid', 'is-invalid'); }); $('#fOk').hidden = true; $('#fBody').hidden = false; calc(); });
+
+  /* ---------- Frame sequences: scroll-scrubbed films drawn to a canvas (smooth both ways, no video seeking) ---------- */
+  // Frames load in passes (every 8th, then 4th, 2nd, rest) so the film is scrubbable early and sharpens as it fills in.
+  function FrameSeq(canvas) {
+    var base = canvas.dataset.seq + (PHONE ? '/m/' : '/d/'), n = +(PHONE ? canvas.dataset.nM : canvas.dataset.nD);
+    var imgs = new Array(n), ok = new Array(n), ctx = canvas.getContext('2d'), self = this, drawn = -1, ready = false;
+    this.n = n; this.cur = 0; this.target = 0;
+    function url(i) { return base + String(i + 1).padStart(3, '0') + '.webp'; }
+    function size() {
+      var r = canvas.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, PHONE ? 2 : 1.5);
+      canvas.width = Math.max(1, Math.round(r.width * d)); canvas.height = Math.max(1, Math.round(r.height * d)); drawn = -1; self.render(true);
+    }
+    function nearest(i) { for (var k = 0; k < n; k++) { if (ok[i - k]) return i - k; if (ok[i + k]) return i + k; } return -1; }
+    this.render = function (force) {
+      var i = nearest(Math.round(self.cur * (n - 1)));
+      if (i < 0 || (i === drawn && !force)) return;
+      var im = imgs[i], cw = canvas.width, ch = canvas.height, sc = Math.max(cw / im.naturalWidth, ch / im.naturalHeight);
+      var w = im.naturalWidth * sc, h = im.naturalHeight * sc;
+      ctx.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h); drawn = i;
+      if (!ready) { ready = true; canvas.classList.add('on'); if (self.onReady) self.onReady(); }
+    };
+    function loadOne(i) {
+      return new Promise(function (res) {
+        var im = new Image(); im.decoding = 'async'; im.src = url(i);
+        var done = function () { imgs[i] = im; ok[i] = true; self.render(); res(); };
+        (im.decode ? im.decode() : new Promise(function (r, j) { im.onload = r; im.onerror = j; })).then(done, function () { res(); });
+      });
+    }
+    function pass(idx, onEach) { // up to 6 requests at a time
+      var q = idx.slice(), active = 0;
+      return new Promise(function (res) {
+        if (!q.length) return res();
+        function next() { if (!q.length) { if (!active) res(); return; } active++; loadOne(q.shift()).then(function () { active--; if (onEach) onEach(); next(); }); }
+        for (var k = 0; k < 6; k++) next();
+      });
+    }
+    this.load = function (onFirstPass, onProgress) {
+      var all = []; for (var i = 0; i < n; i++) all.push(i);
+      var p1 = all.filter(function (i) { return i % 8 === 0; }), got = 0;
+      return pass(p1, function () { got++; if (onProgress) onProgress(got / p1.length); }).then(function () {
+        if (onFirstPass) onFirstPass();
+        return pass(all.filter(function (i) { return i % 4 === 0 && i % 8; }));
+      }).then(function () { return pass(all.filter(function (i) { return i % 2 === 0 && i % 4; })); })
+        .then(function () { return pass(all.filter(function (i) { return i % 2; })); });
+    };
+    window.addEventListener('resize', size); size();
+  }
+  // One shared ticker eases each film toward its scroll position, so fast scrolling glides instead of jumping.
+  var SEQS = [];
+  function tickSeqs() { SEQS.forEach(function (q) { var d = q.target - q.cur; if (Math.abs(d) > 0.0004) { q.cur += d * 0.16; q.render(); } }); }
+
+  /* ---------- Loader: the Ace sun ring charges with the real film download, then a zoom-through into the hero ---------- */
+  function buildRing() {
+    var svg = $('#ldRing'), n = 36, base = '', fill = '', cx = 100, cy = 100, r1 = 64, r2 = 99;
+    var p = function (r, a) { var t = (a - 90) * Math.PI / 180; return (cx + r * Math.cos(t)).toFixed(2) + ',' + (cy + r * Math.sin(t)).toFixed(2); };
+    for (var i = 0; i < n; i++) {
+      var a0 = (i / n) * 309 + 114, a1 = a0 + 309 / n - 2.8; // 309 degree arc, open on the right like the Ace mark
+      var pts = p(r1, a0) + ' ' + p(r2, a0) + ' ' + p(r2, a1) + ' ' + p(r1, a1);
+      base += '<polygon class="seg" points="' + pts + '"/>'; fill += '<polygon class="seg-on" points="' + pts + '"/>';
+    }
+    svg.innerHTML = base + fill;
+    return $$('.seg-on', svg);
+  }
+  function runLoader(hero, done) {
+    var L = $('#loader'), seen = false, started = performance.now(), real = 0, shown = 0, loaded = false, out = false;
+    try { seen = sessionStorage.getItem('ace-ld') === '1'; } catch (x) {}
+    if (/[?&](skip|pkg)=/.test(location.search)) seen = true;
+    var finish = function () { L.classList.add('gone'); document.body.classList.remove('is-loading'); done(); };
+    var startFilm = function () { if (hero) hero.load(function () { loaded = true; }, function (f) { real = f; }); else loaded = true; };
+    if (seen || RM || !HAS_GSAP) { startFilm(); finish(); return; }
+    try { sessionStorage.setItem('ace-ld', '1'); } catch (x) {}
+    var segs = buildRing(), pct = $('#ldPct'), n = segs.length;
+    startFilm();
+    function outro() {
+      if (out) return; out = true; gsap.ticker.remove(charge);
+      segs.forEach(function (sg) { sg.style.opacity = 1; }); pct.textContent = '100';
+      gsap.timeline({ onComplete: finish })
+        .to('.ld-logo', { clipPath: 'inset(0 0 0 0%)', duration: 0.9, ease: 'power3.inOut' }, 0)
+        .to('.ld-meta', { opacity: 0, duration: 0.3 }, 0.5)
+        .to('.ld-ring', { opacity: 0, duration: 0.4 }, 0.7)
+        .to('.ld-core', { scale: 6, opacity: 0, duration: 0.9, ease: 'power3.in' }, 1.0)
+        .to('#loader', { clipPath: 'circle(0% at 50% 46%)', duration: 0.9, ease: 'power3.inOut' }, 1.1);
+    }
+    function charge() {
+      var t = (performance.now() - started) / 1000;
+      // The charge follows the real download but never faster than a calm 1.4 s sweep; after 8 s it completes anyway.
+      var target = Math.min(loaded ? 1 : real * 0.97, t / 1.4);
+      if (t > 8) target = 1;
+      shown += (target - shown) * 0.09;
+      if (target === 1 && shown > 0.995) shown = 1;
+      var f = shown * n;
+      for (var i = 0; i < n; i++) segs[i].style.opacity = Math.max(0, Math.min(1, f - i));
+      pct.textContent = Math.round(shown * 100);
+      if (shown === 1) outro();
+    }
+    gsap.ticker.add(charge);
+    $('#ldSkip').addEventListener('click', outro);
+  }
+
+  function motion() {
+    if (!HAS_GSAP) { document.documentElement.classList.remove('js'); return; }
+    gsap.registerPlugin(ScrollTrigger);
+    if (!RM && window.Lenis) {
+      lenis = new Lenis({ duration: 1.1, smoothWheel: true });
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(function (t) { lenis.raf(t * 1000); }); gsap.ticker.lagSmoothing(0);
+    }
+    ScrollTrigger.create({ start: 80, onUpdate: function (s) { $('#nav').classList.toggle('solid', s.scroll() > 80); } });
+
+    // Hero entrance
+    var heroIn = gsap.timeline({ defaults: { ease: E } });
+    heroIn.from('.hero-copy .kicker', { opacity: 0, y: 12, duration: 0.8 })
+      .from('.hero .h-xl .ln>span', { yPercent: 110, duration: 1.1, stagger: 0.08 }, 0.05)
+      .from('.hero .lead, .hero-ctas', { opacity: 0, y: 12, duration: 1, stagger: 0.1 }, 0.4)
+      .from('.sys-card', { opacity: 0, y: 24, duration: 1.1 }, 0.5)
+      .from('.cv-line', { strokeDasharray: 400, strokeDashoffset: 400, duration: 1.6, ease: 'power2.inOut' }, 0.7)
+      .from('.cv-fill', { opacity: 0, duration: 1 }, 1.1);
+    if (RM) heroIn.progress(1);
+
+    // Hero film: scroll scrubs the rooftop day, and the example card follows the sun
+    var big = !window.matchMedia('(max-width: 1180px)').matches;
+    if (HERO) {
+      SEQS.push(HERO);
+      ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom bottom', onUpdate: function (st2) { HERO.target = st2.progress; } });
+    }
+    gsap.ticker.add(tickSeqs);
+    if (big && !RM) {
+      var path = $('.cv-line'), len = path.getTotalLength(), dot = $('.cv-dot'), st = { t: 0.5 };
+      var place = function () {
+        var pt = path.getPointAtLength(len * st.t); dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
+        var y = 14.2 * Math.sin(Math.PI * st.t); $('#yieldNow').textContent = y.toFixed(1); $('#billCut').textContent = Math.round(86 + 8 * Math.sin(Math.PI * st.t));
+      };
+      place();
+      gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
+        .fromTo(st, { t: 0.5 }, { t: 0.95, ease: 'none', onUpdate: place, duration: 1 }, 0)
+        .to('.hero-copy', { y: -60, opacity: 0.15, ease: 'none', duration: 1 }, 0.35)
+        .to('.hero-film, .hero-still', { scale: 1.14, ease: 'none', duration: 1 }, 0)
+        .to('.scroll-cue', { opacity: 0, duration: 0.1 }, 0);
+    }
+
+    // Line-masked headlines and calm reveals
+    $$('.reveal-lines').forEach(function (h) { gsap.from($$('.ln>span', h), { yPercent: 110, duration: 1.1, stagger: 0.08, ease: E, scrollTrigger: { trigger: h, start: 'top 85%' } }); });
+    var batch = function (sel, stag) { ScrollTrigger.batch(sel, { start: 'top 88%', once: true, onEnter: function (els) { gsap.fromTo(els, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 1, delay: 0.1, stagger: stag || 0.08, ease: E }); } }); };
+    if (!RM) { gsap.set('.cred, .sol, .kpi, .calc-in, .pk-tile, .why-card, .rev, .brand-grid img, .off-card, .map, .form, .sv-list li', { opacity: 0 }); batch('.cred'); batch('.sol', 0.1); batch('.calc-in, .kpi'); batch('.pk-tile'); batch('.brand-grid img', 0.03); batch('.why-card'); batch('.rev'); batch('.off-card, .map'); batch('.form, .sv-list li'); }
+    gsap.set('.rv', { opacity: 1, y: 0 });
+
+    // Stats count up
+    $$('.cnt').forEach(function (el) {
+      var to = +el.dataset.to, dec = +el.dataset.dec, o = { v: 0 };
+      ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: function () {
+        gsap.to(o, { v: to, duration: RM ? 0 : 2, ease: 'power3.out', onUpdate: function () { el.textContent = dec ? o.v.toFixed(dec) : fmt(o.v); } });
+      } });
+    });
+
+    // Image parallax inside solution cards
+    if (!RM) $$('.sol-img img').forEach(function (img) { gsap.fromTo(img, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: img, scrub: true } }); });
+
+    // Interlude: the capsule opens to full-bleed while the backup film plays with scroll
+    var ilc = $('.il-film');
+    if (!RM && ilc) {
+      var IL = new FrameSeq(ilc); IL.onReady = function () { $('.il-still').style.opacity = 0; }; SEQS.push(IL);
+      ScrollTrigger.create({ trigger: '.interlude', start: 'top 300%', once: true, onEnter: function () { IL.load(); } });
+      ScrollTrigger.create({ trigger: '.interlude', start: 'top top', end: 'bottom bottom', onUpdate: function (st3) { IL.target = st3.progress; } });
+    }
+    var itl = gsap.timeline({ scrollTrigger: { trigger: '.interlude', start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
+    itl.to('.il-cap', { width: '100vw', height: '100vh', borderRadius: 0, ease: 'power2.inOut', duration: 0.5 }, 0)
+      .to('.il-still, .il-film', { scale: 1, ease: 'none', duration: 0.5 }, 0)
+      .from('.il-a .ln>span', { yPercent: 110, stagger: 0.05, duration: 0.2, ease: 'power3.out' }, 0.05)
+      .to('.il-a', { opacity: 0, y: -30, duration: 0.12 }, 0.42)
+      .to('.il-b', { opacity: 1, duration: 0.05 }, 0.5)
+      .from('.il-b .ln>span', { yPercent: 110, stagger: 0.05, duration: 0.2, ease: 'power3.out' }, 0.5)
+      .to('.il-p', { opacity: 1, duration: 0.15 }, 0.66)
+      .to({}, { duration: 0.2 }, 0.8);
+
+    // Projects: horizontal rail pinned on large screens, slit reveal on each frame
+    var rail = $('#prRail');
+    if (big && !RM && rail.children.length) {
+      var dist = function () { return Math.max(0, rail.scrollWidth - window.innerWidth + 40); };
+      gsap.to(rail, { x: function () { return -dist(); }, ease: 'none', scrollTrigger: { trigger: '.projects', start: 'top top', end: function () { return '+=' + dist(); }, pin: '.pr-pin', scrub: 0.6, invalidateOnRefresh: true } });
+    } else if (!big) { rail.style.overflowX = 'auto'; rail.style.width = 'auto'; rail.style.scrollSnapType = 'x mandatory'; $$('.pr', rail).forEach(function (p) { p.style.scrollSnapAlign = 'center'; }); }
+    if (!RM) $$('.pr').forEach(function (p, i) {
+      gsap.fromTo(p, { clipPath: 'inset(50% 0% 50% 0% round 20px)' }, { clipPath: 'inset(0% 0% 0% 0% round 20px)', duration: 1.2, ease: E, delay: big ? i * 0.08 : 0, scrollTrigger: { trigger: big ? '.projects' : p, start: 'top 75%' } });
+      gsap.fromTo($('img', p), { scale: 1.25 }, { scale: 1.06, duration: 1.6, ease: E, delay: big ? i * 0.08 : 0, scrollTrigger: { trigger: big ? '.projects' : p, start: 'top 75%' } });
+    });
+    ScrollTrigger.refresh();
+  }
+
+  /* ---------- Theme: dark or light mode. The <head> script already picked one (saved choice, else the phone setting). ---------- */
+  (function theme() {
+    var root = document.documentElement, sw = $('#themeSw'), meta = $('meta[name=theme-color]'), t0 = 0;
+    function apply(t, animate) {
+      if (animate && !RM) { root.classList.add('theme-anim'); clearTimeout(t0); t0 = setTimeout(function () { root.classList.remove('theme-anim'); }, 450); }
+      root.setAttribute('data-theme', t);
+      var light = t === 'light';
+      Array.prototype.forEach.call(document.querySelectorAll('img[data-logo]'), function (img) { img.src = light ? 'img/ace-logo.png' : 'img/ace-logo-light.png'; });
+      if (meta) meta.setAttribute('content', light ? '#ffffff' : '#070d18');
+      if (sw) { sw.setAttribute('aria-checked', String(light)); sw.title = light ? 'Switch to dark mode' : 'Switch to light mode'; }
+    }
+    apply(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark', false);
+    if (sw) sw.addEventListener('click', function () {
+      var t = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      apply(t, true);
+      try { localStorage.setItem('ace-theme', t); } catch (e) {}
+    });
+    // Follow the phone setting live until the visitor picks a mode themselves
+    if (window.matchMedia) {
+      var mq = matchMedia('(prefers-color-scheme: light)');
+      var onChange = function (e) { var saved; try { saved = localStorage.getItem('ace-theme'); } catch (x) {} if (!saved) apply(e.matches ? 'light' : 'dark', true); };
+      if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
+    }
+  })();
+
+  /* ---------- Boot ---------- */
+  var ready = loadContent().then(function (c) {
+    C = c; applyContact(c.contact); renderStats(c.stats); renderReviews(c.testimonials); renderProjects(c.projects); renderPackages(c.packages);
+  });
+  var HERO = null;
+  if (!RM && $('.hero-film')) { HERO = new FrameSeq($('.hero-film')); HERO.onReady = function () { $('.hero-still').style.opacity = 0; }; }
+  runLoader(HERO, function () {
+    ready.then(motion, motion).then(function () { // ?pkg=hybrid opens the packages dashboard on that tab (shareable link)
+      var k = (location.search.match(/[?&]pkg=(\w+)/) || [])[1]; if (k && TABS[k]) openPm(k);
+    });
+  });
+})();
