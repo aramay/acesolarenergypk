@@ -54,10 +54,10 @@
 
   /* ---------- Sliders: previous/next buttons, about 4 s autoplay, pause on hover or touch, loop, swipe ---------- */
   function slider(el) {
-    if (el._sl) { el.scrollTo({ left: 0 }); return; }
+    if (el._sl) { el.scrollTo({ left: 0 }); el._dots(); return; }
     el._sl = true; el.classList.add('sl-track');
     var nav = document.createElement('div'); nav.className = 'sl-nav wrap';
-    nav.innerHTML = '<button type="button" class="sl-b" data-d="-1" aria-label="Previous"><span class="ms">arrow_back</span></button><button type="button" class="sl-b" data-d="1" aria-label="Next"><span class="ms">arrow_forward</span></button>';
+    nav.innerHTML = '<button type="button" class="sl-b" data-d="-1" aria-label="Previous"><span class="ms">arrow_back</span></button><div class="sl-dots" role="group" aria-label="Choose a slide"></div><button type="button" class="sl-b" data-d="1" aria-label="Next"><span class="ms">arrow_forward</span></button>';
     el.parentNode.insertBefore(nav, el.nextSibling);
     var paused = false, inView = true, timer = null, beh = RM ? 'auto' : 'smooth';
     function step() { var k = el.firstElementChild; return k ? k.getBoundingClientRect().width + (parseFloat(getComputedStyle(el).columnGap) || 16) : el.clientWidth; }
@@ -67,7 +67,26 @@
       if (d > 0) el.scrollTo({ left: x >= max - 4 ? 0 : Math.min(max, x + step()), behavior: beh });
       else el.scrollTo({ left: x <= 4 ? max : Math.max(0, x - step()), behavior: beh });
     }
-    nav.addEventListener('click', function (e) { var b = e.target.closest('.sl-b'); if (b) go(+b.dataset.d); });
+    var dotsEl = nav.querySelector('.sl-dots');
+    function cur() {
+      var kids = el.children, max = el.scrollWidth - el.clientWidth, x = el.scrollLeft, base = kids.length ? kids[0].offsetLeft : 0, best = 0, bd = 1e9;
+      if (max > 4 && x >= max - 4) return kids.length - 1;
+      for (var i = 0; i < kids.length; i++) { var d = Math.abs(kids[i].offsetLeft - base - x); if (d < bd) { bd = d; best = i; } }
+      return best;
+    }
+    function mark() { var c = cur(), ds = dotsEl.children; for (var i = 0; i < ds.length; i++) ds[i].classList.toggle('on', i === c); }
+    el._dots = function () {
+      var n = el.children.length, h = '';
+      if (n > 1 && !el.querySelector('.pr-empty')) for (var i = 0; i < n; i++) h += '<button type="button" class="sl-dot" data-i="' + i + '" aria-label="Go to slide ' + (i + 1) + ' of ' + n + '"></button>';
+      dotsEl.innerHTML = h; nav.classList.toggle('one', n < 2); mark();
+    };
+    el._dots();
+    var raf = 0; el.addEventListener('scroll', function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(mark); }, { passive: true });
+    nav.addEventListener('click', function (e) {
+      var d = e.target.closest('.sl-dot');
+      if (d) { var k = el.children[+d.dataset.i]; if (k) el.scrollTo({ left: k.offsetLeft - el.children[0].offsetLeft, behavior: beh }); return; }
+      var b = e.target.closest('.sl-b'); if (b) go(+b.dataset.d);
+    });
     function hold() { paused = true; } function free() { clearTimeout(timer); timer = setTimeout(function () { paused = false; }, 4000); }
     el.addEventListener('mouseenter', hold); el.addEventListener('mouseleave', function () { paused = false; });
     el.addEventListener('touchstart', hold, { passive: true }); el.addEventListener('touchend', free, { passive: true });
@@ -206,7 +225,10 @@
   /* ---------- Navigation ---------- */
   var mnav = $('#mnav'), burger = $('#burger');
   function closeMnav() { mnav.hidden = true; burger.setAttribute('aria-expanded', 'false'); }
-  burger.addEventListener('click', function () { var open = mnav.hidden; mnav.hidden = !open; burger.setAttribute('aria-expanded', String(open)); });
+  function placeMnav() { var h = $('#nav'); if (h) mnav.style.top = Math.max(0, Math.round(h.getBoundingClientRect().bottom)) + 'px'; }
+  burger.addEventListener('click', function () { var open = mnav.hidden; if (open) placeMnav(); mnav.hidden = !open; burger.setAttribute('aria-expanded', String(open)); });
+  window.addEventListener('resize', function () { if (!mnav.hidden) placeMnav(); });
+  window.addEventListener('scroll', function () { if (!mnav.hidden) placeMnav(); }, { passive: true });
   mnav.addEventListener('click', function (e) { if (e.target.closest('a, button')) closeMnav(); });
   /* Solar Solutions dropdown: opens on hover; a click or Enter toggles it; it closes on mouse leave, outside click, Esc or picking an item */
   var dd = $('.dd'), ddBtn = $('.dd-btn');

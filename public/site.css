@@ -88,7 +88,7 @@ a.tb-item:hover{color:var(--tx)}
 .burger span{position:absolute;left:12px;right:12px;height:2px;background:var(--tx);transition:transform .35s var(--e)}
 .burger span:first-child{top:18px}.burger span:last-child{top:26px}
 .burger[aria-expanded=true] span:first-child{transform:translateY(4px) rotate(45deg)}.burger[aria-expanded=true] span:last-child{transform:translateY(-4px) rotate(-45deg)}
-.mnav{position:fixed;inset:118px 0 0;z-index:49;background:rgba(7,13,24,.97);backdrop-filter:blur(14px);padding:20px var(--gut);display:flex;flex-direction:column;gap:4px}
+.mnav{position:fixed;inset:60px 0 0;z-index:49;background:rgba(7,13,24,.97);backdrop-filter:blur(14px);padding:20px var(--gut);display:flex;flex-direction:column;gap:4px}
 .mnav[hidden]{display:none}
 .mnav>a,.mnav>button{font-size:24px;font-weight:700;padding:12px 0;border-bottom:1px solid var(--line);text-align:left}
 .mnav .btn{margin-top:18px;border:0;font-size:18px;text-align:center}
@@ -416,7 +416,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .topbar .hide-s{display:none}
   .tb-in{gap:16px;min-height:38px}
   .nav-in{min-height:64px}.brand img{height:42px}
-  .mnav{inset:102px 0 0}
+  .mnav{inset:60px 0 0}
   .h-xl{font-size:clamp(34px,10.2vw,52px)}
   .hero-ctas .btn{width:100%}
   .sc-row b{font-size:28px}
@@ -655,7 +655,13 @@ html.theme-anim .theme-sw .knob{transition:transform .4s var(--e),background-col
 .pr-rail.sl-track{padding:0 var(--gut)!important}
 .pr-rail.sl-track>.pr{scroll-snap-align:start}
 .pr-pin{overflow:visible;min-height:0!important}
-.sl-nav{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.sl-nav{display:flex;gap:28px;justify-content:center;align-items:center;margin-top:28px;width:100%}
+.sl-nav.one{display:none}
+.sl-dots{display:flex;align-items:center;justify-content:center;gap:2px;min-width:96px}
+.sl-dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:none;border:0;padding:0;cursor:pointer}
+.sl-dot::before{content:'';width:8px;height:8px;border-radius:99px;background:var(--line);border:1px solid var(--tx2);transition:width .3s var(--e),background .3s,border-color .3s}
+.sl-dot:hover::before{border-color:var(--red)}
+.sl-dot.on::before{width:24px;background:var(--red);border-color:var(--red)}
 .sl-b{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--tx);display:grid;place-items:center;transition:transform .25s var(--e),border-color .25s}
 .sl-b:hover{transform:translateY(-2px);border-color:var(--red)}
 .sl-b .ms{font-size:22px}
