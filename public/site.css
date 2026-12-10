@@ -1,6 +1,6 @@
 /*!
  * Ace Solar Energy website
- * Designed and built by Umer Masood Studio, Islamabad
+ * Designed and built by Umer Masood Studio
  * https://umermasood.com | hello@umermasood.com
  * Copyright (c) 2026 Umer Masood Studio. Delivered to Ace Solar Energy (SMC-Pvt) Ltd;
  * use of the code is as set out in the Investment Plan. See NOTICE.md.
@@ -643,3 +643,53 @@ html:not([data-theme=light]) .theme-sw .t-moon,html[data-theme=light] .theme-sw 
 html.theme-anim,html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:background-color .35s var(--e),color .35s var(--e),border-color .35s var(--e),fill .35s var(--e)!important}
 @media (prefers-reduced-motion:reduce){.theme-sw,.theme-sw .knob{transition:none}}
 html.theme-anim .theme-sw .knob{transition:transform .4s var(--e),background-color .35s var(--e)!important}
+.sol{cursor:pointer}
+
+.mnav .mnav-h{font-size:24px;font-weight:700;padding:12px 0 4px}.mnav>.mnav-sub{font-size:18px;font-weight:600;padding:8px 0 8px 16px;border-bottom:0;opacity:.85}
+
+/* Round 1: sliders (no scroll lock) */
+.sl-track{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;margin:0!important;padding:0 0 4px!important;width:auto!important;max-width:100%}
+.sl-track::-webkit-scrollbar{display:none}
+.sol-grid.sl-track>.sol{flex:0 0 calc((100% - 32px)/3);scroll-snap-align:start}
+.rev-track.sl-track>.rev{flex:0 0 calc((100% - 32px)/3);scroll-snap-align:start;height:auto}
+.pr-rail.sl-track{padding:0 var(--gut)!important}
+.pr-rail.sl-track>.pr{scroll-snap-align:start}
+.pr-pin{overflow:visible;min-height:0!important}
+.sl-nav{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.sl-b{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--tx);display:grid;place-items:center;transition:transform .25s var(--e),border-color .25s}
+.sl-b:hover{transform:translateY(-2px);border-color:var(--red)}
+.sl-b .ms{font-size:22px}
+.pr-filters{display:flex;gap:10px;flex-wrap:wrap;padding:0 var(--gut);margin:0 auto 22px;max-width:var(--max,1440px)}
+.pr-filters button{padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--tx2);font-weight:700;font-size:15px;transition:transform .25s var(--e),border-color .25s,background .25s}
+.pr-filters button:hover{transform:translateY(-1px);border-color:var(--red)}
+.pr-filters button.on{background:var(--red);border-color:var(--red);color:#fff}
+.pr-empty{color:var(--tx2);font-size:18px;padding:40px var(--gut)}
+@media (max-width:1180px){.sol-grid.sl-track>.sol,.rev-track.sl-track>.rev{flex-basis:calc((100% - 16px)/2)}}
+@media (max-width:700px){.sol-grid.sl-track>.sol,.rev-track.sl-track>.rev{flex-basis:86%}.sl-nav{justify-content:center}}
+/* Backup film: normal section */
+.interlude{height:auto!important;padding:clamp(60px,8vw,110px) 0}
+.interlude .il-cap{position:relative!important;left:auto!important;top:auto!important;transform:none!important;width:100%!important;height:clamp(420px,46vw,640px)!important;border-radius:28px!important;display:grid;place-items:center}
+.interlude .il-still,.interlude .il-film{transform:none}
+.interlude .il-copy{position:relative;z-index:2;padding:0 clamp(20px,5vw,80px);max-width:900px}
+.interlude .il-p{position:static!important;transform:none!important;opacity:1!important;width:auto;margin:20px auto 0}
+
+/* City picker */
+.field.city{position:relative}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}
+.chips button{padding:7px 14px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--tx2);font:700 14px var(--f);transition:border-color .2s,background .2s,transform .2s var(--e)}
+.chips button:hover{transform:translateY(-1px);border-color:var(--red)}
+.chips button.on{background:var(--red);border-color:var(--red);color:#fff}
+.city-list{position:absolute;left:0;right:0;top:100%;z-index:20;margin:6px 0 0;padding:6px;list-style:none;background:var(--card2,var(--bg2));border:1px solid var(--line2);border-radius:12px;box-shadow:0 14px 30px rgba(0,0,0,.25);max-height:300px;overflow:auto}
+.city-list li{display:flex;justify-content:space-between;gap:12px;padding:11px 12px;border-radius:8px;cursor:pointer;font-size:16px}
+.city-list li span{color:var(--mut);font-size:14px}
+.city-list li:hover,.city-list li.on{background:var(--redS)}
+.city-list li.none{cursor:default;color:var(--mut)}
+
+/* (i) button on packages */
+.pkg,.st{position:relative}
+.pkg-i{position:absolute;top:14px;right:14px;z-index:3;width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);background:var(--bg2);color:var(--tx);font:800 15px/1 serif;font-style:italic;display:grid;place-items:center;transition:transform .2s var(--e),border-color .2s}
+.pkg-i:hover,.pkg-i.on{border-color:var(--red);transform:translateY(-1px)}
+.pkg-i.on{background:var(--red);color:#fff;border-color:var(--red)}
+.pkg-info{margin:0;padding:12px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--line2);color:var(--tx2);font-size:15px;line-height:1.5}
+.st .pkg-info{margin:10px 0}
+.pm .pkg-info{grid-column:1/-1}

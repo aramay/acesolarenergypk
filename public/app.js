@@ -1,6 +1,6 @@
 /*!
  * Ace Solar Energy website
- * Designed and built by Umer Masood Studio, Islamabad
+ * Designed and built by Umer Masood Studio
  * https://umermasood.com | hello@umermasood.com
  * Copyright (c) 2026 Umer Masood Studio. Delivered to Ace Solar Energy (SMC-Pvt) Ltd;
  * use of the code is as set out in the Investment Plan. See NOTICE.md.
@@ -39,6 +39,7 @@
   }
 
   function renderStats(stats) {
+    if (!$('#stats')) return;
     $('#stats').innerHTML = stats.map(function (s) {
       return '<div class="stat rv"><b><span class="cnt" data-to="' + s.value + '" data-dec="' + (s.decimals || 0) + '">0</span><i>' + esc(s.suffix) + '</i></b><span>' + esc(s.label) + '</span><small>' + esc(s.sub) + '</small></div>';
     }).join('');
@@ -47,18 +48,48 @@
   function renderReviews(list) {
     $('#revTrack').innerHTML = list.map(function (t) {
       var ini = t.name.split(' ').map(function (w) { return w[0]; }).slice(0, 2).join('');
-      return '<article class="rev rv"><div class="g-stars" aria-label="5 out of 5">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>&ldquo;' + esc(t.quote) + '&rdquo;</blockquote><footer><span class="av">' + esc(ini) + '</span><div><b>' + esc(t.name) + '</b><span>' + esc(t.place) + '</span></div><span class="vf"><span class="ms">verified</span>Verified client</span></footer></article>';
+      return '<article class="rev"><div class="g-stars" aria-label="5 out of 5">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>&ldquo;' + esc(t.quote) + '&rdquo;</blockquote><footer><span class="av">' + esc(ini) + '</span><div><b>' + esc(t.name) + '</b><span>' + esc(t.place) + '</span></div></footer></article>';
     }).join('');
   }
 
+  /* ---------- Sliders: previous/next buttons, about 4 s autoplay, pause on hover or touch, loop, swipe ---------- */
+  function slider(el) {
+    if (el._sl) { el.scrollTo({ left: 0 }); return; }
+    el._sl = true; el.classList.add('sl-track');
+    var nav = document.createElement('div'); nav.className = 'sl-nav wrap';
+    nav.innerHTML = '<button type="button" class="sl-b" data-d="-1" aria-label="Previous"><span class="ms">arrow_back</span></button><button type="button" class="sl-b" data-d="1" aria-label="Next"><span class="ms">arrow_forward</span></button>';
+    el.parentNode.insertBefore(nav, el.nextSibling);
+    var paused = false, inView = true, timer = null, beh = RM ? 'auto' : 'smooth';
+    function step() { var k = el.firstElementChild; return k ? k.getBoundingClientRect().width + (parseFloat(getComputedStyle(el).columnGap) || 16) : el.clientWidth; }
+    function go(d) {
+      var max = el.scrollWidth - el.clientWidth, x = el.scrollLeft;
+      if (max < 4) return;
+      if (d > 0) el.scrollTo({ left: x >= max - 4 ? 0 : Math.min(max, x + step()), behavior: beh });
+      else el.scrollTo({ left: x <= 4 ? max : Math.max(0, x - step()), behavior: beh });
+    }
+    nav.addEventListener('click', function (e) { var b = e.target.closest('.sl-b'); if (b) go(+b.dataset.d); });
+    function hold() { paused = true; } function free() { clearTimeout(timer); timer = setTimeout(function () { paused = false; }, 4000); }
+    el.addEventListener('mouseenter', hold); el.addEventListener('mouseleave', function () { paused = false; });
+    el.addEventListener('touchstart', hold, { passive: true }); el.addEventListener('touchend', free, { passive: true });
+    nav.addEventListener('mouseenter', hold); nav.addEventListener('mouseleave', function () { paused = false; });
+    el.addEventListener('focusin', hold); el.addEventListener('focusout', function () { paused = false; });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { inView = en[0].isIntersecting; }, { threshold: 0.3 }).observe(el);
+    if (!RM) setInterval(function () { if (!paused && inView && !document.hidden) go(1); }, 4000);
+  }
+
+  var PROJ = [], PFILTER = 'All';
   function renderProjects(list) {
-    $('#prRail').innerHTML = list.map(function (p) {
+    if (list) PROJ = list;
+    var shown = PFILTER === 'All' ? PROJ : PROJ.filter(function (p) { return p.category === PFILTER; });
+    if (!shown.length) { $('#prRail').innerHTML = '<p class="pr-empty">New ' + esc(PFILTER.toLowerCase()) + ' projects are being added. Ask us for references.</p>'; slider($('#prRail')); return; }
+    $('#prRail').innerHTML = shown.map(function (p) {
       var src = p.img && p.img.indexOf('/') === -1 && p.img.indexOf('.') === -1 ? 'img/' + p.img + '-800.webp' : p.img;
       return '<article class="pr"><div class="pr-img"><img src="' + esc(src) + '" alt="' + esc(p.size + ' solar installation at ' + p.title) + '" loading="lazy"></div>' +
         '<div class="pr-meta"><div class="pr-tags"><span class="pr-size">' + esc(p.size) + '</span><span class="pr-type">' + esc(p.type) + '</span></div>' +
         '<h3>' + esc(p.title) + '</h3>' + (p.place ? '<span class="pr-place"><span class="ms">location_on</span>' + esc(p.place) + '</span>' : '') +
         '<p>' + esc(p.detail) + '</p></div></article>';
     }).join('');
+    slider($('#prRail'));
   }
 
   /* ---------- Packages dashboard ---------- */
@@ -68,15 +99,16 @@
     offgrid: { title: 'Off-Grid Standalone', eyebrow: '100% autonomy', kpis: [['Best for', 'Farmhouses and tubewells'], ['Grid needed', 'No'], ['Design', 'Custom engineered']] },
     captive: { title: 'Captive Industrial Plant', eyebrow: 'Direct sun power', kpis: [['Best for', 'ACs, motors, cold rooms'], ['Batteries', 'Not required'], ['Paperwork', 'No Net Billing wait']] }
   };
+  function infoBox(p) { return p.info ? '<p class="pkg-info" hidden>' + esc(p.info) + '</p>' : ''; }
   function pkgCard(p, kind) {
-    return '<article class="pkg"><span class="pkg-tag">' + esc(p.tag) + '</span><div><h3>' + esc(p.name) + '</h3><p class="fit">' + esc(p.fit) + '</p></div>' +
+    return '<article class="pkg"><button type="button" class="pkg-i" aria-expanded="false" aria-label="What is this package?">i</button><span class="pkg-tag">' + esc(p.tag) + '</span>' + infoBox(p) + '<div><h3>' + esc(p.name) + '</h3><p class="fit">' + esc(p.fit) + '</p></div>' +
       '<div class="pkg-price"><small>Complete turnkey package</small><b><i>Rs</i>' + fmt(p.price) + '</b><span>' + esc(p.note) + '</span></div>' +
       '<ul class="ticks">' + p.items.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' +
       '<a class="btn btn-red" href="#survey" data-close data-sol="' + kind + '" data-size="' + esc(p.name) + '">Order system consultation <span class="ms">arrow_forward</span></a></article>';
   }
   function storageGrid(list, filter) {
     return list.filter(function (s) { return !filter || s.battery === filter; }).map(function (s) {
-      return '<div class="st"><div class="st-n"><span>Package</span><b>' + esc(s.n) + '</b></div><div class="st-specs"><div><b>' + s.panels + '</b><small>kW panels</small></div><div><b>' + s.inverter + '</b><small>kW inverter</small></div><div><b>' + s.battery + '</b><small>kWh lithium</small></div></div>' +
+      return '<div class="st">' + (s.info ? '<button type="button" class="pkg-i" aria-expanded="false" aria-label="What is this package?">i</button>' + infoBox(s) : '') + '<div class="st-n"><span>Package</span><b>' + esc(s.n) + '</b></div><div class="st-specs"><div><b>' + s.panels + '</b><small>kW panels</small></div><div><b>' + s.inverter + '</b><small>kW inverter</small></div><div><b>' + s.battery + '</b><small>kWh lithium</small></div></div>' +
         '<div class="st-price"><i>PKR</i>' + fmt(s.price) + '</div><p>Runs ' + esc(s.runs.charAt(0).toLowerCase() + s.runs.slice(1)) + '</p><a href="#survey" data-close data-sol="hybrid" data-size="Lithium package ' + esc(s.n) + '">Choose this package <span class="ms">arrow_forward</span></a></div>';
     }).join('');
   }
@@ -140,7 +172,9 @@
     if (HAS_GSAP && !RM) { gsap.to('.pm-backdrop', { opacity: 0, duration: 0.3 }); gsap.to('.pm-win', PHONE ? { yPercent: 100, duration: 0.4, ease: 'power2.in', onComplete: done } : { opacity: 0, y: 16, duration: 0.3, ease: 'power2.in', onComplete: done }); } else done();
   }
   document.addEventListener('click', function (e) {
+    var ib = e.target.closest('.pkg-i'); if (ib) { var bx = ib.parentNode.querySelector('.pkg-info'); if (bx) { bx.hidden = !bx.hidden; ib.setAttribute('aria-expanded', String(!bx.hidden)); ib.classList.toggle('on', !bx.hidden); } return; }
     var o = e.target.closest('[data-pkg]'); if (o) { e.preventDefault(); openPm(o.dataset.pkg); return; }
+    var solCard = e.target.closest('.sol'); if (solCard) { var sb = solCard.querySelector('[data-pkg]'); if (sb) { e.preventDefault(); openPm(sb.dataset.pkg); return; } }
     var c = e.target.closest('[data-close]');
     if (c && !pm.hidden) {
       if (c.dataset.sol) prefill(c.dataset.sol, c.dataset.size);
@@ -173,7 +207,7 @@
   var mnav = $('#mnav'), burger = $('#burger');
   function closeMnav() { mnav.hidden = true; burger.setAttribute('aria-expanded', 'false'); }
   burger.addEventListener('click', function () { var open = mnav.hidden; mnav.hidden = !open; burger.setAttribute('aria-expanded', String(open)); });
-  mnav.addEventListener('click', function (e) { if (e.target.closest('a')) closeMnav(); });
+  mnav.addEventListener('click', function (e) { if (e.target.closest('a, button')) closeMnav(); });
   /* Solar Solutions dropdown: opens on hover; a click or Enter toggles it; it closes on mouse leave, outside click, Esc or picking an item */
   var dd = $('.dd'), ddBtn = $('.dd-btn');
   function ddSet(open) { dd.classList.toggle('open', open); dd.classList.toggle('shut', !open); ddBtn.setAttribute('aria-expanded', String(open)); }
@@ -214,14 +248,15 @@
     var save = b * 12, pay = (kw * 172800) / save, co2 = units * 12 * 0.911 / 1000;
     $('#billOut').textContent = 'PKR ' + fmt(b) + (b >= 250000 ? '+' : '');
     bill.style.setProperty('--p', ((b - bill.min) / (bill.max - bill.min) * 100) + '%');
-    $('#oKw').textContent = kw + ' kW';
+    var bat = Math.max(5, Math.ceil(kw * 1.5 / 2.5) * 2.5);
+    $('#oKw').textContent = kw + ' kWpv'; $('#oBat').textContent = bat + ' kWh';
     $('#oSave').textContent = 'PKR ' + fmt(save);
     $('#oPay').textContent = pay.toFixed(1) + ' years';
     $('#oFree').textContent = 'Free electricity for the remaining ' + Math.max(0, Math.floor(25 - pay)) + '+ years';
     $('#oCo2').textContent = co2.toFixed(1) + ' tons/yr';
     $('#oTrees').textContent = 'Like planting ' + fmt(co2 * 16.5) + ' trees a year';
     $$('.presets button').forEach(function (x) { x.classList.toggle('on', +x.dataset.bill === b); });
-    $('#fSize').value = kw + ' kW (bill PKR ' + fmt(b) + ')';
+    $('#fSize').value = kw + ' kWpv + ' + bat + ' kWh battery (bill PKR ' + fmt(b) + ')';
   }
   bill.addEventListener('input', calc);
   $('.presets').addEventListener('click', function (e) { var x = e.target.closest('button'); if (!x) return; bill.value = x.dataset.bill; calc(); });
@@ -231,6 +266,42 @@
     var idx = b < 40000 ? 0 : b < 70000 ? 1 : b < 120000 ? 2 : b < 200000 ? 3 : 4;
     $('#fBill').value = opt[idx].value;
   });
+
+  /* ---------- City picker: province chips narrow a type-ahead list of Pakistan's cities ---------- */
+  (function () {
+    var inp = $('#fArea'), list = $('#cityList'), chips = $('#provChips'), data = null, prov = null, act = -1;
+    function load() { if (data) return Promise.resolve(); return fetch('pk-cities.json').then(function (r) { return r.json(); }).then(function (j) { data = j; }, function () { data = {}; }); }
+    function items() {
+      var q = inp.value.trim().toLowerCase(), out = [];
+      Object.keys(data).forEach(function (p) { if (prov && p !== prov) return; data[p].forEach(function (c) { var i = c.toLowerCase().indexOf(q); if (!q || i > -1) out.push({ c: c, p: p, r: i }); }); });
+      out.sort(function (a, b) { return (a.r > 0) - (b.r > 0) || a.c.localeCompare(b.c); });
+      return out.slice(0, 8);
+    }
+    function lab(o) { return o.p === 'Islamabad' ? 'Islamabad (ICT)' : o.c + ', ' + o.p; }
+    function show() {
+      if (inp._picked) { inp._picked = false; return; }
+      load().then(function () {
+        var it = items(); act = -1;
+        list.innerHTML = it.length ? it.map(function (o, i) { return '<li role="option" id="ct' + i + '" data-v="' + esc(lab(o)) + '"><b>' + esc(o.c) + '</b><span>' + esc(o.p) + '</span></li>'; }).join('') : '<li class="none">No match. You can type your city and continue.</li>';
+        list.hidden = false; inp.setAttribute('aria-expanded', 'true');
+      });
+    }
+    function hide() { list.hidden = true; inp.setAttribute('aria-expanded', 'false'); }
+    function pick(li) { if (!li || !li.dataset.v) return; inp.value = li.dataset.v; inp._picked = true; hide(); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); }
+    inp.addEventListener('focus', show); inp.addEventListener('input', show);
+    inp.addEventListener('keydown', function (e) {
+      var li = $$('li[data-v]', list); if (list.hidden || !li.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); act = (act + (e.key === 'ArrowDown' ? 1 : -1) + li.length) % li.length; li.forEach(function (x, i) { x.classList.toggle('on', i === act); }); inp.setAttribute('aria-activedescendant', li[act].id); }
+      else if (e.key === 'Enter' && act > -1) { e.preventDefault(); pick(li[act]); }
+      else if (e.key === 'Escape') hide();
+    });
+    list.addEventListener('mousedown', function (e) { var li = e.target.closest('li'); if (li) { e.preventDefault(); pick(li); } });
+    inp.addEventListener('blur', function () { setTimeout(hide, 120); });
+    chips.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return; prov = prov === b.dataset.prov ? null : b.dataset.prov;
+      $$('button', chips).forEach(function (x) { x.classList.toggle('on', x.dataset.prov === prov); }); inp.focus(); show();
+    });
+  })();
 
   /* ---------- Survey form: Bootstrap-style validation, honeypot, Turnstile, Sheets via /api/lead ---------- */
   var form = $('#leadForm');
@@ -422,15 +493,22 @@
       ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom bottom', onUpdate: function (st2) { HERO.target = st2.progress; } });
     }
     gsap.ticker.add(tickSeqs);
-    if (big && !RM) {
-      var path = $('.cv-line'), len = path.getTotalLength(), dot = $('.cv-dot'), st = { t: 0.5 };
+    if (!RM) {
+      // Example hybrid system: the day plays on its own (no scroll needed) and pauses when the hero is off screen.
+      var path = $('.cv-line'), len = path.getTotalLength(), dot = $('.cv-dot'), st = { t: 0.08 };
+      var flowHome = $('#flowHome'), flowBat = $('#flowBat'), flowBatLbl = $('#flowBatLbl');
       var place = function () {
         var pt = path.getPointAtLength(len * st.t); dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
-        var y = 14.2 * Math.sin(Math.PI * st.t); $('#yieldNow').textContent = y.toFixed(1); $('#billCut').textContent = Math.round(86 + 8 * Math.sin(Math.PI * st.t));
+        var y = 14.2 * Math.sin(Math.PI * st.t), home = 2.4 + 0.7 * Math.sin(st.t * 9), net = y - home;
+        $('#yieldNow').textContent = y.toFixed(1); $('#billCut').textContent = Math.round(86 + 8 * Math.sin(Math.PI * st.t));
+        flowHome.textContent = home.toFixed(1) + ' kW';
+        flowBat.textContent = (net >= 0 ? '+' : '-') + Math.abs(net).toFixed(1) + ' kW';
+        flowBatLbl.textContent = net >= 0 ? 'Charging the battery' : 'Battery powering the home';
       };
       place();
+      var day = gsap.fromTo(st, { t: 0.08 }, { t: 0.94, duration: 16, ease: 'sine.inOut', repeat: -1, yoyo: true, onUpdate: place });
+      ScrollTrigger.create({ trigger: '.hero', start: 'top bottom', end: 'bottom top', onToggle: function (self) { if (self.isActive) day.resume(); else day.pause(); } });
       gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
-        .fromTo(st, { t: 0.5 }, { t: 0.95, ease: 'none', onUpdate: place, duration: 1 }, 0)
         .to('.hero-copy', { y: -60, opacity: 0.15, ease: 'none', duration: 1 }, 0.35)
         .to('.hero-film, .hero-still', { scale: 1.14, ease: 'none', duration: 1 }, 0)
         .to('.scroll-cue', { opacity: 0, duration: 0.1 }, 0);
@@ -453,32 +531,18 @@
     // Image parallax inside solution cards
     if (!RM) $$('.sol-img img').forEach(function (img) { gsap.fromTo(img, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: img, scrub: true } }); });
 
-    // Interlude: the capsule opens to full-bleed while the backup film plays with scroll
+    // Backup film: a normal section, the film plays by itself while it is on screen
     var ilc = $('.il-film');
     if (!RM && ilc) {
       var IL = new FrameSeq(ilc); IL.onReady = function () { $('.il-still').style.opacity = 0; }; SEQS.push(IL);
-      ScrollTrigger.create({ trigger: '.interlude', start: 'top 300%', once: true, onEnter: function () { IL.load(); } });
-      ScrollTrigger.create({ trigger: '.interlude', start: 'top top', end: 'bottom bottom', onUpdate: function (st3) { IL.target = st3.progress; } });
+      ScrollTrigger.create({ trigger: '.interlude', start: 'top 250%', once: true, onEnter: function () { IL.load(); } });
+      var ilT = gsap.to(IL, { target: 1, duration: 9, ease: 'none', repeat: -1, yoyo: true, paused: true });
+      ScrollTrigger.create({ trigger: '.interlude', start: 'top bottom', end: 'bottom top', onToggle: function (st3) { if (st3.isActive) ilT.play(); else ilT.pause(); } });
     }
-    var itl = gsap.timeline({ scrollTrigger: { trigger: '.interlude', start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
-    itl.to('.il-cap', { width: '100vw', height: '100vh', borderRadius: 0, ease: 'power2.inOut', duration: 0.5 }, 0)
-      .to('.il-still, .il-film', { scale: 1, ease: 'none', duration: 0.5 }, 0)
-      .from('.il-a .ln>span', { yPercent: 110, stagger: 0.05, duration: 0.2, ease: 'power3.out' }, 0.05)
-      .to('.il-a', { opacity: 0, y: -30, duration: 0.12 }, 0.42)
-      .to('.il-b', { opacity: 1, duration: 0.05 }, 0.5)
-      .from('.il-b .ln>span', { yPercent: 110, stagger: 0.05, duration: 0.2, ease: 'power3.out' }, 0.5)
-      .to('.il-p', { opacity: 1, duration: 0.15 }, 0.66)
-      .to({}, { duration: 0.2 }, 0.8);
 
-    // Projects: horizontal rail pinned on large screens, slit reveal on each frame
-    var rail = $('#prRail');
-    if (big && !RM && rail.children.length) {
-      var dist = function () { return Math.max(0, rail.scrollWidth - window.innerWidth + 40); };
-      gsap.to(rail, { x: function () { return -dist(); }, ease: 'none', scrollTrigger: { trigger: '.projects', start: 'top top', end: function () { return '+=' + dist(); }, pin: '.pr-pin', scrub: 0.6, invalidateOnRefresh: true } });
-    } else if (!big) { rail.style.overflowX = 'auto'; rail.style.width = 'auto'; rail.style.scrollSnapType = 'x mandatory'; $$('.pr', rail).forEach(function (p) { p.style.scrollSnapAlign = 'center'; }); }
     if (!RM) $$('.pr').forEach(function (p, i) {
-      gsap.fromTo(p, { clipPath: 'inset(50% 0% 50% 0% round 20px)' }, { clipPath: 'inset(0% 0% 0% 0% round 20px)', duration: 1.2, ease: E, delay: big ? i * 0.08 : 0, scrollTrigger: { trigger: big ? '.projects' : p, start: 'top 75%' } });
-      gsap.fromTo($('img', p), { scale: 1.25 }, { scale: 1.06, duration: 1.6, ease: E, delay: big ? i * 0.08 : 0, scrollTrigger: { trigger: big ? '.projects' : p, start: 'top 75%' } });
+      gsap.fromTo(p, { clipPath: 'inset(50% 0% 50% 0% round 20px)' }, { clipPath: 'inset(0% 0% 0% 0% round 20px)', duration: 1.2, ease: E, delay: i * 0.08, scrollTrigger: { trigger: '.projects', start: 'top 75%' } });
+      gsap.fromTo($('img', p), { scale: 1.25 }, { scale: 1.06, duration: 1.6, ease: E, delay: i * 0.08, scrollTrigger: { trigger: '.projects', start: 'top 75%' } });
     });
     ScrollTrigger.refresh();
   }
@@ -509,8 +573,14 @@
   })();
 
   /* ---------- Boot ---------- */
+  $('#prFilters').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; PFILTER = b.dataset.f;
+    $$('#prFilters button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    renderProjects(); ScrollTrigger.refresh();
+  });
+  slider($('.sol-grid'));
   var ready = loadContent().then(function (c) {
-    C = c; applyContact(c.contact); renderStats(c.stats); renderReviews(c.testimonials); renderProjects(c.projects); renderPackages(c.packages);
+    C = c; applyContact(c.contact); renderStats(c.stats); renderReviews(c.testimonials); slider($('#revTrack')); renderProjects(c.projects); renderPackages(c.packages);
   });
   var HERO = null;
   if (!RM && $('.hero-film')) { HERO = new FrameSeq($('.hero-film')); HERO.onReady = function () { $('.hero-still').style.opacity = 0; }; }

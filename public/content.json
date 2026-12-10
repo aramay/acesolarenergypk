@@ -59,7 +59,8 @@
           "Pure copper DC and AC cables, Schneider breakers",
           "Complete IESCO / WAPDA green meter Net Billing file",
           "Dedicated after-sales and cloud monitoring"
-        ]
+        ],
+        "info": "A grid-tied solar system. The panels make power during the day and the inverter feeds your home first. Extra units go to the grid under Net Billing and are credited against your bill. It has no battery, so it does not run during a power cut. Parts: solar panels, grid-tie inverter, mounting structure, DC and AC cables with breakers, and the Net Billing meter file."
       }
     ],
     "hybrid": [
@@ -76,7 +77,8 @@
           "DC and AC distribution box with surge protection",
           "Electrical load balancing and phase distribution",
           "Mobile app telemetry and battery health"
-        ]
+        ],
+        "info": "A solar system with a lithium battery. The panels power the home by day and charge the battery; at night or during load-shedding the battery takes over within milliseconds. Parts: solar panels, hybrid inverter, lithium battery, mounting structure, cables with breakers, and monitoring."
       }
     ],
     "storage": [
@@ -86,7 +88,8 @@
         "inverter": 6,
         "battery": 5,
         "price": 895000,
-        "runs": "One to two 1.5 ton ACs, fridge, TV, lights and fans"
+        "runs": "One to two 1.5 ton ACs, fridge, TV, lights and fans",
+        "info": "A ready-made hybrid package with the panel, inverter and lithium battery sizes already matched, so it can be quoted and installed quickly. Parts: solar panels, hybrid inverter, lithium battery, mounting structure, cables with breakers, and monitoring."
       },
       {
         "n": "02",
@@ -94,7 +97,8 @@
         "inverter": 6,
         "battery": 5,
         "price": 975000,
-        "runs": "One to two 1.5 ton ACs, fridge, TV, lights and fans"
+        "runs": "One to two 1.5 ton ACs, fridge, TV, lights and fans",
+        "info": "A ready-made hybrid package with the panel, inverter and lithium battery sizes already matched, so it can be quoted and installed quickly. Parts: solar panels, hybrid inverter, lithium battery, mounting structure, cables with breakers, and monitoring."
       },
       {
         "n": "03",
@@ -102,7 +106,8 @@
         "inverter": 6,
         "battery": 10,
         "price": 1245000,
-        "runs": "One to two 1.5 ton ACs, fridge, TV, lights and fans"
+        "runs": "One to two 1.5 ton ACs, fridge, TV, lights and fans",
+        "info": "A ready-made hybrid package with the panel, inverter and lithium battery sizes already matched, so it can be quoted and installed quickly. Parts: solar panels, hybrid inverter, lithium battery, mounting structure, cables with breakers, and monitoring."
       },
       {
         "n": "04",
@@ -110,7 +115,8 @@
         "inverter": 8,
         "battery": 5,
         "price": 1160000,
-        "runs": "Two to three 1.5 ton ACs, fridge, TV, lights and fans"
+        "runs": "Two to three 1.5 ton ACs, fridge, TV, lights and fans",
+        "info": "A ready-made hybrid package with the panel, inverter and lithium battery sizes already matched, so it can be quoted and installed quickly. Parts: solar panels, hybrid inverter, lithium battery, mounting structure, cables with breakers, and monitoring."
       },
       {
         "n": "05",
@@ -118,7 +124,8 @@
         "inverter": 8,
         "battery": 10,
         "price": 1515000,
-        "runs": "Two to three 1.5 ton ACs, fridge, TV, lights and fans"
+        "runs": "Two to three 1.5 ton ACs, fridge, TV, lights and fans",
+        "info": "A ready-made hybrid package with the panel, inverter and lithium battery sizes already matched, so it can be quoted and installed quickly. Parts: solar panels, hybrid inverter, lithium battery, mounting structure, cables with breakers, and monitoring."
       },
       {
         "n": "06",
@@ -126,7 +133,8 @@
         "inverter": 8,
         "battery": 15,
         "price": 1635000,
-        "runs": "Two to three 1.5 ton ACs, fridge, TV, lights and fans"
+        "runs": "Two to three 1.5 ton ACs, fridge, TV, lights and fans",
+        "info": "A ready-made hybrid package with the panel, inverter and lithium battery sizes already matched, so it can be quoted and installed quickly. Parts: solar panels, hybrid inverter, lithium battery, mounting structure, cables with breakers, and monitoring."
       },
       {
         "n": "07",
@@ -134,7 +142,8 @@
         "inverter": 10,
         "battery": 10,
         "price": 1730000,
-        "runs": "Three to four 1.5 ton ACs, fridge, TV, lights and fans"
+        "runs": "Three to four 1.5 ton ACs, fridge, TV, lights and fans",
+        "info": "A ready-made hybrid package with the panel, inverter and lithium battery sizes already matched, so it can be quoted and installed quickly. Parts: solar panels, hybrid inverter, lithium battery, mounting structure, cables with breakers, and monitoring."
       },
       {
         "n": "08",
@@ -142,7 +151,8 @@
         "inverter": 10,
         "battery": 15,
         "price": 1815000,
-        "runs": "Three to four 1.5 ton ACs, fridge, TV, lights and fans"
+        "runs": "Three to four 1.5 ton ACs, fridge, TV, lights and fans",
+        "info": "A ready-made hybrid package with the panel, inverter and lithium battery sizes already matched, so it can be quoted and installed quickly. Parts: solar panels, hybrid inverter, lithium battery, mounting structure, cables with breakers, and monitoring."
       },
       {
         "n": "09",
@@ -150,7 +160,8 @@
         "inverter": 10,
         "battery": 30,
         "price": 2465000,
-        "runs": "Three to four 1.5 ton ACs, fridge, TV, lights and fans"
+        "runs": "Three to four 1.5 ton ACs, fridge, TV, lights and fans",
+        "info": "A ready-made hybrid package with the panel, inverter and lithium battery sizes already matched, so it can be quoted and installed quickly. Parts: solar panels, hybrid inverter, lithium battery, mounting structure, cables with breakers, and monitoring."
       }
     ],
     "offgrid": [],
@@ -167,7 +178,8 @@
           "Certified L-2 mounting frames",
           "AC/DC cabling, breakers and safety disconnects",
           "Full on-site commissioning and testing"
-        ]
+        ],
+        "info": "A direct-use plant for factories, farms and cold rooms. It runs your machines straight from the sun during the day, with no battery and no wait for Net Billing. Parts: solar panels, industrial inverters, mounting structure, protection and cabling, and monitoring."
       }
     ]
   },
@@ -176,6 +188,7 @@
       "size": "500 kW",
       "type": "Agricultural",
       "title": "Daula Farms",
+      "category": "Industrial",
       "place": "Depalpur",
       "detail": "A 500 kW solar plant powering the farm's agricultural operations.",
       "img": "img/projects/daula-farms.webp"
@@ -184,6 +197,7 @@
       "size": "420 kW",
       "type": "Industrial",
       "title": "Bhatti Cold Storage",
+      "category": "Industrial",
       "place": "Depalpur",
       "detail": "A 420 kW industrial installation that keeps the cold rooms running on solar power.",
       "img": "img/projects/bhatti-cold-storage.webp"
@@ -192,6 +206,7 @@
       "size": "400 kW",
       "type": "Agricultural",
       "title": "DF Farms",
+      "category": "Industrial",
       "place": "Depalpur",
       "detail": "A 400 kW ground-mounted array built for the farm's agricultural load.",
       "img": "img/projects/df-farms.webp"
@@ -200,6 +215,7 @@
       "size": "340 kW",
       "type": "Industrial",
       "title": "Makkah Cold Storage",
+      "category": "Industrial",
       "place": "Depalpur",
       "detail": "A 340 kW industrial solar solution, installed and commissioned by our own team.",
       "img": "img/projects/makkah-cold-storage.webp"
@@ -208,6 +224,7 @@
       "size": "276 kW",
       "type": "Rooftop",
       "title": "Al Huda International",
+      "category": "Commercial",
       "place": "Islamabad",
       "detail": "A 276 kW rooftop system installed across the buildings of Al Huda International.",
       "img": "img/projects/al-huda.webp"
@@ -216,6 +233,7 @@
       "size": "100 kW",
       "type": "Industrial",
       "title": "Jamal Ice Factory",
+      "category": "Industrial",
       "place": "Okara",
       "detail": "A 100 kW system supplying daytime power to the ice factory's production.",
       "img": "img/projects/jamal-ice.webp"

@@ -1,6 +1,6 @@
 # Notice
 
-**Ace Solar Energy website, designed and built by [Umer Masood Studio](https://umermasood.com), Islamabad.**
+**Ace Solar Energy website, designed and built by [Umer Masood Studio](https://umermasood.com).**
 
 Copyright (c) 2026 Umer Masood Studio. All rights reserved.
 

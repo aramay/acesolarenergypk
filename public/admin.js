@@ -1,6 +1,6 @@
 /*!
  * Ace Solar Energy website
- * Designed and built by Umer Masood Studio, Islamabad
+ * Designed and built by Umer Masood Studio
  * https://umermasood.com | hello@umermasood.com
  * Copyright (c) 2026 Umer Masood Studio. Delivered to Ace Solar Energy (SMC-Pvt) Ltd;
  * use of the code is as set out in the Investment Plan. See NOTICE.md.
@@ -304,6 +304,7 @@
         ? '<div class="grid3">' + f('Package number', 'n', p.n) + f('Price (PKR)', 'price', p.price, 'number') + f('Solar panels (kW)', 'panels', p.panels, 'number') + f('Hybrid inverter (kW)', 'inverter', p.inverter, 'number') + f('Lithium battery (kWh)', 'battery', p.battery, 'number') + '</div><div class="grid2">' + f('What it runs', 'runs', p.runs, 'text', 'span2') + '</div>'
         : '<div class="grid2">' + f('Package name', 'name', p.name) + f('Price (PKR)', 'price', p.price, 'number') + f('Label', 'tag', p.tag) + f('Best for', 'fit', p.fit) + f('Note under the price', 'note', p.note, 'text', 'span2') +
           '<div class="field span2"><label>What is included</label><textarea data-f="items" placeholder="One item per line">' + esc((p.items || []).join('\n')) + '</textarea><p class="hint">One item per line. Each line becomes a tick on the website.</p></div></div>';
+      body += '<div class="field span2"><label>What this package is (shown under the i button)</label><textarea data-f="info" style="min-height:96px">' + esc(p.info || '') + '</textarea><p class="hint">A short plain-English definition and the main parts. Visitors see it when they tap the i button on the package.</p></div>';
       return '<div class="pk' + (isOpen ? ' open' : '') + '" data-i="' + i + '"><button type="button" class="pk-h" aria-expanded="' + isOpen + '"><div class="t"><b>' + esc(pkgTitle(p)) + '</b><span>' + esc(pkgSub(p)) + '</span></div><span class="price">Rs ' + fmt(p.price) + '</span><span class="ms chev">expand_more</span></button>' +
         '<div class="pk-b"' + (isOpen ? '' : ' hidden') + '>' + body + '<div class="pk-foot"><button class="del" data-del="' + i + '" type="button"><span class="ms">delete</span>Remove package</button></div></div></div>';
     }).join('');
@@ -334,7 +335,7 @@
     var L = D.content.projects;
     $('#projList').innerHTML = L.map(function (p, i) {
       return '<div class="proj" data-i="' + i + '"><div class="ph"><img src="' + esc(imgSrc(p)) + '" alt="" onerror="this.style.opacity=0">' + (p.size ? '<span class="size">' + esc(p.size) + '</span>' : '') + '</div><div class="in">' +
-        f('Project name', 'title', p.title) + '<div class="grid2">' + f('System size', 'size', p.size) + f('Type', 'type', p.type) + '</div>' + f('Location', 'place', p.place) +
+        f('Project name', 'title', p.title) + '<div class="grid2">' + f('System size', 'size', p.size) + f('Type', 'type', p.type) + '</div>' + f('Location', 'place', p.place) + '<div class="field"><label>Category (used by the website filter)</label><select data-f="category">' + ['Industrial', 'Commercial', 'Residential'].map(function (k) { return '<option' + (p.category === k ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div>' +
         '<div class="field"><label>Short description</label><textarea data-f="detail" style="min-height:84px">' + esc(p.detail) + '</textarea></div>' + f('Photo link', 'img', p.img) +
         '<div class="proj-foot"><button class="del" data-del="' + i + '" type="button"><span class="ms">delete</span>Remove</button><div class="order"><button class="icon-btn" data-mv="-1" type="button" aria-label="Move earlier"' + (i ? '' : ' disabled') + '><span class="ms">arrow_back</span></button><button class="icon-btn" data-mv="1" type="button" aria-label="Move later"' + (i < L.length - 1 ? '' : ' disabled') + '><span class="ms">arrow_forward</span></button></div></div></div></div>';
     }).join('');
@@ -351,7 +352,7 @@
     if (d) { if (!confirm('Remove this project from the website?')) return; L.splice(+d.dataset.del, 1); renderProjects(); check(); }
     if (m) { var i = +m.closest('[data-i]').dataset.i, j = i + +m.dataset.mv; if (j < 0 || j >= L.length) return; var t = L[i]; L[i] = L[j]; L[j] = t; renderProjects(); check(); }
   });
-  $('#addProj').addEventListener('click', function () { D.content.projects.unshift({ size: '', type: '', title: 'New project', place: '', detail: '', img: '' }); renderProjects(); check(); var first = $('#projList [data-f=title]'); if (first) { first.focus(); first.select(); } });
+  $('#addProj').addEventListener('click', function () { D.content.projects.unshift({ size: '', type: '', category: 'Commercial', title: 'New project', place: '', detail: '', img: '' }); renderProjects(); check(); var first = $('#projList [data-f=title]'); if (first) { first.focus(); first.select(); } });
 
   /* ---------- Team (role-based access) ---------- */
   function loadUsers() { call('/api/users', 'GET').then(function (j) { if (j.ok) { USERS = j.users; renderUsers(); } }).catch(function () {}); }

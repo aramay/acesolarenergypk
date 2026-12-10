@@ -1,6 +1,6 @@
 /*!
  * Ace Solar Energy website
- * Designed and built by Umer Masood Studio, Islamabad
+ * Designed and built by Umer Masood Studio
  * https://umermasood.com | hello@umermasood.com
  * Copyright (c) 2026 Umer Masood Studio. Delivered to Ace Solar Energy (SMC-Pvt) Ltd;
  * use of the code is as set out in the Investment Plan. See NOTICE.md.

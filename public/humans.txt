@@ -3,7 +3,6 @@ Studio: Umer Masood Studio
 Role: Design, build and launch
 Site: https://umermasood.com
 Contact: hello@umermasood.com
-Location: Islamabad, Pakistan
 
 /* SITE */
 Client: Ace Solar Energy (SMC-Pvt) Ltd

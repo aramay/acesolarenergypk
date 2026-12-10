@@ -1,6 +1,6 @@
 # Ace Solar Energy website
 
-Designed and built by **[Umer Masood Studio](https://umermasood.com)**, Islamabad.
+Designed and built by **[Umer Masood Studio](https://umermasood.com)**.
 Contact: hello@umermasood.com
 
 This repository holds the website and its dashboard for acesolarenergypk.com. The full guide (file structure, deployment settings and local testing) is completed with the handover at close.

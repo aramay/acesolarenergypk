@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   Ace Solar Energy website
-  Designed and built by Umer Masood Studio, Islamabad
+  Designed and built by Umer Masood Studio
   https://umermasood.com | hello@umermasood.com
   Copyright (c) 2026 Umer Masood Studio. Delivered to Ace Solar Energy (SMC-Pvt) Ltd;
   use of the code is as set out in the Investment Plan. See NOTICE.md.
@@ -54,7 +54,7 @@
     <a class="brand" href="#top" aria-label="Ace Solar Energy home"><img data-logo src="img/ace-logo-light.png" alt="Ace Solar Energy" width="157" height="60"></a>
     <nav class="menu" aria-label="Main">
       <a href="#top">Home</a>
-      <div class="dd"><button type="button" class="dd-btn" aria-expanded="false">Solar Solutions <span class="ms">expand_more</span></button>
+      <div class="dd"><button type="button" class="dd-btn" aria-expanded="false">Solar Packages <span class="ms">expand_more</span></button>
         <div class="dd-panel">
           <button type="button" data-pkg="ongrid"><span class="ms">grid_view</span>On-Grid Net Billing</button>
           <button type="button" data-pkg="hybrid"><span class="ms">battery_charging_full</span>Hybrid Battery Systems</button>
@@ -62,7 +62,7 @@
           <button type="button" data-pkg="captive"><span class="ms">wb_sunny</span>Captive Industrial Plant</button>
         </div>
       </div>
-      <button type="button" data-pkg="ongrid" class="as-link">Solar Packages</button>
+      <a href="#solutions">Solar Solutions</a>
       <a href="#net-billing">Net Billing</a>
       <a href="#projects">Projects</a>
       <a href="#calculator">ROI Calculator</a>
@@ -79,7 +79,11 @@
 
 <div class="mnav" id="mnav" hidden data-lenis-prevent>
   <a href="#top">Home</a>
-  <button type="button" data-pkg="ongrid">Solar Packages</button>
+  <span class="mnav-h">Solar Packages</span>
+  <button type="button" class="mnav-sub" data-pkg="ongrid">On-Grid Net Billing</button>
+  <button type="button" class="mnav-sub" data-pkg="hybrid">Hybrid Battery Systems</button>
+  <button type="button" class="mnav-sub" data-pkg="offgrid">Off-Grid Standalone</button>
+  <button type="button" class="mnav-sub" data-pkg="captive">Captive Industrial Plant</button>
   <a href="#solutions">Solar Solutions</a>
   <a href="#net-billing">Net Billing</a>
   <a href="#calculator">ROI Calculator</a>
@@ -110,7 +114,7 @@
       </div>
       <aside class="sys-card" aria-label="Example system">
         <div class="sc-head"><span class="sc-live"><span class="dot g"></span>Example system</span><span>Naval Anchorage, Islamabad</span></div>
-        <div class="sc-title"><b>15 kW On-Grid</b><span>Residential, zero WAPDA bill</span></div>
+        <div class="sc-title"><b>15 kW Hybrid</b><span>Residential, battery backup, near-zero WAPDA bill</span></div>
         <div class="sc-row">
           <div><small>Solar yield</small><b><span id="yieldNow">8.4</span><i>kW</i></b></div>
           <div><small>Monthly bill reduction</small><b class="g"><span id="billCut">94</span><i>%</i></b></div>
@@ -123,8 +127,8 @@
         </svg>
         <div class="sc-axis"><span>06:00</span><span>Peak 1:30 PM, 14.2 kW</span><span>18:30</span></div>
         <div class="sc-flows">
-          <div><span class="ms">upload</span><b>5.8 kW</b><small>Exported to IESCO</small></div>
-          <div><span class="ms">home</span><b>2.6 kW</b><small>Used in the home</small></div>
+          <div><span class="ms">home</span><b id="flowHome">2.6 kW</b><small>Used in the home</small></div>
+          <div><span class="ms">battery_charging_full</span><b id="flowBat">+3.2 kW</b><small id="flowBatLbl">Charging the battery</small></div>
         </div>
         <p class="sc-note">Illustrative figures for a typical 15 kW system.</p>
       </aside>
@@ -143,7 +147,24 @@
       <div class="cred"><img src="img/badges/pec.webp" alt="" width="48" height="48"><div><b>PEC Registered (C-4/C-5)</b><span>Pakistan Engineering Council</span></div></div>
       <div class="cred"><span class="ms cred-ic">swap_vert</span><div><b>IESCO / NEPRA Compliant</b><span>Net Billing documentation</span></div></div>
     </div>
-    <div class="stats" id="stats"></div>
+  </div>
+</section>
+
+<!-- 7. Why Ace -->
+<section class="sec why" id="why">
+  <div class="wrap">
+    <div class="sec-head split">
+      <div><p class="eyebrow">Engineering excellence</p><h2 class="h-lg reveal-lines"><span class="ln"><span>Why Ace Solar is</span></span><span class="ln"><span>Islamabad&rsquo;s trusted EPC.</span></span></h2></div>
+      <div><p class="sub">Bankable engineering, statutory approvals and precise installation to Pakistan Engineering Council standards.</p><p class="why-badge"><span class="ms">thumb_up</span>Over 90% documented bill elimination</p></div>
+    </div>
+    <div class="why-grid">
+      <div class="why-card"><span class="ms">electric_meter</span><h3>Net Billing pioneers</h3><p>Our liaison team fast-tracks IESCO, LESCO and GEPCO green meter installations, from load approval to meter testing.</p></div>
+      <div class="why-card"><span class="ms">verified</span><h3>AEDB &amp; PEC certified</h3><p>Certified by the Alternative Energy Development Board and registered with the Pakistan Engineering Council.</p></div>
+      <div class="why-card"><span class="ms">support_agent</span><h3>24/7 rapid after-sales</h3><p>Field teams across Islamabad and Rawalpindi, with emergency visits after hours and on public holidays.</p></div>
+      <div class="why-card"><span class="ms">cloud_sync</span><h3>Remote cloud monitoring</h3><p>Every plant has Wi-Fi telemetry. Our desk watches inverter parameters, thermal output and string yields.</p></div>
+      <div class="why-card"><span class="ms">hardware</span><h3>Tier-1 hardware only</h3><p>Authentic Longi, JA and Jinko panels with Growatt, Livoltek, Knox and Ziewnic inverters, all under warranty.</p></div>
+      <div class="why-card"><span class="ms">precision_manufacturing</span><h3>Complete turnkey execution</h3><p>Zero subcontracting. In-house structural engineers, electricians and safety officers supervise every installation.</p></div>
+    </div>
   </div>
 </section>
 
@@ -152,7 +173,7 @@
   <div class="wrap">
     <div class="sec-head split">
       <div><p class="eyebrow">Engineered for reliability</p><h2 class="h-lg reveal-lines"><span class="ln"><span>Smart solar solutions</span></span><span class="ln"><span>across Pakistan.</span></span></h2></div>
-      <div><p class="sub">Tailored EPC architectures matched to your roof structure, daytime power draw and grid stability across Islamabad, Rawalpindi, Punjab and KPK.</p><button type="button" class="link-arrow" data-pkg="ongrid">Compare all systems <span class="ms">arrow_forward</span></button></div>
+      <div><p class="sub">Tailored EPC architectures matched to your roof structure, daytime power draw and grid stability across Islamabad, Rawalpindi, Punjab and KPK.</p><button type="button" class="link-arrow" data-pkg="ongrid">Open all packages <span class="ms">arrow_forward</span></button></div>
     </div>
     <div class="sol-grid">
       <article class="sol" data-tilt>
@@ -202,16 +223,15 @@
 
 <!-- Cinematic interlude: backup film inside a capsule that opens to full-bleed -->
 <section class="interlude" id="backup">
-  <div class="il-pin">
+  <div class="wrap">
     <div class="il-cap">
       <img class="il-still" src="film/backup-poster.webp" alt="" loading="lazy">
       <canvas class="il-film" data-seq="seq/backup" data-n-d="96" data-n-m="64" aria-hidden="true"></canvas>
       <div class="il-shade"></div>
-    </div>
-    <div class="wrap il-copy">
-      <h2 class="h-xl il-a"><span class="ln"><span>When the grid</span></span><span class="ln"><span>goes dark,</span></span></h2>
-      <h2 class="h-xl il-b"><span class="ln"><span>your home</span></span><span class="ln"><span><em>stays on.</em></span></span></h2>
-      <p class="il-p">Hybrid lithium backup takes over in milliseconds. Fans, fridge, lights and Wi-Fi keep running through every load-shedding hour.</p>
+      <div class="il-copy">
+        <h2 class="h-xl">When the grid goes dark, <em>your home stays on.</em></h2>
+        <p class="il-p">Hybrid lithium backup takes over in milliseconds. Fans, fridge, lights and Wi-Fi keep running through every load-shedding hour.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -241,7 +261,8 @@
         <div class="assure"><span class="ms">verified_user</span><p>Ace Solar handles the complete NEPRA / IESCO green meter documentation, load sanction, NOC from the distribution company and on-site testing.</p></div>
       </div>
       <div class="calc-out">
-        <div class="kpi"><span class="ms">solar_power</span><small>Optimal plant size</small><b id="oKw">7.5 kW</b><span class="k-sub">Enough surplus for green meter export</span></div>
+        <div class="kpi"><span class="ms">solar_power</span><small>Optimal plant size</small><b id="oKw">7.5 kWpv</b><span class="k-sub">Enough surplus for green meter export</span></div>
+        <div class="kpi"><span class="ms">battery_charging_full</span><small>Recommended battery size</small><b id="oBat">12.5 kWh</b><span class="k-sub">For a hybrid system with evening backup</span></div>
         <div class="kpi g"><span class="ms">savings</span><small>Estimated annual savings</small><b id="oSave">PKR 540,000</b><span class="k-sub">Indexed against current NEPRA tariffs</span></div>
         <div class="kpi"><span class="ms">hourglass_bottom</span><small>Expected payback</small><b id="oPay">2.4 years</b><span class="k-sub" id="oFree">Free electricity for the remaining 22+ years</span></div>
         <div class="kpi g"><span class="ms">eco</span><small>Carbon offset</small><b id="oCo2">8.2 tons/yr</b><span class="k-sub" id="oTrees">Like planting 135 trees a year</span></div>
@@ -279,29 +300,11 @@
   </div>
 </section>
 
-<!-- 7. Why Ace -->
-<section class="sec why" id="why">
-  <div class="wrap">
-    <div class="sec-head split">
-      <div><p class="eyebrow">Engineering excellence</p><h2 class="h-lg reveal-lines"><span class="ln"><span>Why Ace Solar is</span></span><span class="ln"><span>Islamabad&rsquo;s trusted EPC.</span></span></h2></div>
-      <div><p class="sub">Bankable engineering, statutory approvals and precise installation to Pakistan Engineering Council standards.</p><p class="why-badge"><span class="ms">thumb_up</span>Over 90% documented bill elimination</p></div>
-    </div>
-    <div class="why-grid">
-      <div class="why-card"><span class="ms">electric_meter</span><h3>Net Billing pioneers</h3><p>Our liaison team fast-tracks IESCO, LESCO and GEPCO green meter installations, from load approval to meter testing.</p></div>
-      <div class="why-card"><span class="ms">verified</span><h3>AEDB &amp; PEC certified</h3><p>Certified by the Alternative Energy Development Board and registered with the Pakistan Engineering Council.</p></div>
-      <div class="why-card"><span class="ms">support_agent</span><h3>24/7 rapid after-sales</h3><p>Field teams across Islamabad and Rawalpindi, with emergency visits after hours and on public holidays.</p></div>
-      <div class="why-card"><span class="ms">cloud_sync</span><h3>Remote cloud monitoring</h3><p>Every plant has Wi-Fi telemetry. Our desk watches inverter parameters, thermal output and string yields.</p></div>
-      <div class="why-card"><span class="ms">hardware</span><h3>Tier-1 hardware only</h3><p>Authentic Longi, JA and Jinko panels with Growatt, Livoltek, Knox and Ziewnic inverters, all under warranty.</p></div>
-      <div class="why-card"><span class="ms">precision_manufacturing</span><h3>Complete turnkey execution</h3><p>Zero subcontracting. In-house structural engineers, electricians and safety officers supervise every installation.</p></div>
-    </div>
-  </div>
-</section>
-
 <!-- 8. Testimonials -->
 <section class="sec reviews" id="reviews">
   <div class="wrap">
     <div class="sec-head split">
-      <div><p class="eyebrow">Documented proof</p><h2 class="h-lg reveal-lines"><span class="ln"><span>Verified installations</span></span><span class="ln"><span>&amp; client testimonials.</span></span></h2></div>
+      <div><p class="eyebrow">Documented proof</p><h2 class="h-lg reveal-lines"><span class="ln"><span>Customer</span></span><span class="ln"><span>testimonials.</span></span></h2></div>
       <div class="g-score"><div class="g-stars" aria-label="5 out of 5">&#9733;&#9733;&#9733;&#9733;&#9733;</div><b>5.0</b><span>Overall satisfaction on Google</span></div>
     </div>
     <div class="rev-track" id="revTrack"></div>
@@ -315,6 +318,7 @@
       <div><p class="eyebrow">Selected work</p><h2 class="h-lg">Projects across Pakistan.</h2></div>
       <p class="sub">From farms and cold storage to factories and institutions: over 2 MW installed across these six projects alone.</p>
     </div>
+    <div class="pr-filters" id="prFilters" role="group" aria-label="Filter projects"><button type="button" class="on" data-f="All">All</button><button type="button" data-f="Industrial">Industrial</button><button type="button" data-f="Commercial">Commercial</button><button type="button" data-f="Residential">Residential</button></div>
     <div class="pr-rail" id="prRail"></div>
   </div>
 </section>
@@ -341,8 +345,9 @@
           <div class="field"><label for="fPhone">WhatsApp number <i>*</i></label><input id="fPhone" name="phone" inputmode="tel" autocomplete="tel" placeholder="03XX-XXXXXXX" required><p class="fb" data-for="fPhone">Enter a Pakistani mobile number, for example 0334-0555295.</p></div>
         </div>
         <div class="f-row">
-          <div class="field"><label for="fArea">City / housing society <i>*</i></label>
-            <select id="fArea" name="area" required><option value="">Select society or area</option><option>Naval Anchorage, Islamabad</option><option>DHA (Phases 1 to 6)</option><option>Bahria Town (Islamabad / Rawalpindi)</option><option>Gulberg Greens / Residencia</option><option>CDA Sectors (F, G, E, H)</option><option>Rawalpindi Cantt / Chaklala</option><option>Other Twin Cities area</option><option>Peshawar / KPK region</option></select><p class="fb" data-for="fArea">Please choose your area.</p></div>
+          <div class="field city"><label for="fArea">City <i>*</i></label>
+            <div class="chips" id="provChips" role="group" aria-label="Province"><button type="button" data-prov="Punjab">Punjab</button><button type="button" data-prov="Sindh">Sindh</button><button type="button" data-prov="Khyber Pakhtunkhwa">Khyber Pakhtunkhwa</button><button type="button" data-prov="Balochistan">Balochistan</button><button type="button" data-prov="Islamabad">Islamabad</button><button type="button" data-prov="AJK">AJK</button><button type="button" data-prov="Gilgit-Baltistan">Gilgit-Baltistan</button></div>
+            <input id="fArea" name="area" autocomplete="off" required placeholder="Start typing your city" role="combobox" aria-expanded="false" aria-controls="cityList"><ul class="city-list" id="cityList" role="listbox" hidden></ul><p class="fb" data-for="fArea">Please choose your city.</p></div>
           <div class="field"><label for="fBill">Average monthly bill <i>*</i></label>
             <select id="fBill" name="bill" required><option value="">Select monthly range</option><option>Rs 20,000 to Rs 40,000</option><option>Rs 40,000 to Rs 70,000</option><option>Rs 70,000 to Rs 120,000</option><option>Rs 120,000 to Rs 200,000</option><option>Commercial / above Rs 200,000</option></select><p class="fb" data-for="fBill">Please choose your bill range.</p></div>
         </div>
