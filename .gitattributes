@@ -1,0 +1,9 @@
+# Line endings: keep text files as LF in the repository so history shows only real changes.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.woff2 binary
+*.mp4 binary
+*.zip binary
