@@ -41,6 +41,8 @@
     { p: 'leads', view: 'leads', name: 'Enquiries', desc: 'See survey requests and contact customers' },
     { p: 'packages', view: 'packages', name: 'Packages and prices', desc: 'Edit packages, prices and lithium suites' },
     { p: 'projects', view: 'projects', name: 'Projects', desc: 'Add, edit and reorder projects' },
+    { p: 'photos', view: 'photos', name: 'Site photos', desc: 'Change the pictures on the Solar Solutions cards' },
+    { p: 'brands', view: 'brands', name: 'Brands', desc: 'Add, rename, reorder and replace brand logos' },
     { p: 'contact', view: 'contact', name: 'Contact details', desc: 'Phones, email, address and hours' },
     { p: 'sheet', view: 'sheet', name: 'Google Sheets', desc: 'Change where enquiries are saved' },
     { p: 'users', view: 'team', name: 'Team', desc: 'Manage staff accounts (admins only)' }
@@ -105,7 +107,7 @@
   $('.tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (b) show(b.dataset.v); });
   document.addEventListener('click', function (e) { var g = e.target.closest('[data-go]'); if (g) show(g.dataset.go); });
 
-  function renderAll() { renderHome(); if (can('leads')) renderLeads(); if (can('sheet')) renderSheet(); if (can('contact')) renderContact(); if (can('packages')) renderPkgs(); if (can('projects')) renderProjects(); }
+  function renderAll() { renderHome(); if (can('leads')) renderLeads(); if (can('sheet')) renderSheet(); if (can('contact')) renderContact(); if (can('packages')) renderPkgs(); if (can('projects')) renderProjects(); if (can('brands')) renderBrands(); if (can('photos')) renderPhotos(); }
 
   /* ---------- Overview ---------- */
   function leads() { return (D && D.leads) || []; }
@@ -329,30 +331,151 @@
     var last = $('#pkgList .pk:last-child'); if (last) last.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
-  /* ---------- Projects ---------- */
+  /* ---------- Projects: cards like the website, with Edit and Delete ---------- */
   function imgSrc(p) { return p.img && p.img.indexOf('/') < 0 && p.img.indexOf('.') < 0 ? 'img/' + p.img + '-800.webp' : p.img; }
+  var CATS = ['Industrial', 'Commercial', 'Residential'];
   function renderProjects() {
     var L = D.content.projects;
-    $('#projList').innerHTML = L.map(function (p, i) {
-      return '<div class="proj" data-i="' + i + '"><div class="ph"><img src="' + esc(imgSrc(p)) + '" alt="" onerror="this.style.opacity=0">' + (p.size ? '<span class="size">' + esc(p.size) + '</span>' : '') + '</div><div class="in">' +
-        f('Project name', 'title', p.title) + '<div class="grid2">' + f('System size', 'size', p.size) + f('Type', 'type', p.type) + '</div>' + f('Location', 'place', p.place) + '<div class="field"><label>Category (used by the website filter)</label><select data-f="category">' + ['Industrial', 'Commercial', 'Residential'].map(function (k) { return '<option' + (p.category === k ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div>' +
-        '<div class="field"><label>Short description</label><textarea data-f="detail" style="min-height:84px">' + esc(p.detail) + '</textarea></div>' + f('Photo link', 'img', p.img) +
-        '<div class="proj-foot"><button class="del" data-del="' + i + '" type="button"><span class="ms">delete</span>Remove</button><div class="order"><button class="icon-btn" data-mv="-1" type="button" aria-label="Move earlier"' + (i ? '' : ' disabled') + '><span class="ms">arrow_back</span></button><button class="icon-btn" data-mv="1" type="button" aria-label="Move later"' + (i < L.length - 1 ? '' : ' disabled') + '><span class="ms">arrow_forward</span></button></div></div></div></div>';
-    }).join('');
+    $('#projList').innerHTML = L.length ? L.map(function (p, i) {
+      return '<article class="pc" data-i="' + i + '"><div class="pc-img"><img src="' + esc(imgSrc(p)) + '" alt="" onerror="this.style.opacity=0">' + (p.size ? '<span class="pc-size">' + esc(p.size) + '</span>' : '') + '</div>' +
+        '<div class="pc-meta"><div class="pc-tags">' + (p.type ? '<span class="pc-type">' + esc(p.type) + '</span>' : '') + '<span class="pc-cat">' + esc(p.category || 'Commercial') + '</span></div>' +
+        '<h3>' + esc(p.title) + '</h3>' + (p.place ? '<span class="pc-place"><span class="ms">location_on</span>' + esc(p.place) + '</span>' : '') + '<p>' + esc(p.detail) + '</p></div>' +
+        '<div class="pc-act"><button class="btn ghost" data-edit="' + i + '" type="button"><span class="ms">edit</span>Edit</button><button class="del" data-del="' + i + '" type="button"><span class="ms">delete</span>Delete</button>' +
+        '<div class="order"><button class="icon-btn" data-mv="-1" type="button" aria-label="Move earlier"' + (i ? '' : ' disabled') + '><span class="ms">arrow_back</span></button><button class="icon-btn" data-mv="1" type="button" aria-label="Move later"' + (i < L.length - 1 ? '' : ' disabled') + '><span class="ms">arrow_forward</span></button></div></div></article>';
+    }).join('') : '<p class="muted">No projects yet. Use Add project.</p>';
   }
-  $('#projList').addEventListener('input', function (e) {
-    var el = e.target, box = el.closest('[data-i]'); if (!box || !el.dataset.f) return;
-    var p = D.content.projects[+box.dataset.i]; p[el.dataset.f] = el.value;
-    if (el.dataset.f === 'img') $('.ph img', box).src = imgSrc(p), $('.ph img', box).style.opacity = 1;
-    if (el.dataset.f === 'size') { var s = $('.ph .size', box); if (s) s.textContent = el.value; }
-    check();
+
+  // The editing panel works on a copy; nothing changes on the website until "Save project".
+  var EP = null;
+  function openProjEd(i) {
+    var isNew = i < 0;
+    EP = { i: i, isNew: isNew, d: isNew ? { size: '', type: '', category: 'Commercial', title: '', place: '', detail: '', img: '' } : JSON.parse(JSON.stringify(D.content.projects[i])) };
+    drawProjEd(); $('#projEd').hidden = false; document.body.style.overflow = 'hidden';
+    $('#peTitle').textContent = isNew ? 'Add a project' : 'Edit project'; $('#peDel').hidden = isNew;
+    setTimeout(function () { var t = $('#peBody [data-f=title]'); if (t) t.focus(); }, 60);
+  }
+  function drawProjEd() {
+    var d = EP.d;
+    $('#peBody').innerHTML =
+      '<div class="pe-photo"><div class="ph"><img src="' + esc(imgSrc(d)) + '" alt="" onerror="this.style.opacity=0"' + (d.img ? '' : ' style="opacity:0"') + '>' + (d.img ? '' : '<span class="pe-none"><span class="ms">image</span>No photo yet</span>') + '</div>' +
+      '<label class="btn ghost up"><span class="ms">add_photo_alternate</span><span class="t">' + (d.img ? 'Replace photo' : 'Upload photo') + '</span><input type="file" accept="image/png,image/jpeg,image/webp" data-pup></label></div>' +
+      f('Project name', 'title', d.title) + '<div class="grid2">' + f('System size (e.g. 15 kW)', 'size', d.size) + f('Type (e.g. Hybrid)', 'type', d.type) + '</div>' + f('Location', 'place', d.place) +
+      '<div class="field"><label>Category (used by the website filter)</label><select data-f="category">' + CATS.map(function (k) { return '<option' + (d.category === k ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label>Short description</label><textarea data-f="detail" style="min-height:110px">' + esc(d.detail) + '</textarea></div>';
+  }
+  function closeProjEd() { $('#projEd').hidden = true; document.body.style.overflow = ''; EP = null; }
+  function publishNow() { var b = $('#saveBtn'); if (b && !b.disabled) b.click(); }
+  $('#peBody').addEventListener('input', function (e) { var el = e.target; if (EP && el.dataset.f) EP.d[el.dataset.f] = el.value; });
+  $('#peBody').addEventListener('change', function (e) {
+    var inp = e.target.closest('[data-pup]'); if (!inp || !inp.files[0] || !EP) return;
+    var lab = inp.closest('.up'), t = $('.t', lab); lab.classList.add('busy'); t.textContent = 'Uploading...';
+    uploadImage(inp.files[0], 1200, 800).then(function (url) { if (!EP) return; EP.d.img = url; var keep = ['title', 'size', 'type', 'place', 'category', 'detail']; drawProjEd(); toast('Photo ready. Press Save project to publish.'); })
+      .catch(function (err) { lab.classList.remove('busy'); t.textContent = EP && EP.d.img ? 'Replace photo' : 'Upload photo'; toast(err.message, true); });
   });
+  $('#peSave').addEventListener('click', function () {
+    if (!EP) return;
+    if (!String(EP.d.title).trim()) { toast('Please give the project a name.', true); var t = $('#peBody [data-f=title]'); if (t) t.focus(); return; }
+    if (!EP.d.img) { toast('Please upload a photo for this project.', true); return; }
+    EP.d.title = String(EP.d.title).trim();
+    if (EP.isNew) D.content.projects.unshift(EP.d); else D.content.projects[EP.i] = EP.d;
+    closeProjEd(); renderProjects(); check(); publishNow();
+  });
+  $('#peDel').addEventListener('click', function () { if (EP && !EP.isNew) deleteProject(EP.i); });
+  $('#peCancel').addEventListener('click', closeProjEd); $('#peClose').addEventListener('click', closeProjEd);
+  $('#projEd').addEventListener('click', function (e) { if (e.target === this) closeProjEd(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#projEd').hidden) closeProjEd(); });
+  function deleteProject(i) {
+    var p = D.content.projects[i];
+    if (!confirm('Delete "' + (p.title || 'this project') + '" from the website? It is removed as soon as you confirm.')) return;
+    D.content.projects.splice(i, 1); closeProjEd(); renderProjects(); check(); publishNow();
+  }
   $('#projList').addEventListener('click', function (e) {
-    var d = e.target.closest('[data-del]'), m = e.target.closest('[data-mv]'), L = D.content.projects;
-    if (d) { if (!confirm('Remove this project from the website?')) return; L.splice(+d.dataset.del, 1); renderProjects(); check(); }
+    var ed = e.target.closest('[data-edit]'), d = e.target.closest('[data-del]'), m = e.target.closest('[data-mv]'), L = D.content.projects;
+    if (ed) openProjEd(+ed.dataset.edit);
+    if (d) deleteProject(+d.dataset.del);
     if (m) { var i = +m.closest('[data-i]').dataset.i, j = i + +m.dataset.mv; if (j < 0 || j >= L.length) return; var t = L[i]; L[i] = L[j]; L[j] = t; renderProjects(); check(); }
   });
-  $('#addProj').addEventListener('click', function () { D.content.projects.unshift({ size: '', type: '', category: 'Commercial', title: 'New project', place: '', detail: '', img: '' }); renderProjects(); check(); var first = $('#projList [data-f=title]'); if (first) { first.focus(); first.select(); } });
+  $('#addProj').addEventListener('click', function () { openProjEd(-1); });
+
+  /* ---------- Pictures: resize in the browser, then upload ---------- */
+  function toWebp(file, maxW, maxH) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var k = Math.min(1, maxW / im.width, maxH / im.height), w = Math.max(1, Math.round(im.width * k)), h = Math.max(1, Math.round(im.height * k));
+        var c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h); URL.revokeObjectURL(url);
+        c.toBlob(function (b) { b ? res(b) : rej(new Error('Could not prepare that image.')); }, 'image/webp', 0.9);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('That file could not be read as an image.')); };
+      im.src = url;
+    });
+  }
+  function uploadImage(file, maxW, maxH) {
+    return toWebp(file, maxW, maxH).then(function (blob) {
+      return fetch('/api/upload', { method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'image/webp' }, body: blob })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 401) { signedOut(); throw new Error('Please sign in again.'); } if (!j.ok) throw new Error(j.error || 'Upload failed.'); return j.url; }); });
+    });
+  }
+
+  /* ---------- Brands ---------- */
+  function renderBrands() {
+    var L = D.content.brands || (D.content.brands = []);
+    $('#brandList').innerHTML = L.length ? L.map(function (b, i) {
+      return '<div class="proj brand-card" data-i="' + i + '"><div class="ph"><img src="' + esc(b.logo) + '" alt="" onerror="this.style.opacity=0"></div><div class="in">' +
+        f('Brand name', 'name', b.name) +
+        '<label class="btn ghost up"><span class="ms">add_photo_alternate</span><span class="t">Replace logo</span><input type="file" accept="image/png,image/jpeg,image/webp" data-up></label>' +
+        '<div class="proj-foot"><button class="del" data-del="' + i + '" type="button"><span class="ms">delete</span>Remove</button><div class="order"><button class="icon-btn" data-mv="-1" type="button" aria-label="Move earlier"' + (i ? '' : ' disabled') + '><span class="ms">arrow_back</span></button><button class="icon-btn" data-mv="1" type="button" aria-label="Move later"' + (i < L.length - 1 ? '' : ' disabled') + '><span class="ms">arrow_forward</span></button></div></div></div></div>';
+    }).join('') : '<p class="muted">No brands yet. Use Add brand and choose a logo.</p>';
+  }
+  $('#brandList').addEventListener('input', function (e) {
+    var el = e.target, box = el.closest('[data-i]'); if (!box || el.dataset.f !== 'name') return;
+    D.content.brands[+box.dataset.i].name = el.value; check();
+  });
+  $('#brandList').addEventListener('click', function (e) {
+    var d = e.target.closest('[data-del]'), m = e.target.closest('[data-mv]'), L = D.content.brands;
+    if (d) { if (!confirm('Remove this brand from the website?')) return; L.splice(+d.dataset.del, 1); renderBrands(); check(); }
+    if (m) { var i = +m.closest('[data-i]').dataset.i, j = i + +m.dataset.mv; if (j < 0 || j >= L.length) return; var t = L[i]; L[i] = L[j]; L[j] = t; renderBrands(); check(); }
+  });
+  $('#brandList').addEventListener('change', function (e) {
+    var inp = e.target.closest('[data-up]'); if (!inp || !inp.files[0]) return;
+    var box = inp.closest('[data-i]'), lab = inp.closest('.up'), t = $('.t', lab), file = inp.files[0];
+    lab.classList.add('busy'); t.textContent = 'Uploading...';
+    uploadImage(file, 480, 270).then(function (url) { D.content.brands[+box.dataset.i].logo = url; renderBrands(); check(); toast('Logo replaced. Press Save to publish.'); })
+      .catch(function (err) { lab.classList.remove('busy'); t.textContent = 'Replace logo'; toast(err.message, true); });
+  });
+  $('#addBrand').addEventListener('change', function (e) {
+    var inp = e.target, file = inp.files[0]; if (!file) return; var L = $('#addBrandL');
+    L.classList.add('busy');
+    var nm = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); }).slice(0, 60) || 'New brand';
+    uploadImage(file, 480, 270).then(function (url) {
+      D.content.brands.push({ id: Math.random().toString(36).slice(2, 10), name: nm, logo: url }); renderBrands(); check();
+      toast('Brand added. Check its name, then press Save to publish.');
+      var last = $('#brandList .brand-card:last-child'); if (last) { last.scrollIntoView({ behavior: 'smooth', block: 'center' }); var n = $('[data-f=name]', last); if (n) { n.focus(); n.select(); } }
+    }).catch(function (err) { toast(err.message, true); }).then(function () { L.classList.remove('busy'); inp.value = ''; });
+  });
+
+  /* ---------- Site photos ---------- */
+  var PHOTO_SLOTS = [
+    { k: 'sol_ongrid', t: 'Solar Solutions card: On-Grid', d: 'Shown on the first card in Engineered for reliability.', def: 'img/hero-day-800.webp' },
+    { k: 'sol_hybrid', t: 'Solar Solutions card: Hybrid', d: 'Shown on the second card.', def: 'img/inverter-wall-800.webp' },
+    { k: 'sol_offgrid', t: 'Solar Solutions card: Off-Grid', d: 'Shown on the third card.', def: 'img/hero-dusk-800.webp' },
+    { k: 'sol_captive', t: 'Solar Solutions card: Captive', d: 'Shown on the fourth card.', def: 'img/commercial-roof-800.webp' },
+    { k: 'offgrid_popup', t: 'Off-Grid package window', d: 'The picture inside the Off-Grid packages window.', def: 'img/hero-dusk-800.webp' }
+  ];
+  function renderPhotos() {
+    var P = D.content.photos || (D.content.photos = {});
+    $('#photoList').innerHTML = PHOTO_SLOTS.map(function (s) {
+      return '<div class="proj photo-card" data-k="' + s.k + '"><div class="ph"><img src="' + esc(P[s.k] || s.def) + '" alt="" onerror="this.style.opacity=0"></div><div class="in"><h3>' + esc(s.t) + '</h3><p class="hint">' + esc(s.d) + '</p>' +
+        '<label class="btn ghost up"><span class="ms">add_photo_alternate</span><span class="t">Replace photo</span><input type="file" accept="image/png,image/jpeg,image/webp" data-sup></label></div></div>';
+    }).join('');
+  }
+  $('#photoList').addEventListener('change', function (e) {
+    var inp = e.target.closest('[data-sup]'); if (!inp || !inp.files[0]) return;
+    var box = inp.closest('[data-k]'), lab = inp.closest('.up'), t = $('.t', lab);
+    lab.classList.add('busy'); t.textContent = 'Uploading...';
+    uploadImage(inp.files[0], 1200, 800).then(function (url) { (D.content.photos || (D.content.photos = {}))[box.dataset.k] = url; renderPhotos(); check(); toast('Photo replaced. Press Save to publish.'); })
+      .catch(function (err) { lab.classList.remove('busy'); t.textContent = 'Replace photo'; toast(err.message, true); });
+  });
 
   /* ---------- Team (role-based access) ---------- */
   function loadUsers() { call('/api/users', 'GET').then(function (j) { if (j.ok) { USERS = j.users; renderUsers(); } }).catch(function () {}); }

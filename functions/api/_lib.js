@@ -43,7 +43,7 @@ export async function sendToSheet(env, settings, row) {
    The owner signs in as "admin" with the ADMIN_PASSCODE secret and always has every permission.
    Other people are stored in KV "users" with a PBKDF2 password hash, a role (admin or staff) and a list of permissions.
    Sessions are random tokens in KV "sess:<token>" that expire after 7 days. */
-export const PERMS = ['leads', 'packages', 'projects', 'contact', 'sheet', 'users'];
+export const PERMS = ['leads', 'packages', 'projects', 'brands', 'photos', 'contact', 'sheet', 'users'];
 export const OWNER = { id: 'owner', name: 'Ace Solar', username: 'admin', role: 'admin', perms: PERMS, owner: true, active: true };
 const SESSION_TTL = 60 * 60 * 24 * 7;
 const ITER = 100000;

@@ -17,7 +17,7 @@
 <script>(function(){var t;try{t=localStorage.getItem('ace-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t)})();</script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@24,500,0..1&display=block" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=3477e7e58d">
+<link rel="stylesheet" href="admin.css?v=2c0b01120d">
 </head>
 <body>
 <!-- Sign in -->
@@ -45,6 +45,8 @@
       <button data-v="leads"><span class="ms">inbox</span><span>Enquiries</span><i class="badge" id="navLeads" hidden></i></button>
       <button data-v="packages"><span class="ms">sell</span><span>Packages</span></button>
       <button data-v="projects"><span class="ms">photo_library</span><span>Projects</span></button>
+      <button data-v="photos"><span class="ms">image</span><span>Photos</span></button>
+      <button data-v="brands"><span class="ms">verified</span><span>Brands</span></button>
       <button data-v="contact"><span class="ms">contact_phone</span><span>Contact</span></button>
       <button data-v="sheet"><span class="ms">table_view</span><span>Sheets</span></button>
       <button data-v="team"><span class="ms">group</span><span>Team</span></button>
@@ -99,9 +101,22 @@
 
     <!-- Projects -->
     <section class="view" data-view="projects" hidden>
-      <header class="vh"><div><h1>Projects</h1><p class="muted">Shown in the projects strip on your home page, in this order.</p></div>
+      <header class="vh"><div><h1>Projects</h1><p class="muted">Shown in the projects strip on your home page, in this order. Press Edit on a project to change it.</p></div>
         <div class="vh-r"><button class="btn ghost" id="addProj" type="button"><span class="ms">add</span>Add project</button></div></header>
       <div id="projList" class="proj-grid"></div>
+    </section>
+
+    <!-- Photos -->
+    <section class="view" data-view="photos" hidden>
+      <header class="vh"><div><h1>Site photos</h1><p class="muted">The pictures on your Solar Solutions cards and in the Off-Grid package window. Project photos are changed on the Projects screen and brand logos on the Brands screen.</p></div></header>
+      <div id="photoList" class="proj-grid"></div>
+    </section>
+
+    <!-- Brands -->
+    <section class="view" data-view="brands" hidden>
+      <header class="vh"><div><h1>Brands</h1><p class="muted">The panel and inverter brands shown on your home page, in this order. Upload a logo to add a brand or replace one.</p></div>
+        <div class="vh-r"><label class="btn ghost" id="addBrandL"><span class="ms">add</span>Add brand<input type="file" id="addBrand" accept="image/png,image/jpeg,image/webp" hidden></label></div></header>
+      <div id="brandList" class="proj-grid"></div>
     </section>
 
     <!-- Contact -->
@@ -193,8 +208,16 @@
     <footer class="lc-f"><button class="del" id="lcDel" type="button"><span class="ms">delete</span>Delete enquiry</button><button class="btn ghost" id="lcDone" type="button">Close</button></footer>
   </div>
 </div>
+<!-- Project editor -->
+<div class="lc-back" id="projEd" hidden>
+  <div class="lc" role="dialog" aria-modal="true" aria-labelledby="peTitle">
+    <header class="lc-h"><div class="lc-t"><h2 id="peTitle">Edit project</h2><span>Changes appear on the website when you press Save project.</span></div><button class="icon-btn" id="peClose" type="button" aria-label="Close"><span class="ms">close</span></button></header>
+    <div class="lc-body" id="peBody" data-lenis-prevent></div>
+    <footer class="lc-f"><button class="del" id="peDel" type="button"><span class="ms">delete</span>Delete project</button><div class="pe-btns"><button class="btn ghost" id="peCancel" type="button">Cancel</button><button class="btn red" id="peSave" type="button"><span class="ms">save</span>Save project</button></div></footer>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="admin.js?v=3533696d4b"></script>
+<script src="admin.js?v=5304bfc4c9"></script>
 </body>
 </html>

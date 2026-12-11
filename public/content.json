@@ -239,6 +239,75 @@
       "img": "img/projects/jamal-ice.webp"
     }
   ],
+  "brands": [
+    {
+      "id": "longi",
+      "name": "LONGi Solar",
+      "logo": "img/brands/longi.webp"
+    },
+    {
+      "id": "jinko",
+      "name": "Jinko Solar",
+      "logo": "img/brands/jinko.webp"
+    },
+    {
+      "id": "ja",
+      "name": "JA Solar",
+      "logo": "img/brands/ja.webp"
+    },
+    {
+      "id": "trina",
+      "name": "Trina Solar",
+      "logo": "img/brands/trina.webp"
+    },
+    {
+      "id": "canadian",
+      "name": "Canadian Solar",
+      "logo": "img/brands/canadian.webp"
+    },
+    {
+      "id": "huawei",
+      "name": "Huawei",
+      "logo": "img/brands/huawei.webp"
+    },
+    {
+      "id": "growatt",
+      "name": "Growatt",
+      "logo": "img/brands/growatt.webp"
+    },
+    {
+      "id": "goodwe",
+      "name": "GoodWe",
+      "logo": "img/brands/goodwe.webp"
+    },
+    {
+      "id": "knox",
+      "name": "Knox",
+      "logo": "img/brands/knox.webp"
+    },
+    {
+      "id": "inverex",
+      "name": "Inverex",
+      "logo": "img/brands/inverex.webp"
+    },
+    {
+      "id": "aotai",
+      "name": "Aotai",
+      "logo": "img/brands/aotai.webp"
+    },
+    {
+      "id": "fronus",
+      "name": "Fronus",
+      "logo": "img/brands/fronus.webp"
+    }
+  ],
+  "photos": {
+    "sol_ongrid": "img/hero-day-800.webp",
+    "sol_hybrid": "img/inverter-wall-800.webp",
+    "sol_offgrid": "img/hero-dusk-800.webp",
+    "sol_captive": "img/commercial-roof-800.webp",
+    "offgrid_popup": "img/hero-dusk-800.webp"
+  },
   "testimonials": [
     {
       "quote": "Ace Solar team highly obliged for prompt and professional response to address the issue occurred in the system due to fluctuations of grid supply. That too after iftar when the team was off from duty. Well done, at least we can sleep with peace! Highly recommended.",

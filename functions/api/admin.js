@@ -10,6 +10,22 @@
 import { json, getContent, getSettings, sendToSheet, currentUser, can } from './_lib.js';
 import { withIds } from './leads.js';
 
+// Brands: keep only entries with a name and a logo that lives on this site (bundled or uploaded from the dashboard).
+const LOGO_RE = /^(img\/brands\/[a-z0-9._-]+|\/api\/img\/[a-f0-9]{20})$/i;
+const cleanBrands = (arr) => Array.isArray(arr)
+  ? arr.slice(0, 48).map((b) => ({ id: String((b && b.id) || '').replace(/[^\w-]/g, '').slice(0, 24) || crypto.randomUUID().slice(0, 8), name: String((b && b.name) || '').trim().slice(0, 60), logo: String((b && b.logo) || '').trim() })).filter((b) => b.name && LOGO_RE.test(b.logo))
+  : null;
+
+// Site photos: a fixed set of places on the page, each pointing at a picture on this site (bundled or uploaded).
+const PHOTO_KEYS = ['sol_ongrid', 'sol_hybrid', 'sol_offgrid', 'sol_captive', 'offgrid_popup'];
+const PHOTO_RE = /^(img\/[a-z0-9._\/-]+|\/api\/img\/[a-f0-9]{20})$/i;
+const cleanPhotos = (o) => {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  const out = {};
+  for (const k of PHOTO_KEYS) { const v = String(o[k] || '').trim(); if (PHOTO_RE.test(v) && v.indexOf('..') < 0) out[k] = v; }
+  return out;
+};
+
 const SHEET_RE = /^https:\/\/docs\.google\.com\/spreadsheets\/d\/[A-Za-z0-9_-]{20,}/;
 
 export async function onRequestGet({ request, env }) {
@@ -44,10 +60,12 @@ export async function onRequestPost({ request, env }) {
     // Start from what is saved and copy over only the sections this person is allowed to edit.
     const current = await getContent(env, request), c = body.content, next = { ...current };
     const changed = (k) => JSON.stringify(c[k]) !== JSON.stringify(current[k]);
-    const rules = { contact: 'contact', packages: 'packages', projects: 'projects' };
+    const rules = { contact: 'contact', packages: 'packages', projects: 'projects', brands: 'brands', photos: 'photos' };
     for (const k of Object.keys(rules)) {
       if (c[k] === undefined || !changed(k)) continue;
       if (!can(user, rules[k])) continue; // sections they cannot edit always keep the saved version
+      if (k === 'photos') { const p = cleanPhotos(c[k]); if (!p) continue; next[k] = { ...(current.photos || {}), ...p }; continue; }
+      if (k === 'brands') { const b = cleanBrands(c[k]); if (!b) continue; next[k] = b; continue; }
       next[k] = c[k];
     }
     if (!next.contact || !Array.isArray(next.contact.phones) || !next.packages || !Array.isArray(next.projects)) return json({ ok: false, error: 'Content is incomplete' }, 422);
