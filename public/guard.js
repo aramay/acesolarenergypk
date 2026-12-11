@@ -33,15 +33,6 @@
     if (blocked) { e.preventDefault(); e.stopPropagation(); return false; }
   }, true);
 
-  var addMark = function () {
-    if (document.querySelector('.pv-wm')) return;
-    var wm = document.createElement('div');
-    wm.className = 'pv-wm';
-    wm.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(wm);
-  };
-  if (document.body) addMark(); else document.addEventListener('DOMContentLoaded', addMark);
-
   window.addEventListener('beforeprint', function () { document.documentElement.classList.add('no-print'); });
   window.addEventListener('afterprint', function () { document.documentElement.classList.remove('no-print'); });
 })();

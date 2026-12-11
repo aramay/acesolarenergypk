@@ -699,3 +699,5 @@ html.theme-anim .theme-sw .knob{transition:transform .4s var(--e),background-col
 .pkg-info{margin:0;padding:12px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--line2);color:var(--tx2);font-size:15px;line-height:1.5}
 .st .pkg-info{margin:10px 0}
 .pm .pkg-info{grid-column:1/-1}
+.foot-base .concept a{color:var(--txt,inherit);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line);transition:text-decoration-color .2s}
+.foot-base .concept a:hover{text-decoration-color:currentColor}

@@ -23,8 +23,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@24,500,0..1&icon_names=apartment,arrow_back,arrow_forward,arrow_upward,battery_charging_full,bolt,calculate,calendar_month,calendar_today,call,chat,check_circle,chevron_right,close,cloud_off,cloud_sync,dark_mode,dashboard,eco,electric_meter,expand_more,grid_view,hardware,home,hourglass_bottom,info,light_mode,location_on,mail,north_east,precision_manufacturing,savings,schedule,shield,solar_power,support_agent,swap_vert,task_alt,thumb_up,upload,verified,verified_user,wb_sunny&display=block" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@24,500,0..1&icon_names=apartment,arrow_forward,arrow_upward,battery_charging_full,bolt,calculate,calendar_month,calendar_today,call,chat,check_circle,chevron_right,close,cloud_off,cloud_sync,dark_mode,dashboard,eco,electric_meter,expand_more,grid_view,hardware,home,hourglass_bottom,info,light_mode,location_on,mail,north_east,precision_manufacturing,savings,schedule,shield,solar_power,support_agent,swap_vert,task_alt,thumb_up,upload,verified,verified_user,wb_sunny&display=block" rel="stylesheet"></noscript>
 <link rel="preload" as="image" href="seq/hero/d/001.webp" media="(min-width: 641px)">
 <link rel="preload" as="image" href="seq/hero/m/001.webp" media="(max-width: 640px)">
-<link rel="stylesheet" href="site.css?v=e79cdc7631">
-<link rel="stylesheet" href="guard.css?v=13204c5688"></head>
+<link rel="stylesheet" href="site.css?v=cd4db6824e">
+<link rel="stylesheet" href="guard.css?v=bca1a07873"></head>
 <body class="is-loading">
 
 <!-- 1. Loader: the Ace sun ring charges segment by segment, then zooms through into the film -->
@@ -125,7 +125,7 @@
           <path class="cv-line" d="M0,88 C60,86 90,20 150,8 C210,20 240,86 300,88" fill="none" stroke="#34d399" stroke-width="2.5"/>
           <circle class="cv-dot" r="5" cx="150" cy="8" fill="#fff"/>
         </svg>
-        <div class="sc-axis"><span>06:00</span><span>Peak 1:30 PM, 14.2 kW</span><span>18:30</span></div>
+        <div class="sc-axis"><span>7:00 AM</span><span>Peak at midday, 12.6 kW</span><span>5:15 PM</span></div>
         <div class="sc-flows">
           <div><span class="ms">home</span><b id="flowHome">2.6 kW</b><small>Used in the home</small></div>
           <div><span class="ms">battery_charging_full</span><b id="flowBat">+3.2 kW</b><small id="flowBatLbl">Charging the battery</small></div>
@@ -177,7 +177,7 @@
     </div>
     <div class="sol-grid">
       <article class="sol" data-tilt>
-        <div class="sol-img"><img src="img/hero-day-800.webp" alt="On-grid solar array on a residential roof" loading="lazy"></div>
+        <div class="sol-img"><img data-ph="sol_ongrid" src="img/hero-day-800.webp" alt="On-grid solar array on a residential roof" loading="lazy"></div>
         <div class="sol-body">
           <div class="sol-top"><span class="ms sol-ic">grid_view</span><span class="pill-r">Fastest ROI, 2.2 years</span></div>
           <h3>On-Grid Solar System</h3>
@@ -188,7 +188,7 @@
       </article>
       <article class="sol hot">
         <span class="ribbon">Popular</span>
-        <div class="sol-img"><img src="img/inverter-wall-800.webp" alt="Hybrid inverter and lithium battery wall" loading="lazy"></div>
+        <div class="sol-img"><img data-ph="sol_hybrid" src="img/inverter-wall-800.webp" alt="Hybrid inverter and lithium battery wall" loading="lazy"></div>
         <div class="sol-body">
           <div class="sol-top"><span class="ms sol-ic">battery_charging_full</span><span class="pill-r">Uninterrupted power</span></div>
           <h3>Hybrid Solar System</h3>
@@ -198,7 +198,7 @@
         </div>
       </article>
       <article class="sol">
-        <div class="sol-img"><img src="img/hero-dusk-800.webp" alt="Off-grid solar home at dusk" loading="lazy"></div>
+        <div class="sol-img"><img data-ph="sol_offgrid" src="img/hero-dusk-800.webp" alt="Off-grid solar home at dusk" loading="lazy"></div>
         <div class="sol-body">
           <div class="sol-top"><span class="ms sol-ic">cloud_off</span><span class="pill-r">100% autonomy</span></div>
           <h3>Off-Grid Solar System</h3>
@@ -208,7 +208,7 @@
         </div>
       </article>
       <article class="sol">
-        <div class="sol-img"><img src="img/commercial-roof-800.webp" alt="Commercial rooftop solar plant" loading="lazy"></div>
+        <div class="sol-img"><img data-ph="sol_captive" src="img/commercial-roof-800.webp" alt="Commercial rooftop solar plant" loading="lazy"></div>
         <div class="sol-body">
           <div class="sol-top"><span class="ms sol-ic">wb_sunny</span><span class="pill-r">Direct sun power</span></div>
           <h3>Captive Solar System</h3>
@@ -393,7 +393,7 @@
     <div><h4>Company</h4><a href="#why">About us</a><a href="#projects">Projects</a><a href="#reviews">Reviews</a><a href="#contact">Contact</a></div>
     <div><h4>Legal</h4><a href="terms.html">Terms and conditions</a><a href="privacy.html">Privacy policy</a></div>
   </div>
-  <div class="wrap foot-base"><span>&copy; <span id="yr">2026</span> Ace Solar Energy (SMC-Pvt) Ltd. All rights reserved.</span><span class="concept">Website preview by Umer Masood Studio.</span></div>
+  <div class="wrap foot-base"><span>&copy; <span id="yr">2026</span> Ace Solar Energy (SMC-Pvt) Ltd. All rights reserved.</span><span class="concept">Website by <a href="https://umermasood.com" target="_blank" rel="noopener">Umer Masood Studio</a>.</span></div>
 </footer>
 
 <!-- Mobile action bar -->
@@ -435,6 +435,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-<script src="app.js?v=d21f40438f"></script>
-<script src="guard.js?v=301b308e32"></script></body>
+<script src="app.js?v=76610666b6"></script>
+<script src="guard.js?v=6af62210dd"></script></body>
 </html>

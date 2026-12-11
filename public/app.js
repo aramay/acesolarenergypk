@@ -96,6 +96,17 @@
     if (!RM) setInterval(function () { if (!paused && inView && !document.hidden) go(1); }, 4000);
   }
 
+  // The brand logos come from the dashboard (Brands). If none are saved yet, the logos already in the page stay.
+  function renderBrands(list) {
+    var g = $('.brand-grid'); if (!g || !Array.isArray(list) || !list.length) return;
+    g.innerHTML = list.map(function (b) { return '<img src="' + esc(b.logo) + '" alt="' + esc(b.name) + '" loading="lazy">'; }).join('');
+  }
+
+  // Pictures chosen in the dashboard (Photos). Anything not set keeps the picture already in the page.
+  var PH = {};
+  function applyPhotos(p) { PH = p || {}; $$('[data-ph]').forEach(function (im) { var u = PH[im.getAttribute('data-ph')]; if (u && im.getAttribute('src') !== u) im.src = u; }); }
+  function ph(key, fallback) { return PH[key] || fallback; }
+
   var PROJ = [], PFILTER = 'All';
   function renderProjects(list) {
     if (list) PROJ = list;
@@ -136,7 +147,7 @@
       var t = TABS[k], body = '';
       var kp = '<div class="pm-kpis">' + t.kpis.map(function (x) { return '<div class="pm-kpi"><small>' + x[0] + '</small><b>' + x[1] + '</b></div>'; }).join('') + '</div>';
       if (k === 'offgrid' && !(P.offgrid || []).length) {
-        body = '<div class="og"><div class="og-img"><img src="img/hero-dusk-800.webp" alt="Off-grid solar home at dusk" loading="lazy"></div><div class="og-copy"><h3>Every off-grid plant is engineered to the site.</h3><p>Farmhouses, remote estates and tubewells need sizing for the exact load, run hours and generator. Our engineer surveys the site and designs the array and battery reserve for you.</p><ul class="ticks"><li>Complete grid immunity</li><li>High-capacity lithium reserves</li><li>Dedicated generator integration</li></ul><a class="btn btn-red" href="#survey" data-close data-sol="offgrid" data-size="Off-grid custom design">Book an off-grid survey <span class="ms">arrow_forward</span></a></div></div>';
+        body = '<div class="og"><div class="og-img"><img src="' + esc(ph('offgrid_popup', 'img/hero-dusk-800.webp')) + '" alt="Off-grid solar home at dusk" loading="lazy"></div><div class="og-copy"><h3>Every off-grid plant is engineered to the site.</h3><p>Farmhouses, remote estates and tubewells need sizing for the exact load, run hours and generator. Our engineer surveys the site and designs the array and battery reserve for you.</p><ul class="ticks"><li>Complete grid immunity</li><li>High-capacity lithium reserves</li><li>Dedicated generator integration</li></ul><a class="btn btn-red" href="#survey" data-close data-sol="offgrid" data-size="Off-grid custom design">Book an off-grid survey <span class="ms">arrow_forward</span></a></div></div>';
       } else {
         body = '<div class="pkg-grid">' + (P[k] || []).map(function (p) { return pkgCard(p, k); }).join('') + '</div>';
         if (k === 'hybrid' && P.storage && P.storage.length) {
@@ -516,20 +527,27 @@
     }
     gsap.ticker.add(tickSeqs);
     if (!RM) {
-      // Example hybrid system: the day plays on its own (no scroll needed) and pauses when the hero is off screen.
-      var path = $('.cv-line'), len = path.getTotalLength(), dot = $('.cv-dot'), st = { t: 0.08 };
+      // Example hybrid system: the card reads the film. The film runs from morning through sunset to night (about 9:00 to 20:00 on a
+      // December day), so solar yield, home use, battery flow and bill reduction follow the sun in the picture as the visitor scrolls.
+      var path = $('.cv-line'), len = path.getTotalLength(), dot = $('.cv-dot'), shown = -1;
       var flowHome = $('#flowHome'), flowBat = $('#flowBat'), flowBatLbl = $('#flowBatLbl');
-      var place = function () {
-        var pt = path.getPointAtLength(len * st.t); dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
-        var y = 14.2 * Math.sin(Math.PI * st.t), home = 2.4 + 0.7 * Math.sin(st.t * 9), net = y - home;
-        $('#yieldNow').textContent = y.toFixed(1); $('#billCut').textContent = Math.round(86 + 8 * Math.sin(Math.PI * st.t));
+      var smooth = function (a, b, x) { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+      var place = function (p) {
+        var hour = 9 + 11 * p;                                   // film position to clock time
+        var sun = Math.max(0, Math.sin(Math.PI * (hour - 7.2) / 10)); // sunrise about 7:10, sunset about 17:10
+        var yieldKw = 12.6 * sun;                                // 15 kW array, real-world peak
+        var home = 2.1 + 2.7 * smooth(0.6, 0.85, p);             // evening: lights and appliances come on
+        var net = yieldKw - home;
+        var t = Math.min(0.98, Math.max(0.02, (hour - 7.2) / 10));
+        var pt = path.getPointAtLength(len * t); dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
+        dot.style.opacity = sun > 0.01 ? 1 : 0.35;
+        $('#yieldNow').textContent = yieldKw.toFixed(1); $('#billCut').textContent = Math.round(86 + 8 * sun);
         flowHome.textContent = home.toFixed(1) + ' kW';
         flowBat.textContent = (net >= 0 ? '+' : '-') + Math.abs(net).toFixed(1) + ' kW';
-        flowBatLbl.textContent = net >= 0 ? 'Charging the battery' : 'Battery powering the home';
+        flowBatLbl.textContent = Math.abs(net) < 0.25 ? 'Solar powering the home' : (net > 0 ? 'Charging the battery' : 'Battery powering the home');
       };
-      place();
-      var day = gsap.fromTo(st, { t: 0.08 }, { t: 0.94, duration: 16, ease: 'sine.inOut', repeat: -1, yoyo: true, onUpdate: place });
-      ScrollTrigger.create({ trigger: '.hero', start: 'top bottom', end: 'bottom top', onToggle: function (self) { if (self.isActive) day.resume(); else day.pause(); } });
+      place(0);
+      gsap.ticker.add(function () { if (HERO && Math.abs(HERO.cur - shown) > 0.0005) { shown = HERO.cur; place(shown); } });
       gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
         .to('.hero-copy', { y: -60, opacity: 0.15, ease: 'none', duration: 1 }, 0.35)
         .to('.hero-film, .hero-still', { scale: 1.14, ease: 'none', duration: 1 }, 0)
@@ -602,7 +620,7 @@
   });
   slider($('.sol-grid'));
   var ready = loadContent().then(function (c) {
-    C = c; applyContact(c.contact); renderStats(c.stats); renderReviews(c.testimonials); slider($('#revTrack')); renderProjects(c.projects); renderPackages(c.packages);
+    C = c; applyContact(c.contact); renderStats(c.stats); renderReviews(c.testimonials); slider($('#revTrack')); renderProjects(c.projects); applyPhotos(c.photos); renderPackages(c.packages); renderBrands(c.brands);
   });
   var HERO = null;
   if (!RM && $('.hero-film')) { HERO = new FrameSeq($('.hero-film')); HERO.onReady = function () { $('.hero-still').style.opacity = 0; }; }
