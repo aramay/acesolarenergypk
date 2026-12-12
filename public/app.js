@@ -124,21 +124,32 @@
 
   /* ---------- Packages dashboard ---------- */
   var TABS = {
-    ongrid: { title: 'On-Grid Net Billing', eyebrow: 'Fastest return', kpis: [['Best for', 'Homes with steady grid'], ['Typical payback', 'About 2 to 3 years'], ['Backup', 'None (grid-tied)']] },
-    hybrid: { title: 'Hybrid + Lithium Storage', eyebrow: 'Uninterrupted power', kpis: [['Best for', 'Load-shedding areas'], ['Switch-over', 'Milliseconds'], ['Battery', 'LiFePO4 lithium']] },
-    offgrid: { title: 'Off-Grid Standalone', eyebrow: '100% autonomy', kpis: [['Best for', 'Farmhouses and tubewells'], ['Grid needed', 'No'], ['Design', 'Custom engineered']] },
-    captive: { title: 'Captive Industrial Plant', eyebrow: 'Direct sun power', kpis: [['Best for', 'ACs, motors, cold rooms'], ['Batteries', 'Not required'], ['Paperwork', 'No Net Billing wait']] }
+    ongrid: { info: 'A grid-tied solar system. The panels make power during the day and the inverter feeds your home first. Extra units go to the grid under Net Billing and are credited against your bill. It has no battery, so it does not run during a power cut. Parts: solar panels, grid-tie inverter, mounting structure, DC and AC cables with breakers, and the Net Billing meter file.', title: 'On-Grid Net Billing', eyebrow: 'Fastest return', kpis: [['Best for', 'Homes with steady grid'], ['Typical payback', 'About 2 to 3 years'], ['Backup', 'None (grid-tied)']] },
+    hybrid: { info: 'A solar system with a lithium battery. The panels power the home by day and charge the battery; at night or during load-shedding the battery takes over within milliseconds. Parts: solar panels, hybrid inverter, lithium battery, mounting structure, cables with breakers, and monitoring.', title: 'Hybrid + Lithium Storage', eyebrow: 'Uninterrupted power', kpis: [['Best for', 'Load-shedding areas'], ['Switch-over', 'Milliseconds'], ['Battery', 'LiFePO4 lithium']] },
+    offgrid: { info: 'A standalone solar system with batteries that needs no grid connection. The panels power your loads by day and charge the batteries for the night. It is designed around the exact load of the site, such as a farmhouse, remote estate or tubewell. Parts: solar panels, off-grid inverter, lithium or deep-cycle batteries, mounting structure, protection and cabling.', title: 'Off-Grid Standalone', eyebrow: '100% autonomy', kpis: [['Best for', 'Farmhouses and tubewells'], ['Grid needed', 'No'], ['Design', 'Custom engineered']] },
+    captive: { info: 'A direct-use plant for factories, farms and cold rooms. It runs your machines straight from the sun during the day, with no battery and no wait for Net Billing. Parts: solar panels, industrial inverters, mounting structure, protection and cabling, and monitoring.', title: 'Captive Industrial Plant', eyebrow: 'Direct sun power', kpis: [['Best for', 'ACs, motors, cold rooms'], ['Batteries', 'Not required'], ['Paperwork', 'No Net Billing wait']] }
   };
-  function infoBox(p) { return p.info ? '<p class="pkg-info" hidden>' + esc(p.info) + '</p>' : ''; }
+  var DEFS = {};
+  function setDef(k) {
+    var wrap = $('#pmDefWrap'), box = $('#pmDef'), t = DEFS[k] || '';
+    box.textContent = t; wrap.hidden = !t;
+  }
+  function closeTips(except) {
+    $$('.pkg-info.on').forEach(function (t) {
+      if (t === except) return;
+      t.classList.remove('on');
+      var b = t.parentNode.querySelector('.pkg-i'); if (b) { b.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); }
+    });
+  }
   function pkgCard(p, kind) {
-    return '<article class="pkg"><button type="button" class="pkg-i" aria-expanded="false" aria-label="What is this package?">i</button><span class="pkg-tag">' + esc(p.tag) + '</span>' + infoBox(p) + '<div><h3>' + esc(p.name) + '</h3><p class="fit">' + esc(p.fit) + '</p></div>' +
+    return '<article class="pkg"><span class="pkg-tag">' + esc(p.tag) + '</span><div><h3>' + esc(p.name) + '</h3><p class="fit">' + esc(p.fit) + '</p></div>' +
       '<div class="pkg-price"><small>Complete turnkey package</small><b><i>Rs</i>' + fmt(p.price) + '</b><span>' + esc(p.note) + '</span></div>' +
       '<ul class="ticks">' + p.items.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' +
       '<a class="btn btn-red" href="#survey" data-close data-sol="' + kind + '" data-size="' + esc(p.name) + '">Order system consultation <span class="ms">arrow_forward</span></a></article>';
   }
   function storageGrid(list, filter) {
     return list.filter(function (s) { return !filter || s.battery === filter; }).map(function (s) {
-      return '<div class="st">' + (s.info ? '<button type="button" class="pkg-i" aria-expanded="false" aria-label="What is this package?">i</button>' + infoBox(s) : '') + '<div class="st-n"><span>Package</span><b>' + esc(s.n) + '</b></div><div class="st-specs"><div><b>' + s.panels + '</b><small>kW panels</small></div><div><b>' + s.inverter + '</b><small>kW inverter</small></div><div><b>' + s.battery + '</b><small>kWh lithium</small></div></div>' +
+      return '<div class="st"><div class="st-n"><span>Package</span><b>' + esc(s.n) + '</b></div><div class="st-specs"><div><b>' + s.panels + '</b><small>kW panels</small></div><div><b>' + s.inverter + '</b><small>kW inverter</small></div><div><b>' + s.battery + '</b><small>kWh lithium</small></div></div>' +
         '<div class="st-price"><i>PKR</i>' + fmt(s.price) + '</div><p>Runs ' + esc(s.runs.charAt(0).toLowerCase() + s.runs.slice(1)) + '</p><a href="#survey" data-close data-sol="hybrid" data-size="Lithium package ' + esc(s.n) + '">Choose this package <span class="ms">arrow_forward</span></a></div>';
     }).join('');
   }
@@ -158,6 +169,10 @@
       return '<section class="pm-panel" role="tabpanel" id="p-' + k + '" aria-labelledby="t-' + k + '" hidden>' + kp + body + '</section>';
     }).join('');
     $('#pmPanels').innerHTML = html;
+    Object.keys(TABS).forEach(function (k) {
+      var l = (P[k] || []).filter(function (p) { return p && p.info; });
+      DEFS[k] = l.length ? l[0].info : (TABS[k].info || '');
+    });
     ['ongrid', 'hybrid', 'captive'].forEach(function (k) {
       var list = (k === 'hybrid' ? (P.hybrid || []).concat(P.storage || []) : P[k]) || [];
       var min = list.reduce(function (m, p) { return Math.min(m, p.price); }, Infinity);
@@ -174,11 +189,12 @@
 
   var pm = $('#pm'), lastFocus = null, lenis = null;
   function selectTab(k, focus) {
+    closeTips();
     $$('.pm-tabs [role=tab]').forEach(function (b) {
       var on = b.dataset.tab === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus();
     });
     $$('.pm-panel').forEach(function (p) { p.hidden = p.id !== 'p-' + k; });
-    $('#pmTitle').textContent = TABS[k].title; $('#pmEyebrow').textContent = TABS[k].eyebrow;
+    $('#pmTitle').textContent = TABS[k].title; $('#pmEyebrow').textContent = TABS[k].eyebrow; setDef(k);
     $('#pmPanels').scrollTop = 0;
     var panel = $('#p-' + k);
     if (HAS_GSAP && !RM && panel) gsap.fromTo(panel.children, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.7, stagger: 0.06, ease: E });
@@ -194,6 +210,7 @@
     setTimeout(function () { var t = $('.pm-tabs [aria-selected=true]'); if (t) t.focus(); }, 30);
   }
   function closePm(after) {
+    closeTips();
     // after(): runs once the pop-up is fully closed and scrolling is back on (used to jump to the survey form)
     var done = function () {
       pm.hidden = true; document.body.style.overflow = ''; if (lenis) lenis.start();
@@ -202,7 +219,9 @@
     if (HAS_GSAP && !RM) { gsap.to('.pm-backdrop', { opacity: 0, duration: 0.3 }); gsap.to('.pm-win', PHONE ? { yPercent: 100, duration: 0.4, ease: 'power2.in', onComplete: done } : { opacity: 0, y: 16, duration: 0.3, ease: 'power2.in', onComplete: done }); } else done();
   }
   document.addEventListener('click', function (e) {
-    var ib = e.target.closest('.pkg-i'); if (ib) { var bx = ib.parentNode.querySelector('.pkg-info'); if (bx) { bx.hidden = !bx.hidden; ib.setAttribute('aria-expanded', String(!bx.hidden)); ib.classList.toggle('on', !bx.hidden); } return; }
+    var ib = e.target.closest('.pkg-i');
+    if (ib) { var bx = ib.parentNode.querySelector('.pkg-info'); closeTips(bx); if (bx) { var on = !bx.classList.contains('on'); bx.classList.toggle('on', on); ib.classList.toggle('on', on); ib.setAttribute('aria-expanded', String(on)); } return; }
+    if (!e.target.closest('.pkg-info')) closeTips();
     var o = e.target.closest('[data-pkg]'); if (o) { e.preventDefault(); openPm(o.dataset.pkg); return; }
     var solCard = e.target.closest('.sol'); if (solCard) { var sb = solCard.querySelector('[data-pkg]'); if (sb) { e.preventDefault(); openPm(sb.dataset.pkg); return; } }
     var c = e.target.closest('[data-close]');
@@ -224,7 +243,7 @@
   });
   document.addEventListener('keydown', function (e) {
     if (pm.hidden) return;
-    if (e.key === 'Escape') { closePm(); return; }
+    if (e.key === 'Escape') { if ($('.pkg-info.on')) { closeTips(); return; } closePm(); return; }
     if (e.key === 'Tab') { // keep focus inside the dialog
       var f = $$('button, a[href], input, select', pm).filter(function (x) { return x.offsetParent !== null; });
       if (!f.length) return;
