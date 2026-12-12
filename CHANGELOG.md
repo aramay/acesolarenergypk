@@ -2,6 +2,20 @@
 
 Work by Umer Masood Studio for Ace Solar Energy.
 
+## Version 1.3 (12 Dec 2026): Contact and office pages, Net Billing guide, package definition buttons
+Pages
+- Contact page: call, WhatsApp, email, opening hours, office map with directions and a link to the free site survey.
+- Naval Anchorage office page: address, map, phones, hours, call, WhatsApp and directions, and what the office does.
+- Net Billing guide: what Net Billing is, a Daytime and Evening energy diagram, how it works in five steps, the benefits, the four stages of getting connected, who can apply and common questions. Light and dark mode, readable on phones.
+- Privacy policy rewritten for website and WhatsApp enquiries, Google Sheet storage, sharing, safety, cookies and your choices.
+- Warranty, terms and conditions retitled and laid out with a contents list.
+Website
+- Packages pop-up: one (i) definition button for each package type (On-Grid, Hybrid, Off-Grid, Captive), beside the package title. The definition stays open after a tap or click and closes on a tap elsewhere, Esc or a change of tab. It floats over the content so the package details never move.
+- Wording now says Pakistan wherever it describes where Ace works, instead of naming two cities.
+- Footer and mobile menu link the new pages.
+Dashboard
+- The package definition is edited once per package type ("What this package type is"); the lithium suites no longer carry their own text.
+
 ## Version 1.2 (11 Dec 2026): Editable brands, photos and projects in the dashboard, scroll-linked hero card
 Dashboard
 - Brands: add a brand with an uploaded logo, rename, replace the logo, reorder and remove. New "Brands" permission for staff accounts.
