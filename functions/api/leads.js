@@ -6,6 +6,7 @@
  * use of the code is as set out in the Investment Plan. See NOTICE.md.
  */
 // /api/leads: follow-up on a single enquiry from the dashboard. Needs the "leads" permission.
+// GET returns the current enquiries (used to show new ones as they arrive).
 // PUT { id, status?, note?, action? } changes the status, adds a team note or records a contact action (WhatsApp, call).
 // DELETE { id } removes the enquiry (admins only). Every change is kept in the enquiry's activity history.
 import { json, currentUser, can } from './_lib.js';
@@ -19,6 +20,14 @@ export function withIds(leads) {
 }
 
 async function load(env) { return withIds((await env.ACE.get('leads', 'json')) || []); }
+
+// GET: the current list of enquiries only, so the dashboard can show new ones without a page refresh.
+export async function onRequestGet({ request, env }) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ ok: false, error: 'Please sign in again' }, 401);
+  if (!can(user, 'leads')) return json({ ok: false, error: 'Your account does not have access to enquiries.' }, 403);
+  return json({ ok: true, leads: await load(env) });
+}
 
 export async function onRequestPut({ request, env }) {
   const user = await currentUser(request, env);

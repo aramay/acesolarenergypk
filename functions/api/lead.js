@@ -21,7 +21,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const errors = {};
   if (name.length < 2) errors.name = 'Please enter your full name.';
   if (!/^(03\d{9}|923\d{9})$/.test(digits)) errors.phone = 'Enter a Pakistani mobile number.';
-  if (!area) errors.area = 'Please choose your area.';
+  if (!area) errors.area = 'Please choose your city.';
   if (!bill) errors.bill = 'Please choose your bill range.';
   if (Object.keys(errors).length) return json({ ok: false, error: 'Please check the form', errors }, 422);
 

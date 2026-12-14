@@ -77,6 +77,7 @@
             <button data-go="projects"><span class="ms">add_photo_alternate</span><b>Add a project</b><span>Show new installations</span></button>
             <button data-go="contact"><span class="ms">schedule</span><b>Change hours</b><span>Phones, email, address</span></button>
             <button data-go="sheet"><span class="ms">table_view</span><b>Google Sheet</b><span id="quickSheet">Where enquiries are saved</span></button>
+            <button id="qBackup" type="button" hidden><span class="ms">download</span><b>Save a copy</b><span>Download your website content</span></button>
           </div>
         </div>
       </div>
@@ -85,7 +86,7 @@
     <!-- Enquiries -->
     <section class="view" data-view="leads" hidden>
       <header class="vh"><div><h1>Enquiries</h1><p class="muted">Survey requests from the website. Every one is also saved in your Google Sheet.</p></div>
-        <div class="vh-r"><div class="search"><span class="ms">search</span><input id="leadSearch" placeholder="Search name, phone or area" aria-label="Search enquiries"></div></div></header>
+        <div class="vh-r"><button class="icon-btn" id="alertBtn" type="button" aria-pressed="true" aria-label="Alert sound for new enquiries: on" title="Alert sound for new enquiries: on"><span class="ms">notifications_active</span></button><div class="search"><span class="ms">search</span><input id="leadSearch" placeholder="Search name, phone or area" aria-label="Search enquiries"></div></div></header>
       <div class="chips" id="statusFilter" role="group" aria-label="Filter by status"></div>
       <div class="chips" id="leadFilter" role="group" aria-label="Filter by solution"><button class="on" data-f="">All</button><button data-f="On-Grid">On-Grid</button><button data-f="Hybrid">Hybrid</button><button data-f="Off-Grid">Off-Grid</button><button data-f="Captive">Captive</button></div>
       <div class="card flush"><div id="leadList"></div></div>
@@ -218,6 +219,6 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="admin.js?v=6b9c31ac92"></script>
+<script src="admin.js?v=f99343c6f2"></script>
 </body>
 </html>

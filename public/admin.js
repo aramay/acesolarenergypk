@@ -94,7 +94,62 @@
       $('#me').innerHTML = '<span class="av">' + esc(ini) + '</span><div><b>' + esc(u.name) + '</b><span>' + (u.owner ? 'Owner' : u.role === 'admin' ? 'Admin' : 'Staff') + '</span></div>';
       renderAll(); if (can('users')) loadUsers();
       show(location.hash.slice(1) || 'home');
+      startLive(); setupBackup();
     }).catch(function () {});
+  }
+
+
+  /* ---------- New enquiries appear on their own (checked every 30 seconds while this page is open) ---------- */
+  var liveT = null, liveBusy = false, tick = 0, unseen = 0, baseTitle = document.title;
+  function soundOn() { try { return localStorage.getItem('ace-alert') !== 'off'; } catch (e) { return true; } }
+  function paintAlert() { var b = $('#alertBtn'), on = soundOn(); if (!b) return; b.setAttribute('aria-pressed', String(on)); var t = 'Alert sound for new enquiries: ' + (on ? 'on' : 'off'); b.setAttribute('aria-label', t); b.title = t; b.firstChild.textContent = on ? 'notifications_active' : 'notifications_off'; }
+  function beep() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      var c = new AC(), t = c.currentTime;
+      [880, 1175].forEach(function (f, i) { var o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(c.destination); g.gain.setValueAtTime(0.0001, t + i * 0.16); g.gain.exponentialRampToValueAtTime(0.18, t + i * 0.16 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.16 + 0.15); o.start(t + i * 0.16); o.stop(t + i * 0.16 + 0.16); });
+      setTimeout(function () { try { c.close(); } catch (e) {} }, 700);
+    } catch (e) {}
+  }
+  function clearUnseen() { if (!unseen) return; unseen = 0; document.title = baseTitle; }
+  function alertNew(n) {
+    if (soundOn()) beep();
+    if (document.hidden || !document.hasFocus()) { unseen += n; document.title = '(' + unseen + ') New enquiry | ' + baseTitle; }
+  }
+  function pollLeads() {
+    if (liveBusy || !token || !can('leads') || $('#app').hidden) return;
+    liveBusy = true;
+    call('/api/leads', 'GET').then(function (j) {
+      liveBusy = false;
+      if (!j.ok || !j.leads) return;
+      var had = leads().map(function (l) { return l.id; }), fresh = j.leads.filter(function (l) { return had.indexOf(l.id) < 0; });
+      if (JSON.stringify(j.leads) === JSON.stringify(leads())) return;
+      D.leads = j.leads; renderLeads(); renderHome();
+      if (fresh.length) { toast(fresh.length === 1 ? 'New enquiry from ' + (fresh[0].Name || 'a visitor') + (fresh[0].Area ? ' in ' + fresh[0].Area : '') + '.' : fresh.length + ' new enquiries have arrived.'); alertNew(fresh.length); }
+    }).catch(function () { liveBusy = false; });
+  }
+  function startLive() {
+    if (liveT) return;
+    paintAlert();
+    liveT = setInterval(function () { tick++; if (document.hidden && tick % 2) return; pollLeads(); }, 30000); // a hidden tab is checked every minute
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) { pollLeads(); clearUnseen(); } });
+    window.addEventListener('focus', clearUnseen);
+    var ab = $('#alertBtn'); if (ab) ab.addEventListener('click', function () { var on = !soundOn(); try { localStorage.setItem('ace-alert', on ? 'on' : 'off'); } catch (e) {} paintAlert(); if (on) beep(); toast(on ? 'Alert sound is on.' : 'Alert sound is off.'); });
+  }
+
+  /* ---------- Save a copy of the website content (admins and the owner) ---------- */
+  function setupBackup() {
+    var b = $('#qBackup'); if (!b || !D || !D.user) return;
+    b.hidden = !(D.user.owner || D.user.role === 'admin');
+    if (b._on) return; b._on = true;
+    b.addEventListener('click', function () {
+      var d = new Date(), pad = function (n) { return String(n).padStart(2, '0'); }, stamp = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      var out = { copyOf: 'Ace Solar Energy website content', savedOn: d.toISOString(), note: 'Packages, projects, brands, contact details and testimonials as saved in the dashboard. Photos stay on the website and are linked here by address; enquiries are kept in the Enquiries screen and your Google Sheet.', content: D.content };
+      var blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'ace-solar-website-content-' + stamp + '.json'; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+      toast('A copy of your website content was downloaded.');
+    });
   }
 
   /* ---------- Navigation ---------- */
@@ -171,7 +226,7 @@
   function when(iso) { var d = new Date(iso); return d.toLocaleString('en-GB', { timeZone: 'Asia/Karachi', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }); }
   function cell(icon, label, val, cls) { return '<div class="lc-cell ' + (cls || '') + '"><small><span class="ms">' + icon + '</span>' + label + '</small>' + (val || '<b>Not given</b>') + '</div>'; }
   function detailsText(l) {
-    return ['Name: ' + l.Name, 'WhatsApp: ' + l.WhatsApp, 'Area: ' + l.Area, 'Monthly bill: ' + l['Monthly bill'], 'Solution: ' + (l.Solution || '-'),
+    return ['Name: ' + l.Name, 'WhatsApp: ' + l.WhatsApp, 'City: ' + l.Area, 'Monthly bill: ' + l['Monthly bill'], 'Solution: ' + (l.Solution || '-'),
       'System / package: ' + (l['System / package'] || '-'), 'Received: ' + l['Submitted (PKT)'], 'Status: ' + stOf(l)].concat(l.Message ? ['Message: ' + l.Message] : []).join('\n');
   }
   function openLead(id, list) {
@@ -191,7 +246,7 @@
     var pageShort = (path === '/' ? 'Home page' : path.replace(/^\/|\.html$/g, '').replace(/[-_/]/g, ' ')) + (sec ? ', ' + sec + ' section' : '');
     $('#lcInfo').innerHTML =
       cell('call', 'WhatsApp / phone', '<b>' + esc(l.WhatsApp) + '</b>') +
-      cell('location_on', 'Area', l.Area ? '<b>' + esc(l.Area) + '</b>' : '') +
+      cell('location_on', 'City', l.Area ? '<b>' + esc(l.Area) + '</b>' : '') +
       cell('solar_power', 'Solution', l.Solution ? '<b>' + esc(l.Solution) + '</b>' : '') +
       cell('bolt', 'System / package', l['System / package'] ? '<b>' + esc(l['System / package']) + '</b>' : '') +
       cell('receipt_long', 'Monthly electricity bill', l['Monthly bill'] ? '<b>' + esc(l['Monthly bill']) + '</b>' : '') +
