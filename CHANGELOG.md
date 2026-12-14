@@ -2,6 +2,27 @@
 
 Work by Umer Masood Studio for Ace Solar Energy.
 
+## Version 1.4 (14 Dec 2026): Ace's Privacy policy, search set-up, Page not found page, dashboard alerts
+Pages
+- Privacy policy replaced with Ace's own policy in full, with a contents list (Net Billing wording throughout).
+- Warranty, terms and conditions expanded to nine sections: estimates, packages and equipment, site surveys, Net Billing approvals, warranties, website content, links, changes and contact.
+- New "Page not found" page with links to the home page, the survey, the Net Billing guide and Contact.
+- Contact page wording tightened.
+Search and sharing
+- Every page has its own title and description, a canonical address on acesolarenergypk.com and a preview for WhatsApp and Facebook shares.
+- Business details for Google (address, phone, hours, profiles), breadcrumbs and the Net Billing questions are added as structured data.
+- Sitemap added. The site stays hidden from search engines until go-live.
+Website
+- Phone menu: Solar Packages opens as a dropdown on every page; the menu opens flush under the header and the bottom action bar steps aside while it is open.
+- Slider dots now match the places each row can actually stop.
+- Survey form: city search checked end to end; the error message now says city.
+Dashboard
+- New enquiries appear on their own (checked every 30 seconds) with a short message, an alert sound that can be muted, and a count in the browser tab title.
+- "Save a copy" button in Quick actions downloads the website content as one file.
+- Enquiry cards say City instead of Area.
+Behind the scenes
+- The enquiries endpoint can now return the current list, which the dashboard uses to refresh.
+
 ## Version 1.3 (12 Dec 2026): Contact and office pages, Net Billing guide, package definition buttons
 Pages
 - Contact page: call, WhatsApp, email, opening hours, office map with directions and a link to the free site survey.
