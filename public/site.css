@@ -88,7 +88,7 @@ a.tb-item:hover{color:var(--tx)}
 .burger span{position:absolute;left:12px;right:12px;height:2px;background:var(--tx);transition:transform .35s var(--e)}
 .burger span:first-child{top:18px}.burger span:last-child{top:26px}
 .burger[aria-expanded=true] span:first-child{transform:translateY(4px) rotate(45deg)}.burger[aria-expanded=true] span:last-child{transform:translateY(-4px) rotate(-45deg)}
-.mnav{position:fixed;inset:60px 0 0;z-index:49;background:rgba(7,13,24,.97);backdrop-filter:blur(14px);padding:20px var(--gut);display:flex;flex-direction:column;gap:4px}
+.mnav{position:fixed;inset:60px 0 0;z-index:49;background:rgba(7,13,24,.97);backdrop-filter:blur(14px);padding:0 var(--gut) 20px;display:flex;flex-direction:column;gap:4px}
 .mnav[hidden]{display:none}
 .mnav>a,.mnav>button{font-size:24px;font-weight:700;padding:12px 0;border-bottom:1px solid var(--line);text-align:left}
 .mnav .btn{margin-top:18px;border:0;font-size:18px;text-align:center}
@@ -718,3 +718,15 @@ html[data-theme=light] .pkg-info{box-shadow:0 14px 30px rgba(11,18,32,.18)}
   .pm-def .pkg-info{left:16px;right:16px;width:auto;top:calc(100% - 4px)}
   .pm-def .pkg-info:before{display:none}
 }
+
+/* Open phone menu: only the menu shows. The bottom quick-action bar and floating buttons step aside. */
+html.menu-open .mbar,html.menu-open .fab,html.menu-open .totop{opacity:0!important;pointer-events:none!important;visibility:hidden}
+.mnav>a:first-child{padding-top:16px}
+
+/* Phone menu: Solar Packages opens as a dropdown */
+.mnav>.mnav-h{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:24px;font-weight:700;padding:12px 0;border-bottom:1px solid var(--line);text-align:left}
+.mnav>.mnav-h .ms{transition:transform .3s var(--e);color:var(--red)}
+.mnav>.mnav-h[aria-expanded=true] .ms{transform:rotate(180deg)}
+.mnav .mnav-list{display:flex;flex-direction:column;border-bottom:1px solid var(--line);padding:4px 0 8px}
+.mnav .mnav-list[hidden]{display:none}
+.mnav .mnav-list .mnav-sub{font-size:18px;font-weight:600;padding:10px 0 10px 16px;text-align:left;border:0;opacity:.9}

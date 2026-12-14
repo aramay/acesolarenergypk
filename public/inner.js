@@ -51,8 +51,10 @@
   /* mobile menu */
   var mnav = $('#mnav'), burger = $('#burger');
   if (mnav && burger) {
-    burger.addEventListener('click', function () { var open = mnav.hidden; mnav.hidden = !open; burger.setAttribute('aria-expanded', String(open)); });
-    mnav.addEventListener('click', function (e) { if (e.target.closest('a')) { mnav.hidden = true; burger.setAttribute('aria-expanded', 'false'); } });
+    burger.addEventListener('click', function () { var open = mnav.hidden; mnav.hidden = !open; document.documentElement.classList.toggle('menu-open', open); burger.setAttribute('aria-expanded', String(open)); });
+    mnav.addEventListener('click', function (e) {
+      var pk = e.target.closest('#mnavPk'); if (pk) { var l = $('#mnavPkList'), o = pk.getAttribute('aria-expanded') !== 'true'; l.hidden = !o; pk.setAttribute('aria-expanded', String(o)); return; }
+      if (e.target.closest('a')) { mnav.hidden = true; document.documentElement.classList.remove('menu-open'); burger.setAttribute('aria-expanded', 'false'); } });
   }
 
   /* net billing diagram */
