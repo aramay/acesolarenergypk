@@ -60,6 +60,11 @@ a.ic:hover i.ms{transform:translate(2px,-2px);color:var(--red)}
 .lg-sec:first-child{border-top:0;padding-top:0}
 .lg-sec h2{font-size:clamp(22px,2vw,28px);margin-bottom:12px;letter-spacing:-.015em}
 .lg-sec p{color:var(--tx2);font-size:17px;line-height:1.75}
+.lg-sec h3{font-size:18px;margin:22px 0 8px;letter-spacing:-.01em}
+.lg-sec p+p,.lg-sec ul+p{margin-top:12px}
+.lg-sec ul{margin:10px 0 0;padding-left:22px;color:var(--tx2);font-size:17px;line-height:1.7}
+.lg-sec li{margin-top:6px}
+.lg-sec li::marker{color:var(--red)}
 .lg-sec a{color:var(--tx);text-decoration:underline;text-underline-offset:3px}
 .back{display:inline-flex;align-items:center;gap:8px;margin-top:36px;font-weight:600}
 .back .ms{font-size:20px}
