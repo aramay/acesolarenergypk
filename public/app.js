@@ -306,27 +306,53 @@
   window.addEventListener('scroll', function () { if (!barTick) { barTick = true; requestAnimationFrame(barCheck); } }, { passive: true });
   window.addEventListener('resize', barCheck);
 
-  /* ---------- Calculator (same model as Ace's reference page) ---------- */
-  var bill = $('#bill');
-  function calc() {
-    var b = +bill.value, units = b / 60;
-    var kw = Math.max(1.5, Math.round(units / 100 * 2) / 2);
-    var save = b * 12, pay = (kw * 172800) / save, co2 = units * 12 * 0.911 / 1000;
+  /* ---------- System calculator: daytime load, night-time load and bill in; plant, panels, battery, savings and payback out ---------- */
+  // Estimate settings (one place to change them). Figures are guidance only: the final design comes after the site survey.
+  var CALC = { panelW: 550, yearKwh: 1450, dayKwhPerKw: 4, dayHours: 8, backupHours: 6, usable: 0.9, tariff: 60, plantPerKw: 172800, batPerKwh: 60000, panelM2: 2.6 };
+  var bill = $('#bill'), dayL = $('#dayLoad'), nightL = $('#nightLoad'), calcOut = $('#calcOut'), last = null;
+  var kwTxt = function (v) { return (Math.round(v * 10) / 10) + ' kW'; };
+  function hint(v, steps) { for (var i = 0; i < steps.length; i++) if (v <= steps[i][0]) return steps[i][1]; return steps[steps.length - 1][1]; }
+  function inputs() {
+    var b = +bill.value, d = +dayL.value, n = +nightL.value;
     $('#billOut').textContent = 'PKR ' + fmt(b) + (b >= 250000 ? '+' : '');
-    bill.style.setProperty('--p', ((b - bill.min) / (bill.max - bill.min) * 100) + '%');
-    var bat = Math.max(5, Math.ceil(kw * 1.5 / 2.5) * 2.5);
-    $('#oKw').textContent = kw + ' kWpv'; $('#oBat').textContent = bat + ' kWh';
-    $('#oSave').textContent = 'PKR ' + fmt(save);
-    $('#oPay').textContent = pay.toFixed(1) + ' years';
-    $('#oFree').textContent = 'Free electricity for the remaining ' + Math.max(0, Math.floor(25 - pay)) + '+ years';
-    $('#oCo2').textContent = co2.toFixed(1) + ' tons/yr';
-    $('#oTrees').textContent = 'Like planting ' + fmt(co2 * 16.5) + ' trees a year';
-    $$('.presets button').forEach(function (x) { x.classList.toggle('on', +x.dataset.bill === b); });
-    $('#fSize').value = kw + ' kWpv + ' + bat + ' kWh battery (bill PKR ' + fmt(b) + ')';
+    $('#dayOut').textContent = kwTxt(d); $('#nightOut').textContent = kwTxt(n);
+    [bill, dayL, nightL].forEach(function (r) { r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); });
+    $('#dayHint').textContent = hint(d, [[1.5, 'Fans, lights, fridge and TV'], [3, 'Fans, lights, fridge and one AC'], [5, 'Two ACs, water pump and appliances'], [8, 'A large home with three or four ACs'], [14, 'A very large home or a small shop or office'], [99, 'A commercial or industrial daytime load']]);
+    $('#nightHint').textContent = n === 0 ? 'No night-time load: a grid-tied system with no battery' : hint(n, [[1, 'Fans, lights, fridge and Wi-Fi'], [2, 'Fans, lights, fridge and one AC'], [3.5, 'Two ACs and appliances'], [6, 'A large home running several ACs overnight'], [99, 'A heavy night-time load']]);
+    $$('.presets button').forEach(function (x) { x.classList.toggle('on', +x.dataset.bill === b && +x.dataset.day === d && +x.dataset.night === n); });
+    if (calcOut.dataset.state === 'ready') calcOut.dataset.state = 'stale';
   }
-  bill.addEventListener('input', calc);
-  $('.presets').addEventListener('click', function (e) { var x = e.target.closest('button'); if (!x) return; bill.value = x.dataset.bill; calc(); });
-  calc();
+  function compute() {
+    var b = +bill.value, d = +dayL.value, n = +nightL.value, C = CALC;
+    var units = b / C.tariff, annualUnits = units * 12;
+    var bat = n > 0 ? Math.max(5, Math.ceil(n * C.backupHours / C.usable / 2.5) * 2.5) : 0;
+    var loadKw = (d * C.dayHours + bat / C.usable) / C.dayKwhPerKw, billKw = annualUnits / C.yearKwh;
+    var panels = Math.max(3, Math.ceil(Math.max(loadKw, billKw) * 1000 / C.panelW)), plant = panels * C.panelW / 1000;
+    var offset = Math.min(plant * C.yearKwh, annualUnits), save = Math.round(offset * C.tariff / 1000) * 1000;
+    var cost = plant * C.plantPerKw + bat * C.batPerKwh, pay = save > 0 ? cost / save : 0;
+    return { b: b, d: d, n: n, bat: bat, panels: panels, plant: plant, save: save, pay: pay };
+  }
+  function calc() {
+    var r = compute(); last = r;
+    $('#oKw').textContent = (Math.round(r.plant * 100) / 100) + ' kWp';
+    $('#oType').textContent = (r.bat ? 'Hybrid system with battery backup' : 'Grid-tied Net Billing system') + ', sized for your load and bill';
+    $('#oPan').textContent = r.panels + ' panels';
+    $('#oPanSub').textContent = C_panelText(r.panels);
+    $('#oBat').textContent = r.bat ? r.bat + ' kWh' : 'No battery';
+    $('#oBatSub').textContent = r.bat ? 'Lithium backup for about ' + CALC.backupHours + ' hours of your night-time load' : 'Not needed with no night-time load';
+    $('#oSave').textContent = 'PKR ' + fmt(r.save);
+    $('#oPay').textContent = r.pay.toFixed(1) + ' years';
+    $('#oFree').textContent = 'Free electricity for the remaining ' + Math.max(0, Math.floor(25 - r.pay)) + '+ years';
+    $('#fSize').value = (Math.round(r.plant * 10) / 10) + ' kWp, ' + r.panels + ' panels' + (r.bat ? ', ' + r.bat + ' kWh battery' : ', no battery') + ' (day ' + kwTxt(r.d) + ', night ' + kwTxt(r.n) + ')';
+    calcOut.dataset.state = 'ready';
+    calcOut.classList.remove('pop'); void calcOut.offsetWidth; calcOut.classList.add('pop');
+    if (window.innerWidth <= 1180) calcOut.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+  }
+  function C_panelText(n) { return CALC.panelW + ' W Tier-1 modules, about ' + Math.round(n * CALC.panelM2) + ' m\u00b2 of roof'; }
+  [bill, dayL, nightL].forEach(function (r) { r.addEventListener('input', inputs); });
+  $('.presets').addEventListener('click', function (e) { var x = e.target.closest('button'); if (!x) return; bill.value = x.dataset.bill; dayL.value = x.dataset.day; nightL.value = x.dataset.night; inputs(); });
+  $('#calcGo').addEventListener('click', calc);
+  inputs(); calcOut.dataset.state = 'empty';
   $('#calcCta').addEventListener('click', function () {
     var b = +bill.value, opt = $$('#fBill option').filter(function (o) { return o.value; });
     var idx = b < 40000 ? 0 : b < 70000 ? 1 : b < 120000 ? 2 : b < 200000 ? 3 : 4;
@@ -552,45 +578,61 @@
       .from('.cv-fill', { opacity: 0, duration: 1 }, 1.1);
     if (RM) heroIn.progress(1);
 
-    // Hero film: scroll scrubs the rooftop day, and the example card follows the sun
-    var big = !window.matchMedia('(max-width: 1180px)').matches;
-    if (HERO) {
-      SEQS.push(HERO);
-      ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom bottom', onUpdate: function (st2) { HERO.target = st2.progress; } });
-    }
+    // Example system card: drag the dot along the solar curve (or tap a point, or use the arrow keys) to see another time of day
     gsap.ticker.add(tickSeqs);
-    if (!RM) {
-      // Example hybrid system: the card reads the film. The film runs from morning through sunset to night (about 9:00 to 20:00 on a
-      // December day), so solar yield, home use, battery flow and bill reduction follow the sun in the picture as the visitor scrolls.
-      var path = $('.cv-line'), len = path.getTotalLength(), dot = $('.cv-dot'), shown = -1;
-      var flowHome = $('#flowHome'), flowBat = $('#flowBat'), flowBatLbl = $('#flowBatLbl');
-      var smooth = function (a, b, x) { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-      var place = function (p) {
-        var hour = 9 + 11 * p;                                   // film position to clock time
-        var sun = Math.max(0, Math.sin(Math.PI * (hour - 7.2) / 10)); // sunrise about 7:10, sunset about 17:10
-        var yieldKw = 12.6 * sun;                                // 15 kW array, real-world peak
-        var home = 2.1 + 2.7 * smooth(0.6, 0.85, p);             // evening: lights and appliances come on
-        var net = yieldKw - home;
-        var t = Math.min(0.98, Math.max(0.02, (hour - 7.2) / 10));
-        var pt = path.getPointAtLength(len * t); dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
-        dot.style.opacity = sun > 0.01 ? 1 : 0.35;
-        $('#yieldNow').textContent = yieldKw.toFixed(1); $('#billCut').textContent = Math.round(86 + 8 * sun);
-        flowHome.textContent = home.toFixed(1) + ' kW';
-        flowBat.textContent = (net >= 0 ? '+' : '-') + Math.abs(net).toFixed(1) + ' kW';
-        flowBatLbl.textContent = Math.abs(net) < 0.25 ? 'Solar powering the home' : (net > 0 ? 'Charging the battery' : 'Battery powering the home');
+    (function () {
+      var plot = $('#scPlot'); if (!plot) return;
+      var path = $('.cv-line'), dot = $('#scDot'), len = path.getTotalLength(), N = 300, pts = [], t = 0.18, dragging = false;
+      for (var i = 0; i <= N; i++) pts.push(path.getPointAtLength(len * i / N));
+      var yAt = function (x) {
+        var lo = 0, hi = N;
+        while (hi - lo > 1) { var m = (lo + hi) >> 1; if (pts[m].x < x) lo = m; else hi = m; }
+        var a = pts[lo], b = pts[hi], f = b.x === a.x ? 0 : (x - a.x) / (b.x - a.x);
+        return a.y + (b.y - a.y) * f;
       };
-      place(0);
-      gsap.ticker.add(function () { if (HERO && Math.abs(HERO.cur - shown) > 0.0005) { shown = HERO.cur; place(shown); } });
-      gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
-        .to('.hero-copy', { y: -60, opacity: 0.15, ease: 'none', duration: 1 }, 0.35)
-        .to('.hero-film, .hero-still', { scale: 1.14, ease: 'none', duration: 1 }, 0)
-        .to('.scroll-cue', { opacity: 0, duration: 0.1 }, 0);
-    }
+      var smooth = function (a, b, x) { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+      var clock = function (h) {
+        var hh = Math.floor(h), mm = Math.round((h - hh) * 60); if (mm === 60) { hh++; mm = 0; }
+        var ap = hh >= 12 ? 'PM' : 'AM', h12 = hh % 12 || 12;
+        return h12 + ':' + (mm < 10 ? '0' : '') + mm + ' ' + ap;
+      };
+      var set = function (v) {
+        t = Math.min(0.98, Math.max(0.02, v));
+        var hour = 7.2 + 10 * t;                                   // sunrise about 7:10, sunset about 17:10
+        var sun = Math.sin(Math.PI * t);                          // 0 at the ends, 1 at midday
+        var yieldKw = 12.6 * sun;                                 // 15 kW array, real-world peak
+        var evening = smooth(0.6, 0.85, (hour - 9) / 11);         // lights and appliances come on in the evening
+        var home = 2.1 + 2.7 * evening, net = yieldKw - home;
+        var x = 300 * t, y = yAt(x);
+        dot.style.left = (x / 300 * 100) + '%'; dot.style.top = (y / 90 * 100) + '%';
+        $('#yieldLbl').textContent = 'Solar yield at ' + clock(hour);
+        $('#yieldNow').textContent = yieldKw.toFixed(1); $('#billCut').textContent = Math.round(86 + 8 * sun);
+        $('#flowHome').textContent = home.toFixed(1) + ' kW';
+        $('#flowBat').textContent = (net >= 0 ? '+' : '-') + Math.abs(net).toFixed(1) + ' kW';
+        $('#flowBatLbl').textContent = Math.abs(net) < 0.25 ? 'Solar powering the home' : (net > 0 ? 'Charging the battery' : 'Battery powering the home');
+        dot.setAttribute('aria-valuenow', Math.round(hour * 60));
+        dot.setAttribute('aria-valuetext', clock(hour) + ', solar yield ' + yieldKw.toFixed(1) + ' kW');
+      };
+      var fromPointer = function (e) { var r = plot.getBoundingClientRect(); set((e.clientX - r.left) / r.width); };
+      plot.addEventListener('pointerdown', function (e) { dragging = true; dot.classList.add('on'); try { plot.setPointerCapture(e.pointerId); } catch (x) {} fromPointer(e); e.preventDefault(); });
+      plot.addEventListener('pointermove', function (e) { if (dragging) fromPointer(e); });
+      var end = function () { dragging = false; dot.classList.remove('on'); };
+      plot.addEventListener('pointerup', end); plot.addEventListener('pointercancel', end);
+      dot.addEventListener('keydown', function (e) {
+        var step = { ArrowLeft: -0.025, ArrowDown: -0.025, ArrowRight: 0.025, ArrowUp: 0.025, PageDown: -0.1, PageUp: 0.1 }[e.key];
+        if (e.key === 'Home') { set(0.02); e.preventDefault(); } else if (e.key === 'End') { set(0.98); e.preventDefault(); }
+        else if (step) { set(t + step); e.preventDefault(); }
+      });
+      set(t);
+    })();
+
+    gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6 } })
+      .to('.scroll-cue', { opacity: 0, duration: 0.1 }, 0);
 
     // Line-masked headlines and calm reveals
     $$('.reveal-lines').forEach(function (h) { gsap.from($$('.ln>span', h), { yPercent: 110, duration: 1.1, stagger: 0.08, ease: E, scrollTrigger: { trigger: h, start: 'top 85%' } }); });
     var batch = function (sel, stag) { ScrollTrigger.batch(sel, { start: 'top 88%', once: true, onEnter: function (els) { gsap.fromTo(els, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 1, delay: 0.1, stagger: stag || 0.08, ease: E }); } }); };
-    if (!RM) { gsap.set('.cred, .sol, .kpi, .calc-in, .pk-tile, .why-card, .rev, .brand-grid img, .off-card, .map, .form, .sv-list li', { opacity: 0 }); batch('.cred'); batch('.sol', 0.1); batch('.calc-in, .kpi'); batch('.pk-tile'); batch('.brand-grid img', 0.03); batch('.why-card'); batch('.rev'); batch('.off-card, .map'); batch('.form, .sv-list li'); }
+    if (!RM) { gsap.set('.cred, .sol, .calc-in, .pk-tile, .why-card, .rev, .brand-grid img, .off-card, .map, .form, .sv-list li', { opacity: 0 }); batch('.cred'); batch('.sol', 0.1); batch('.calc-in'); batch('.pk-tile'); batch('.brand-grid img', 0.03); batch('.why-card'); batch('.rev'); batch('.off-card, .map'); batch('.form, .sv-list li'); }
     gsap.set('.rv', { opacity: 1, y: 0 });
 
     // Stats count up
@@ -656,7 +698,6 @@
     C = c; applyContact(c.contact); renderStats(c.stats); renderReviews(c.testimonials); slider($('#revTrack')); renderProjects(c.projects); applyPhotos(c.photos); renderPackages(c.packages); renderBrands(c.brands);
   });
   var HERO = null;
-  if (!RM && $('.hero-film')) { HERO = new FrameSeq($('.hero-film')); HERO.onReady = function () { $('.hero-still').style.opacity = 0; }; }
   runLoader(HERO, function () {
     ready.then(motion, motion).then(function () { // ?pkg=hybrid opens the packages dashboard on that tab (shareable link)
       var k = (location.search.match(/[?&]pkg=(\w+)/) || [])[1]; if (k && TABS[k]) openPm(k);

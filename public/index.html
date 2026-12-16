@@ -27,7 +27,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@24,500,0..1&icon_names=apartment,arrow_back,arrow_forward,arrow_upward,battery_charging_full,bolt,calculate,calendar_month,calendar_today,call,chat,check_circle,chevron_right,close,cloud_off,cloud_sync,dark_mode,dashboard,eco,electric_meter,expand_more,grid_view,hardware,home,hourglass_bottom,info,light_mode,location_on,mail,north_east,precision_manufacturing,savings,schedule,shield,solar_power,support_agent,swap_vert,task_alt,thumb_up,upload,verified,verified_user,wb_sunny&display=block" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@24,500,0..1&icon_names=apartment,arrow_forward,arrow_upward,battery_charging_full,bolt,calculate,calendar_month,calendar_today,call,chat,check_circle,chevron_right,close,cloud_off,cloud_sync,dark_mode,dashboard,eco,electric_meter,expand_more,grid_view,hardware,home,hourglass_bottom,info,light_mode,location_on,mail,north_east,precision_manufacturing,savings,schedule,shield,solar_power,support_agent,swap_vert,task_alt,thumb_up,upload,verified,verified_user,wb_sunny&display=block" rel="stylesheet"></noscript>
 <link rel="preload" as="image" href="seq/hero/d/001.webp" media="(min-width: 641px)">
 <link rel="preload" as="image" href="seq/hero/m/001.webp" media="(max-width: 640px)">
-<link rel="stylesheet" href="site.css?v=ac79925d8e">
+<link rel="stylesheet" href="site.css?v=25b9b44331">
+<link rel="stylesheet" href="consent.css?v=632219d07d">
 <link rel="stylesheet" href="guard.css?v=bca1a07873"></head>
 <body class="is-loading">
 
@@ -49,7 +50,6 @@
     <span class="tb-item"><span class="ms">location_on</span><span data-c="addressShort">Naval Anchorage, Islamabad</span></span>
     <a class="tb-item" data-tel href="tel:03340555295"><span class="ms">call</span><span data-c="phone0">0334-0555295</span></a>
     <a class="tb-item hide-s" data-mail href="mailto:info@acesolarenergypk.com"><span class="ms">mail</span><span data-c="email">info@acesolarenergypk.com</span></a>
-    <span class="tb-badges hide-s"><span>AEDB Certified V1</span><span>PEC Registered</span><span>REAP Member</span></span>
   </div>
 </div>
 
@@ -101,12 +101,11 @@
 
 <main id="main">
 
-<!-- 2. Hero: pinned, scroll-scrubbed rooftop film -->
+<!-- 2. Hero: still rooftop picture, example system card you can drag through the day -->
 <section class="hero" id="top">
   <div class="hero-pin">
     <div class="hero-media">
-      <img class="hero-still" src="film/hero-poster.webp" alt="" fetchpriority="high">
-      <canvas class="hero-film" data-seq="seq/hero" data-n-d="96" data-n-m="64" aria-hidden="true"></canvas>
+      <picture><source media="(max-width: 640px)" srcset="seq/hero/m/001.webp"><img class="hero-still" src="seq/hero/d/001.webp" alt="" fetchpriority="high"></picture>
       <div class="hero-shade"></div>
     </div>
     <div class="wrap hero-grid">
@@ -123,21 +122,23 @@
         <div class="sc-head"><span class="sc-live"><span class="dot g"></span>Example system</span><span>Naval Anchorage, Islamabad</span></div>
         <div class="sc-title"><b>15 kW Hybrid</b><span>Residential, battery backup, near-zero WAPDA bill</span></div>
         <div class="sc-row">
-          <div><small>Solar yield</small><b><span id="yieldNow">8.4</span><i>kW</i></b></div>
-          <div><small>Monthly bill reduction</small><b class="g"><span id="billCut">94</span><i>%</i></b></div>
+          <div><small id="yieldLbl">Solar yield</small><b><span id="yieldNow">6.8</span><i>kW</i></b></div>
+          <div><small>Monthly bill reduction</small><b class="g"><span id="billCut">90</span><i>%</i></b></div>
         </div>
-        <svg class="sc-curve" viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true">
+        <div class="sc-plot" id="scPlot">
+          <svg class="sc-curve" viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true">
           <defs><linearGradient id="cg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#10b981" stop-opacity=".45"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></linearGradient></defs>
           <path class="cv-fill" d="M0,88 C60,86 90,20 150,8 C210,20 240,86 300,88 L300,90 L0,90Z" fill="url(#cg)"/>
           <path class="cv-line" d="M0,88 C60,86 90,20 150,8 C210,20 240,86 300,88" fill="none" stroke="#34d399" stroke-width="2.5"/>
-          <circle class="cv-dot" r="5" cx="150" cy="8" fill="#fff"/>
         </svg>
+          <button type="button" class="sc-dot" id="scDot" role="slider" aria-label="Time of day on the example day" aria-orientation="horizontal" aria-valuemin="432" aria-valuemax="1032" aria-valuenow="540" aria-valuetext="9:00 AM"></button>
+        </div>
         <div class="sc-axis"><span>7:00 AM</span><span>Peak at midday, 12.6 kW</span><span>5:15 PM</span></div>
         <div class="sc-flows">
           <div><span class="ms">home</span><b id="flowHome">2.6 kW</b><small>Used in the home</small></div>
           <div><span class="ms">battery_charging_full</span><b id="flowBat">+3.2 kW</b><small id="flowBatLbl">Charging the battery</small></div>
         </div>
-        <p class="sc-note">Illustrative figures for a typical 15 kW system.</p>
+        <p class="sc-note">Illustrative figures for a typical 15 kW system. Drag the dot along the line to see another time of day.</p>
       </aside>
     </div>
     <div class="scroll-cue" aria-hidden="true"><span></span>Scroll</div>
@@ -249,50 +250,54 @@
     <div class="sec-head center-l">
       <p class="eyebrow">Financial feasibility tool</p>
       <h2 class="h-lg reveal-lines" id="net-billing"><span class="ln"><span>Live electricity savings</span></span><span class="ln"><span>&amp; Net Billing ROI.</span></span></h2>
-      <p class="sub">Move the slider to your average monthly WAPDA / IESCO bill and preview your system size, payback and yearly savings.</p>
+      <p class="sub">Tell us your daytime load, night-time load and monthly bill, then press Calculate to see your system size, battery, savings and payback.</p>
     </div>
     <div class="calc-grid">
       <div class="calc-in panel">
-        <label for="bill" class="calc-label">Current monthly electricity bill</label>
-        <output class="calc-val" id="billOut">PKR 45,000</output>
-        <input type="range" id="bill" min="10000" max="250000" step="1000" value="45000" aria-describedby="billNote">
-        <div class="calc-scale"><span>Rs 10,000</span><span>Rs 100,000</span><span>Rs 250,000+</span></div>
-        <p class="note" id="billNote">Estimate based on current NEPRA consumer tariffs including fuel adjustments and taxes.</p>
-        <p class="calc-label sm">Quick sizing presets</p>
-        <div class="presets">
-          <button type="button" data-bill="25000">5 Marla <i>Rs 25k</i></button>
-          <button type="button" data-bill="45000" class="on">10 Marla <i>Rs 45k</i></button>
-          <button type="button" data-bill="80000">1 Kanal <i>Rs 80k</i></button>
-          <button type="button" data-bill="160000">Commercial <i>Rs 160k</i></button>
+        <div class="cf">
+          <div class="cf-top"><label for="dayLoad" class="calc-label"><span class="ms">wb_sunny</span>Daytime load</label><output class="cf-val" id="dayOut">2.5 kW</output></div>
+          <input type="range" id="dayLoad" min="0.5" max="30" step="0.5" value="2.5" aria-describedby="dayHint">
+          <p class="cf-hint" id="dayHint">Fans, lights, fridge and one AC</p>
         </div>
+        <div class="cf">
+          <div class="cf-top"><label for="nightLoad" class="calc-label"><span class="ms">dark_mode</span>Night-time load</label><output class="cf-val" id="nightOut">1.5 kW</output></div>
+          <input type="range" id="nightLoad" min="0" max="20" step="0.5" value="1.5" aria-describedby="nightHint">
+          <p class="cf-hint" id="nightHint">Fans, lights, fridge and Wi-Fi</p>
+        </div>
+        <div class="cf">
+          <div class="cf-top"><label for="bill" class="calc-label"><span class="ms">electric_meter</span>Current monthly electricity bill</label><output class="cf-val" id="billOut">PKR 45,000</output></div>
+          <input type="range" id="bill" min="10000" max="250000" step="1000" value="45000" aria-describedby="billNote">
+          <div class="calc-scale"><span>Rs 10,000</span><span>Rs 100,000</span><span>Rs 250,000+</span></div>
+          <p class="cf-hint" id="billNote">Your average WAPDA / IESCO bill including fuel adjustments and taxes.</p>
+        </div>
+        <p class="calc-label sm">Not sure? Start from a typical home</p>
+        <div class="presets">
+          <button type="button" data-bill="25000" data-day="1.5" data-night="1">5 Marla <i>Rs 25k</i></button>
+          <button type="button" data-bill="45000" data-day="2.5" data-night="1.5" class="on">10 Marla <i>Rs 45k</i></button>
+          <button type="button" data-bill="80000" data-day="4" data-night="2.5">1 Kanal <i>Rs 80k</i></button>
+          <button type="button" data-bill="160000" data-day="9" data-night="2">Commercial <i>Rs 160k</i></button>
+        </div>
+        <button type="button" class="btn btn-red btn-lg wide calc-go" id="calcGo"><span class="ms">calculate</span>Calculate my system</button>
         <div class="assure"><span class="ms">verified_user</span><p>Ace Solar handles the complete NEPRA / IESCO green meter documentation, load sanction, NOC from the distribution company and on-site testing.</p></div>
       </div>
-      <div class="calc-out">
-        <div class="kpi"><span class="ms">solar_power</span><small>Optimal plant size</small><b id="oKw">7.5 kWpv</b><span class="k-sub">Enough surplus for green meter export</span></div>
-        <div class="kpi"><span class="ms">battery_charging_full</span><small>Recommended battery size</small><b id="oBat">12.5 kWh</b><span class="k-sub">For a hybrid system with evening backup</span></div>
-        <div class="kpi g"><span class="ms">savings</span><small>Estimated annual savings</small><b id="oSave">PKR 540,000</b><span class="k-sub">Indexed against current NEPRA tariffs</span></div>
-        <div class="kpi"><span class="ms">hourglass_bottom</span><small>Expected payback</small><b id="oPay">2.4 years</b><span class="k-sub" id="oFree">Free electricity for the remaining 22+ years</span></div>
-        <div class="kpi g"><span class="ms">eco</span><small>Carbon offset</small><b id="oCo2">8.2 tons/yr</b><span class="k-sub" id="oTrees">Like planting 135 trees a year</span></div>
-        <a class="btn btn-red btn-lg wide" href="#survey" id="calcCta">Lock in this size and get an official quotation <span class="ms">arrow_forward</span></a>
+      <div class="calc-out" id="calcOut" data-state="empty" aria-live="polite">
+        <div class="calc-empty panel">
+          <span class="ms">solar_power</span>
+          <h3>Your system appears here</h3>
+          <p>Set your daytime load, night-time load and monthly bill, then press <b>Calculate my system</b>. You will see the plant size, number of panels, battery size, yearly savings and payback.</p>
+        </div>
+        <div class="res">
+          <p class="calc-stale"><span class="ms">info</span>You changed the details. Press Calculate my system to update these figures.</p>
+          <div class="kpi big"><span class="ms">solar_power</span><small>Optimal plant size</small><b id="oKw">7.7 kWp</b><span class="k-sub" id="oType">Sized for your daytime load, battery charging and bill</span></div>
+          <div class="kpi"><span class="ms">grid_view</span><small>Solar panels</small><b id="oPan">14 panels</b><span class="k-sub" id="oPanSub">550 W Tier-1 modules</span></div>
+          <div class="kpi"><span class="ms">battery_charging_full</span><small>Recommended battery size</small><b id="oBat">10 kWh</b><span class="k-sub" id="oBatSub">Lithium backup for the night</span></div>
+          <div class="kpi g"><span class="ms">savings</span><small>Estimated annual savings</small><b id="oSave">PKR 540,000</b><span class="k-sub">At today&rsquo;s tariff, before any export credit</span></div>
+          <div class="kpi"><span class="ms">hourglass_bottom</span><small>Expected payback</small><b id="oPay">3.5 years</b><span class="k-sub" id="oFree">Free electricity for the remaining 21+ years</span></div>
+          <a class="btn btn-red btn-lg wide" href="#survey" id="calcCta">Lock in this size and get an official quotation <span class="ms">arrow_forward</span></a>
+          <p class="calc-note">An estimate for guidance. Your engineer confirms the final size, equipment and investment after a free site survey.</p>
+        </div>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- 6. Packages: opens the packages dashboard -->
-<section class="sec pkgs" id="packages">
-  <div class="wrap">
-    <div class="sec-head split">
-      <div><p class="eyebrow">100% turnkey, transparent estimates</p><h2 class="h-lg reveal-lines"><span class="ln"><span>Authentic solar packages</span></span><span class="ln"><span>&amp; pricing in Pakistan.</span></span></h2></div>
-      <p class="sub">Complete turnkey EPC: certified Tier-1 modules, pure sine wave inverters, galvanised mounting and the official distribution company paperwork.</p>
-    </div>
-    <div class="pk-launch">
-      <button type="button" class="pk-tile" data-pkg="ongrid"><span class="ms">grid_view</span><b>On-Grid</b><span>From <em data-from="ongrid">Rs 730,400</em></span><i class="ms">north_east</i></button>
-      <button type="button" class="pk-tile" data-pkg="hybrid"><span class="ms">battery_charging_full</span><b>Hybrid + Lithium</b><span>From <em data-from="hybrid">Rs 661,205</em></span><i class="ms">north_east</i></button>
-      <button type="button" class="pk-tile" data-pkg="offgrid"><span class="ms">cloud_off</span><b>Off-Grid</b><span>Custom engineered</span><i class="ms">north_east</i></button>
-      <button type="button" class="pk-tile" data-pkg="captive"><span class="ms">wb_sunny</span><b>Captive</b><span>From <em data-from="captive">Rs 450,000</em></span><i class="ms">north_east</i></button>
-    </div>
-    <div class="pk-cta"><button type="button" class="btn btn-red btn-lg" data-pkg="ongrid"><span class="ms">dashboard</span>Open the packages dashboard</button><span class="note">All four solutions, specs and prices side by side.</span></div>
   </div>
 </section>
 
@@ -312,9 +317,10 @@
   <div class="wrap">
     <div class="sec-head split">
       <div><p class="eyebrow">Documented proof</p><h2 class="h-lg reveal-lines"><span class="ln"><span>Customer</span></span><span class="ln"><span>testimonials.</span></span></h2></div>
-      <div class="g-score"><div class="g-stars" aria-label="5 out of 5">&#9733;&#9733;&#9733;&#9733;&#9733;</div><b>5.0</b><span>Overall satisfaction on Google</span></div>
+      <div class="g-score"><div class="g-stars" aria-label="4.7 out of 5">&#9733;&#9733;&#9733;&#9733;&#9733;</div><b>4.7</b><span>Average rating on Google</span></div>
     </div>
     <div class="rev-track" id="revTrack"></div>
+    <div class="rev-more"><a class="btn btn-ghost btn-lg" href="https://www.google.com/maps/search/?api=1&amp;query=ACE+Solar+Energy+Anchor+Arcade+Naval+Anchorage+Islamabad" target="_blank" rel="noopener">See all reviews on Google <span class="ms">north_east</span></a></div>
   </div>
 </section>
 
@@ -395,7 +401,7 @@
 <footer class="foot">
   <div class="wrap foot-grid">
     <div><img data-logo src="img/ace-logo-light.png" alt="Ace Solar Energy" width="170" height="65"><p class="slogan">Clean, reliable solar power for homes and businesses across Pakistan.</p>
-      <div class="socials"><a data-s="facebook" href="https://www.facebook.com/acesolarenergy.pk" target="_blank" rel="noopener">Facebook</a><a data-s="instagram" href="https://www.instagram.com/acesolar.energy/" target="_blank" rel="noopener">Instagram</a><a data-s="linkedin" href="https://www.linkedin.com/in/ace-solar-energy-islamabad-4aa53b2a0/" target="_blank" rel="noopener">LinkedIn</a><a data-s="pinterest" href="https://www.pinterest.com/AceSolarEnergyIslamabad/" target="_blank" rel="noopener">Pinterest</a></div></div>
+      <div class="socials"><a data-s="facebook" href="https://www.facebook.com/acesolarenergy.pk" target="_blank" rel="noopener" aria-label="Facebook"><span class="so-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.6V21z"/></svg></span><span class="so-nm">Facebook</span></a><a data-s="instagram" href="https://www.instagram.com/acesolar.energy/" target="_blank" rel="noopener" aria-label="Instagram"><span class="so-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3h9A4.5 4.5 0 0 1 21 7.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3zm0 1.8A2.7 2.7 0 0 0 4.8 7.5v9a2.7 2.7 0 0 0 2.7 2.7h9a2.7 2.7 0 0 0 2.7-2.7v-9a2.7 2.7 0 0 0-2.7-2.7zM12 7.6a4.4 4.4 0 1 1 0 8.8 4.4 4.4 0 0 1 0-8.8zm0 1.8a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2zm4.9-3.2a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg></span><span class="so-nm">Instagram</span></a><a data-s="linkedin" href="https://www.linkedin.com/in/ace-solar-energy-islamabad-4aa53b2a0/" target="_blank" rel="noopener" aria-label="LinkedIn"><span class="so-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.9h3V19h-3zM6.7 4a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5zM10.3 8.9h2.9v1.4c.4-.8 1.4-1.6 3-1.6 3.1 0 3.7 2 3.7 4.7V19h-3v-5c0-1.2 0-2.7-1.7-2.7s-1.9 1.3-1.9 2.6V19h-3z"/></svg></span><span class="so-nm">LinkedIn</span></a><a data-s="pinterest" href="https://www.pinterest.com/AceSolarEnergyIslamabad/" target="_blank" rel="noopener" aria-label="Pinterest"><span class="so-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 3C7.6 3 5.3 6.1 5.3 8.8c0 1.6.6 3 1.9 3.5.2.1.4 0 .5-.2l.2-.8c.1-.2 0-.3-.1-.5-.4-.4-.6-1-.6-1.8 0-2.3 1.7-4.3 4.5-4.3 2.4 0 3.8 1.5 3.8 3.5 0 2.6-1.2 4.8-2.9 4.8-1 0-1.7-.8-1.5-1.7.3-1.1.8-2.3.8-3.1 0-.7-.4-1.3-1.2-1.3-1 0-1.7 1-1.7 2.3 0 .8.3 1.4.3 1.4l-1.1 4.6c-.3 1.4 0 3.1 0 3.3 0 .1.1.1.2 0 .1-.1 1.3-1.6 1.7-3.1l.6-2.4c.3.6 1.2 1.1 2.2 1.1 2.9 0 4.9-2.6 4.9-6.2C18.8 5.6 16.5 3 12.2 3z"/></svg></span><span class="so-nm">Pinterest</span></a></div></div>
     <div><h4>Solutions</h4><button type="button" data-pkg="ongrid">On-Grid</button><button type="button" data-pkg="hybrid">Hybrid</button><button type="button" data-pkg="offgrid">Off-Grid</button><button type="button" data-pkg="captive">Captive</button></div>
     <div><h4>Company</h4><a href="#why">About us</a><a href="#projects">Projects</a><a href="#reviews">Reviews</a><a href="contact.html">Contact</a><a href="naval-anchorage.html">Naval Anchorage office</a><a href="net-billing.html">Net Billing guide</a></div>
     <div><h4>Legal</h4><a href="terms.html">Warranty, terms and conditions</a><a href="privacy.html">Privacy policy</a></div>
@@ -442,6 +448,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-<script src="app.js?v=8fdf7a1693"></script>
-<script src="guard.js?v=6af62210dd"></script></body>
+<script src="app.js?v=89501cfb96"></script>
+<script src="guard.js?v=6af62210dd"></script>
+<script src="consent.js?v=84ed523542"></script></body>
 </html>

@@ -2,6 +2,21 @@
 
 Work by Umer Masood Studio for Ace Solar Energy.
 
+## Version 1.5 (17 Dec 2026): Cookie choice, warranty terms, new calculator, still hero picture, Google reviews link
+Website
+- Home page opening section is now a still picture; the example system card changes with the time of day when you drag, tap or use the arrow keys on the dot along the solar line.
+- The three credential badges are removed from the top bar.
+- The repeated "Authentic solar packages and pricing" section is removed; the Solar Solutions section and the packages dashboard cover it, and links from the inner pages now go to Solar Solutions.
+- Footer social links show an icon in each platform's own colours with the name underneath, on every page.
+- More line spacing in the "When the grid goes dark" heading.
+- Reviews: a "See all reviews on Google" button, and the rating now reads 4.7 to match the Google listing.
+Calculator
+- Rebuilt: enter your daytime load, night-time load and monthly bill, then press Calculate to see the plant size, number of panels, battery size, yearly savings and payback. The carbon offset is removed. The quotation button passes the size to the survey form.
+Privacy and cookies
+- A short cookie choice appears once on a visitor's first visit (Accept all, Reject non-essential or Choose) and is remembered on that device. Google Analytics will run only if accepted. The cookies section of the Privacy page describes this.
+Pages
+- Warranty, terms and conditions now carries Ace's warranty document in ten numbered sections with a contents list and tables: what is covered, equipment warranties, costs, how to make a claim and other terms.
+
 ## Version 1.4 (14 Dec 2026): Ace's Privacy policy, search set-up, Page not found page, dashboard alerts
 Pages
 - Privacy policy replaced with Ace's own policy in full, with a contents list (Net Billing wording throughout).
