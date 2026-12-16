@@ -2,6 +2,10 @@
 
 Work by Umer Masood Studio for Ace Solar Energy.
 
+## Version 1.5.1 (17 Dec 2026): Reviews button opens Ace's Google listing
+Website
+- The "See all reviews on Google" button now opens the ACE Solar Energy Google listing directly.
+
 ## Version 1.5 (17 Dec 2026): Cookie choice, warranty terms, new calculator, still hero picture, Google reviews link
 Website
 - Home page opening section is now a still picture; the example system card changes with the time of day when you drag, tap or use the arrow keys on the dot along the solar line.
