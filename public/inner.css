@@ -78,7 +78,7 @@ a.ic:hover i.ms{transform:translate(2px,-2px);color:var(--red)}
 .back .ms{font-size:20px}
 html{scroll-padding-top:100px}
 @media (max-width:1180px){.ic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.office-grid,.br-grid{grid-template-columns:1fr}}
-@media (max-width:860px){.lg-grid{grid-template-columns:1fr}.lg-toc{position:static;flex-direction:row;flex-wrap:wrap}.lg-toc b{width:100%}.cta-band{flex-direction:column;align-items:flex-start}}
+@media (max-width:860px){.lg-grid{grid-template-columns:minmax(0,1fr)}.lg-toc{position:static;flex-direction:row;flex-wrap:wrap}.lg-toc b{width:100%}.cta-band{flex-direction:column;align-items:flex-start}}
 @media (max-width:640px){.ic-grid,.sv-grid{grid-template-columns:1fr}.ic{min-height:150px}.ph{padding-top:56px}.map,.map iframe,.map.big,.map.big iframe{min-height:300px}.ph-ctas .btn{width:100%}}
 body.inner{padding-bottom:0}
 @media (max-width:860px){body.inner{padding-bottom:76px}}

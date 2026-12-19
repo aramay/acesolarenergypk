@@ -7,7 +7,7 @@
  */
 // /api/admin: the dashboard's data API. Every request needs a signed-in session, and each part is checked against that person's permissions.
 // GET returns what they may see. POST saves only the sections they may edit (contact, packages, projects) and the sheet settings.
-import { json, getContent, getSettings, sendToSheet, currentUser, can } from './_lib.js';
+import { json, getContent, getSettings, sendToSheet, currentUser, can, pktStamp } from './_lib.js';
 import { withIds } from './leads.js';
 
 // Brands: keep only entries with a name and a logo that lives on this site (bundled or uploaded from the dashboard).
@@ -77,7 +77,7 @@ export async function onRequestPost({ request, env }) {
   }
   if (body.test) {
     const settings = await getSettings(env);
-    const r = await sendToSheet(env, settings, { 'Submitted (PKT)': new Date().toLocaleString('en-GB', { timeZone: 'Asia/Karachi' }), 'Name': 'Dashboard test row', 'WhatsApp': '-', 'Area': '-', 'Monthly bill': '-', 'Solution': '-', 'System / package': '-', 'Page': 'admin (' + user.username + ')' });
+    const r = await sendToSheet(env, settings, { 'Submitted (PKT)': pktStamp(), 'Name': 'Dashboard test row', 'WhatsApp': '-', 'Area': '-', 'Monthly bill': '-', 'Solution': '-', 'System / package': '-', 'Page': 'admin (' + user.username + ')' });
     return json({ ok: !!r.ok, error: r.error });
   }
   return json({ ok: true, settings: can(user, 'sheet') ? await getSettings(env) : null });

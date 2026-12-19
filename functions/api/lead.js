@@ -6,7 +6,7 @@
  * use of the code is as set out in the Investment Plan. See NOTICE.md.
  */
 // POST /api/lead: validates a survey request, checks Turnstile, keeps a copy and appends it to the Google Sheet.
-import { json, getSettings, sendToSheet } from './_lib.js';
+import { json, getSettings, sendToSheet, pktStamp } from './_lib.js';
 
 const clean = (v, max = 200) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
 
@@ -37,7 +37,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   }
 
   const row = {
-    'Submitted (PKT)': new Date().toLocaleString('en-GB', { timeZone: 'Asia/Karachi' }),
+    'Submitted (PKT)': pktStamp(),
     'Name': name, 'WhatsApp': phone, 'Area': area, 'Monthly bill': bill,
     'Solution': clean(d.solution, 30), 'System / package': clean(d.size, 80), 'Page': clean(d.page, 200),
     'Message': String(d.message == null ? '' : d.message).replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, 600)

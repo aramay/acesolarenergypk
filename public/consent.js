@@ -94,4 +94,29 @@
     if (!api.decided) whenReady(build);
   }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
+
+  /* ---- Google Analytics: stays off until Ace's measurement ID is set below, and then runs only after the visitor agrees ---- */
+  var GA_ID = '';   /* e.g. 'G-XXXXXXXXXX', filled in on the Analytics day */
+  var gaOn = false;
+  function loadAnalytics() {
+    if (gaOn || !GA_ID || !api.analytics) return;
+    gaOn = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', GA_ID, { anonymize_ip: true });
+    var s = doc.createElement('script');
+    s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_ID);
+    doc.head.appendChild(s);
+  }
+  api.onChange(loadAnalytics);
+  loadAnalytics();
+  /* calls and WhatsApp taps count as enquiries (only sent once analytics is on) */
+  doc.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href]');
+    if (!a || !window.gtag || !gaOn) return;
+    var h = a.getAttribute('href') || '';
+    if (/^tel:/i.test(h)) window.gtag('event', 'generate_lead', { method: 'call' });
+    else if (/wa\.me|api\.whatsapp\.com/i.test(h)) window.gtag('event', 'generate_lead', { method: 'whatsapp' });
+  });
 })();

@@ -10,7 +10,7 @@ export const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
 export const DEFAULT_SETTINGS = {
-  sheetUrl: 'https://docs.google.com/spreadsheets/d/1zau3B7LRR4VPqAmzIIHofS0DZP0Rd286BAHPpL-dvPk/edit',
+  sheetUrl: 'https://docs.google.com/spreadsheets/d/1tQCPz2uZ3DigILyc_KSJk4vQ2513mlD9HxlUOLFqkao/edit',
   sheetTab: 'Website Leads'
 };
 
@@ -97,3 +97,8 @@ export async function currentUser(request, env) {
   return publicUser(u);
 }
 export const can = (user, perm) => !!user && user.perms.indexOf(perm) > -1;
+
+// Pakistan time for the Sheet and the dashboard, 12-hour clock with AM or PM, e.g. 19/12/2026, 7:54:55 PM
+export function pktStamp(d = new Date()) {
+  return d.toLocaleString('en-GB', { timeZone: 'Asia/Karachi', day: '2-digit', month: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }).replace(/\b(am|pm)\b/i, (m) => m.toUpperCase());
+}

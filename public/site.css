@@ -253,9 +253,10 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 
 /* Brands */
 .brands{padding-top:0}
-.brand-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-.brand-grid img{width:100%;aspect-ratio:16/9;object-fit:contain;background:#fff;border-radius:14px;padding:6px;filter:grayscale(1);opacity:.85;transition:filter .5s var(--e),opacity .5s,transform .5s var(--e)}
-.brand-grid img:hover{filter:none;opacity:1;transform:translateY(-2px)}
+.brand-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.bl{position:relative;overflow:hidden;flex:0 0 calc((100% - 60px)/6);aspect-ratio:16/9;background:#fff;border-radius:14px;transition:transform .5s var(--e),box-shadow .5s var(--e)}
+.bl img{display:block;width:100%;height:100%;object-fit:contain;padding:6px}
+.bl:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(11,18,32,.12)}
 
 /* Why */
 .why{background:linear-gradient(180deg,var(--bg),#091122)}
@@ -441,7 +442,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .calc-grid{grid-template-columns:minmax(0,1fr)}
   .pk-launch{grid-template-columns:repeat(2,minmax(0,1fr))}
   .why-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .brand-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .bl{flex-basis:calc((100% - 36px)/4)}
   .foot-grid{grid-template-columns:1fr 1fr}
   .pm-win{grid-template-columns:220px minmax(0,1fr)}
 }
@@ -467,7 +468,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .calc-out .res{grid-template-columns:minmax(0,1fr)}.calc-empty{min-height:0}
   .kpi{min-height:0}
   .presets{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .brand-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bl{flex-basis:calc((100% - 24px)/3)}
   .f-row{grid-template-columns:minmax(0,1fr);gap:0}
   .seg{grid-template-columns:repeat(2,minmax(0,1fr))}
   .il-cap{width:84vw;height:60vw}
@@ -607,7 +608,7 @@ canvas.hero-film.on,canvas.il-film.on{opacity:1}
   .hero-ctas .btn-ghost,.sys-card,.scroll-cue{display:none}
 }
 /* Brand logos: full colour on phones and touch screens, where there is no hover to reveal it */
-@media (hover:none),(max-width:640px){.brand-grid img{filter:none;opacity:1}}
+
 /* Optional message box in the survey form */
 .field textarea{width:100%;min-height:96px;padding:12px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--line2);color:var(--tx);font:500 16px/1.5 var(--f);resize:vertical;transition:border-color .25s,box-shadow .25s}
 .field textarea:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px rgba(123,208,255,.18)}

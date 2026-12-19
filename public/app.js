@@ -109,7 +109,7 @@
   // The brand logos come from the dashboard (Brands). If none are saved yet, the logos already in the page stay.
   function renderBrands(list) {
     var g = $('.brand-grid'); if (!g || !Array.isArray(list) || !list.length) return;
-    g.innerHTML = list.map(function (b) { return '<img src="' + esc(b.logo) + '" alt="' + esc(b.name) + '" loading="lazy">'; }).join('');
+    g.innerHTML = list.map(function (b) { return '<span class="bl"><img src="' + esc(b.logo) + '" alt="' + esc(b.name) + '" loading="lazy"></span>'; }).join('');
   }
 
   // Pictures chosen in the dashboard (Photos). Anything not set keeps the picture already in the page.
@@ -632,7 +632,7 @@
     // Line-masked headlines and calm reveals
     $$('.reveal-lines').forEach(function (h) { gsap.from($$('.ln>span', h), { yPercent: 110, duration: 1.1, stagger: 0.08, ease: E, scrollTrigger: { trigger: h, start: 'top 85%' } }); });
     var batch = function (sel, stag) { ScrollTrigger.batch(sel, { start: 'top 88%', once: true, onEnter: function (els) { gsap.fromTo(els, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 1, delay: 0.1, stagger: stag || 0.08, ease: E }); } }); };
-    if (!RM) { gsap.set('.cred, .sol, .calc-in, .pk-tile, .why-card, .rev, .brand-grid img, .off-card, .map, .form, .sv-list li', { opacity: 0 }); batch('.cred'); batch('.sol', 0.1); batch('.calc-in'); batch('.pk-tile'); batch('.brand-grid img', 0.03); batch('.why-card'); batch('.rev'); batch('.off-card, .map'); batch('.form, .sv-list li'); }
+    if (!RM) { gsap.set('.cred, .sol, .calc-in, .pk-tile, .why-card, .rev, .brand-grid .bl, .off-card, .map, .form, .sv-list li', { opacity: 0 }); batch('.cred'); batch('.sol', 0.1); batch('.calc-in'); batch('.pk-tile'); batch('.brand-grid .bl', 0.03); batch('.why-card'); batch('.rev'); batch('.off-card, .map'); batch('.form, .sv-list li'); }
     gsap.set('.rv', { opacity: 1, y: 0 });
 
     // Stats count up

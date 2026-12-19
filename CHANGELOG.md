@@ -2,6 +2,24 @@
 
 Work by Umer Masood Studio for Ace Solar Energy.
 
+## Version 1.6 (19 Dec 2026): Brands, reviews, packages, projects, office hours and enquiry sheet
+Website
+- Opening section: the top label now reads "Net Metering Specialists" and the line reads "Pakistan's premier solar company."
+- "Net Metering pioneers" card reworded to speak about Ace installing Pakistan's first net metering system; the after-sales card now reads "Rapid after-sales support" (no 24/7 promise anywhere).
+- Brand logos: 13 brands in full colour, with Yingli Solar added; sharper Trina, JA and Jinko logos; the hover shine is removed.
+- "Tier-1 hardware only" card now names the panel and inverter brands, including Yingli and GoodWe.
+- Packages: the On-Grid card now speaks about earning credit for every extra unit you export; the Hybrid card now covers saving money and running the home on the battery at night.
+- Reviews: three more genuine Google reviews are shown (Amer, Sardar Amjad Mahmood, Usman Sikandar).
+- Projects: the last project is now Furnishing Pavilion, Islamabad, with wording for a furnishing business; the system size is unchanged.
+- Office hours now read Monday to Saturday, 8:30 AM to 4:30 PM on every page and in the search listing data.
+Enquiries
+- Enquiries go to Ace's new Google Sheet, with the time shown on a 12-hour clock with AM or PM.
+Analytics
+- A Google Analytics loader is ready; it stays off until Ace's measurement ID is added and the visitor accepts cookies.
+Fixes
+- The Warranty, terms and conditions page now fits a phone screen without sideways scrolling.
+- Other websites can no longer show these pages inside a frame.
+
 ## Version 1.5.1 (17 Dec 2026): Reviews button opens Ace's Google listing
 Website
 - The "See all reviews on Google" button now opens the ACE Solar Energy Google listing directly.

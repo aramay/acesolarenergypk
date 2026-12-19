@@ -8,7 +8,7 @@
     "whatsapp": "923340555295",
     "email": "info@acesolarenergypk.com",
     "address": "5th Floor, Anchor Arcade, Commercial-3, Block I, Naval Anchorage, Islamabad",
-    "hours": "Monday to Saturday, 9:00 AM to 6:00 PM",
+    "hours": "Monday to Saturday, 8:30 AM to 4:30 PM",
     "mapQuery": "ACE Solar Energy, Anchor Arcade, Naval Anchorage, Islamabad",
     "social": {
       "facebook": "https://www.facebook.com/acesolarenergy.pk",
@@ -232,10 +232,10 @@
     {
       "size": "100 kW",
       "type": "Industrial",
-      "title": "Jamal Ice Factory",
+      "title": "Furnishing Pavilion",
       "category": "Industrial",
-      "place": "Okara",
-      "detail": "A 100 kW system supplying daytime power to the ice factory's production.",
+      "place": "Islamabad",
+      "detail": "A 100 kW system supplying daytime power to Furnishing Pavilion's furniture and furnishing business.",
       "img": "img/projects/jamal-ice.webp"
     }
   ],
@@ -299,6 +299,11 @@
       "id": "fronus",
       "name": "Fronus",
       "logo": "img/brands/fronus.webp"
+    },
+    {
+      "id": "yingli",
+      "name": "Yingli Solar",
+      "logo": "img/brands/yingli.webp"
     }
   ],
   "photos": {
@@ -323,6 +328,21 @@
       "quote": "Dear Sheraz, I really appreciate you and Zain for carrying out the project in a timely manner. Extremely pleased with Dastageer, Zafar and Mohyuddin's hard work. Everything looks great, the team's service was very professional. I would definitely recommend. JazakAllah!",
       "name": "Abdul Rafay",
       "place": "Twin Cities residence"
+    },
+    {
+      "quote": "I had a great experience. I reached out to many companies, but these guys were persistent and genuinely helpful. They guided me well. I wanted a 20 kWh system, and while others said it was possible, they recommended 15 kWh for safety. The installation went smoothly, and their support has been excellent. Really glad I found them, highly recommend!",
+      "name": "Amer",
+      "place": "Google review"
+    },
+    {
+      "quote": "A very professional and hardworking team. The installation was done to my complete satisfaction. Absolutely no compromise on quality. The best part is their After Sales Services. Whenever you need them, they are just a phone call away. ACE would certainly be my first choice for any modification or new installation of solar system.",
+      "name": "Sardar Amjad Mahmood",
+      "place": "Google review"
+    },
+    {
+      "quote": "Very professional and impressive team. I got solar installed in Anchorage last year, no problem since then, they r always available for support too. Thanks guys",
+      "name": "Usman Sikandar",
+      "place": "Google review"
     }
   ]
 }
