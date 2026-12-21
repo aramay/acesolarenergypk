@@ -24,10 +24,10 @@
 <link rel="icon" href="img/ace-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@24,500,0..1&icon_names=apartment,arrow_back,arrow_forward,arrow_upward,battery_charging_full,bolt,calculate,calendar_month,calendar_today,call,chat,check_circle,chevron_right,close,cloud_off,cloud_sync,dark_mode,dashboard,eco,electric_meter,expand_more,grid_view,hardware,home,hourglass_bottom,info,light_mode,location_on,mail,north_east,precision_manufacturing,savings,schedule,shield,solar_power,support_agent,swap_vert,task_alt,thumb_up,upload,verified,verified_user,wb_sunny&display=block" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@24,500,0..1&icon_names=apartment,arrow_forward,arrow_upward,battery_charging_full,bolt,calculate,calendar_month,calendar_today,call,chat,check_circle,chevron_right,close,cloud_off,cloud_sync,dark_mode,dashboard,eco,electric_meter,expand_more,grid_view,hardware,home,hourglass_bottom,info,light_mode,location_on,mail,north_east,precision_manufacturing,savings,schedule,shield,solar_power,support_agent,swap_vert,task_alt,thumb_up,upload,verified,verified_user,wb_sunny&display=block" rel="stylesheet"></noscript>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@24,500,0..1&icon_names=ac_unit,apartment,arrow_back,arrow_forward,arrow_upward,battery_charging_full,battery_full,bolt,calculate,calendar_month,calendar_today,call,chat,check_circle,chevron_right,close,cloud_off,cloud_sync,dark_mode,dashboard,eco,edit,electric_meter,expand_more,grid_view,hardware,home,hourglass_bottom,info,light_mode,location_on,mail,north_east,precision_manufacturing,savings,schedule,shield,solar_power,support_agent,swap_vert,task_alt,thumb_up,tune,upload,verified,verified_user,wb_sunny&display=block" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@24,500,0..1&icon_names=ac_unit,apartment,arrow_forward,arrow_upward,battery_charging_full,battery_full,bolt,calculate,calendar_month,calendar_today,call,chat,check_circle,chevron_right,close,cloud_off,cloud_sync,dark_mode,dashboard,eco,electric_meter,expand_more,grid_view,hardware,home,hourglass_bottom,info,light_mode,location_on,mail,north_east,precision_manufacturing,savings,schedule,shield,solar_power,support_agent,swap_vert,task_alt,thumb_up,upload,verified,verified_user,wb_sunny&display=block" rel="stylesheet"></noscript>
 <link rel="preload" as="image" href="seq/hero/d/001.webp" media="(min-width: 641px)">
 <link rel="preload" as="image" href="seq/hero/m/001.webp" media="(max-width: 640px)">
-<link rel="stylesheet" href="site.css?v=f9e3cf0a60">
+<link rel="stylesheet" href="site.css?v=924b347057">
 <link rel="stylesheet" href="consent.css?v=632219d07d">
 <link rel="stylesheet" href="guard.css?v=bca1a07873"></head>
 <body class="is-loading">
@@ -58,19 +58,20 @@
     <a class="brand" href="#top" aria-label="Ace Solar Energy home"><img data-logo src="img/ace-logo-light.png" alt="Ace Solar Energy" width="157" height="60"></a>
     <nav class="menu" aria-label="Main">
       <a href="#top">Home</a>
+      <a href="#why">About Us</a>
       <div class="dd"><button type="button" class="dd-btn" aria-expanded="false">Solar Packages <span class="ms">expand_more</span></button>
         <div class="dd-panel">
           <button type="button" data-pkg="ongrid"><span class="ms">grid_view</span>On-Grid Net Billing</button>
           <button type="button" data-pkg="hybrid"><span class="ms">battery_charging_full</span>Hybrid Battery Systems</button>
           <button type="button" data-pkg="offgrid"><span class="ms">cloud_off</span>Off-Grid Standalone</button>
           <button type="button" data-pkg="captive"><span class="ms">wb_sunny</span>Captive Industrial Plant</button>
+          <button type="button" data-pkg="bess"><span class="ms">battery_full</span>BESS Energy Storage</button>
         </div>
       </div>
       <a href="#solutions">Solar Solutions</a>
-      <a href="#net-billing">Net Billing</a>
-      <a href="#projects">Projects</a>
       <a href="#calculator">ROI Calculator</a>
-      <a href="#why">About Us</a>
+      <a href="net-billing.html">Net Billing</a>
+      <a href="#projects">Projects</a>
     </nav>
     <div class="nav-cta">
       <a class="btn btn-ghost nav-phone" data-tel href="tel:03340555295" aria-label="Call Ace Solar"><span class="ms">call</span><span class="np-num" data-c="phone0">0334-0555295</span></a>
@@ -83,18 +84,19 @@
 
 <div class="mnav" id="mnav" hidden data-lenis-prevent>
   <a href="#top">Home</a>
+  <a href="#why">About Us</a>
   <button type="button" class="mnav-h" id="mnavPk" aria-expanded="false" aria-controls="mnavPkList">Solar Packages<span class="ms" aria-hidden="true">expand_more</span></button>
   <div class="mnav-list" id="mnavPkList" hidden>
     <button type="button" class="mnav-sub" data-pkg="ongrid">On-Grid Net Billing</button>
     <button type="button" class="mnav-sub" data-pkg="hybrid">Hybrid Battery Systems</button>
     <button type="button" class="mnav-sub" data-pkg="offgrid">Off-Grid Standalone</button>
     <button type="button" class="mnav-sub" data-pkg="captive">Captive Industrial Plant</button>
+    <button type="button" class="mnav-sub" data-pkg="bess">BESS Energy Storage</button>
   </div>
   <a href="#solutions">Solar Solutions</a>
-  <a href="#net-billing">Net Billing</a>
   <a href="#calculator">ROI Calculator</a>
+  <a href="net-billing.html">Net Billing</a>
   <a href="#projects">Projects</a>
-  <a href="#why">About Us</a>
   <a href="contact.html">Contact</a>
   <a href="#survey" class="btn btn-red">Book Free Survey</a>
 </div>
@@ -120,10 +122,18 @@
       </div>
       <aside class="sys-card" aria-label="Example system">
         <div class="sc-head"><span class="sc-live"><span class="dot g"></span>Example system</span><span>Naval Anchorage, Islamabad</span></div>
-        <div class="sc-title"><b>15 kW Hybrid</b><span>Residential, battery backup, near-zero WAPDA bill</span></div>
+        <div class="sc-title">
+          <div class="sc-fields">
+            <label class="sc-kw"><span class="sr">System size in kilowatts</span><input type="number" id="scKw" inputmode="decimal" min="1" max="1000" step="any" value="15" aria-label="System size in kilowatts"><em>kW</em></label>
+            <label class="sc-type"><span class="sr">System type</span><select id="scType" aria-label="System type"><option value="hybrid">Hybrid</option><option value="ongrid">On-Grid</option><option value="offgrid">Off-Grid</option></select></label>
+          </div>
+          <span id="scSub">Residential, battery backup, near-zero WAPDA bill</span>
+        </div>
         <div class="sc-row">
-          <div><small id="yieldLbl">Solar yield</small><b><span id="yieldNow">6.8</span><i>kW</i></b></div>
-          <div><small>Monthly bill reduction</small><b class="g"><span id="billCut">90</span><i>%</i></b></div>
+          <div><small>Average output</small><b><span id="yieldNow">6.8</span><i>kW</i></b><span class="sc-at" id="yieldAt">at 8:10 AM</span></div>
+          <div class="sc-seasoncard"><small>Season</small>
+            <div class="sc-season" role="group" aria-label="Season"><button type="button" class="on" data-season="summer" aria-pressed="true"><span class="ms">wb_sunny</span><b>Summer</b><em>6 AM–6 PM</em></button><button type="button" data-season="winter" aria-pressed="false"><span class="ms">ac_unit</span><b>Winter</b><em>7 AM–7 PM</em></button></div>
+          </div>
         </div>
         <div class="sc-plot" id="scPlot">
           <svg class="sc-curve" viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true">
@@ -131,14 +141,11 @@
           <path class="cv-fill" d="M0,88 C60,86 90,20 150,8 C210,20 240,86 300,88 L300,90 L0,90Z" fill="url(#cg)"/>
           <path class="cv-line" d="M0,88 C60,86 90,20 150,8 C210,20 240,86 300,88" fill="none" stroke="#34d399" stroke-width="2.5"/>
         </svg>
-          <button type="button" class="sc-dot" id="scDot" role="slider" aria-label="Time of day on the example day" aria-orientation="horizontal" aria-valuemin="432" aria-valuemax="1032" aria-valuenow="540" aria-valuetext="9:00 AM"></button>
+          <button type="button" class="sc-dot" id="scDot" role="slider" aria-label="Time of day on the example day" aria-orientation="horizontal" aria-valuemin="360" aria-valuemax="1080" aria-valuenow="540" aria-valuetext="9:00 AM"></button>
         </div>
-        <div class="sc-axis"><span>7:00 AM</span><span>Peak at midday, 12.6 kW</span><span>5:15 PM</span></div>
-        <div class="sc-flows">
-          <div><span class="ms">home</span><b id="flowHome">2.6 kW</b><small>Used in the home</small></div>
-          <div><span class="ms">battery_charging_full</span><b id="flowBat">+3.2 kW</b><small id="flowBatLbl">Charging the battery</small></div>
-        </div>
-        <p class="sc-note">Illustrative figures for a typical 15 kW system. Drag the dot along the line to see another time of day.</p>
+        <div class="sc-axis"><span id="axStart">6:00 AM</span><span id="axPeak">Peak at midday, 12.6 kW</span><span id="axEnd">6:00 PM</span></div>
+        <p class="sc-read" id="scRead">8:10 AM</p>
+        <p class="sc-note">Illustrative figures. Drag the dot to see the output at another time of day.</p>
       </aside>
     </div>
     <div class="scroll-cue" aria-hidden="true"><span></span>Scroll</div>
@@ -150,10 +157,10 @@
   <div class="wrap">
     <p class="eyebrow-line">Statutory regulatory compliance and credentials</p>
     <div class="cred-row">
-      <div class="cred"><img src="img/badges/aedb.webp" alt="" width="48" height="48"><div><b>AEDB Certified V1</b><span>Alternative Energy Development Board</span></div></div>
+      <div class="cred"><img src="img/badges/aedb.webp" alt="" width="48" height="48"><div><b>PPIB / AEDB Certified</b><span>Private Power and Infrastructure Board / Alternative Energy Development Board</span></div></div>
       <div class="cred"><img src="img/badges/reap.webp" alt="" width="48" height="48"><div><b>REAP Corporate Member</b><span>Renewable Energy Association of Pakistan</span></div></div>
-      <div class="cred"><img src="img/badges/pec.webp" alt="" width="48" height="48"><div><b>PEC Registered (C-4/C-5)</b><span>Pakistan Engineering Council</span></div></div>
-      <div class="cred"><span class="ms cred-ic">swap_vert</span><div><b>IESCO / NEPRA Compliant</b><span>Net Billing documentation</span></div></div>
+      <div class="cred"><img src="img/badges/pec.webp" alt="" width="48" height="48"><div><b>PEC Registered</b><span>Pakistan Engineering Council</span></div></div>
+      <div class="cred"><span class="ms cred-ic">swap_vert</span><div><b>NEPRA / DISCO Compliant</b><span>Net Billing documentation</span></div></div>
     </div>
   </div>
 </section>
@@ -166,12 +173,12 @@
       <div><p class="sub">Bankable engineering, statutory approvals and precise installation to Pakistan Engineering Council standards.</p><p class="why-badge"><span class="ms">thumb_up</span>Over 90% documented bill elimination</p></div>
     </div>
     <div class="why-grid">
-      <div class="why-card"><span class="ms">electric_meter</span><h3>Net Metering pioneers</h3><p>We installed Pakistan&rsquo;s first net metering system. That first-hand experience goes into every connection we make for you.</p></div>
+      <div class="why-card"><span class="ms">electric_meter</span><h3>In solar business since 2008</h3><span class="why-sub">Net Metering pioneers</span><p>Ace Solar installed the first net meter in Pakistan. That first-hand experience goes into every system we build for you.</p></div>
       <div class="why-card"><span class="ms">verified</span><h3>AEDB &amp; PEC certified</h3><p>Certified by the Alternative Energy Development Board and registered with the Pakistan Engineering Council.</p></div>
-      <div class="why-card"><span class="ms">support_agent</span><h3>Rapid after-sales support</h3><p>Field teams across Pakistan, ready to help when your system needs attention.</p></div>
+      <div class="why-card"><span class="ms">support_agent</span><h3>Rapid after-sales support</h3><p>Field teams ready to help customers when their system needs it.</p></div>
       <div class="why-card"><span class="ms">cloud_sync</span><h3>Remote cloud monitoring</h3><p>Every plant has Wi-Fi telemetry. Our desk watches inverter parameters, thermal output and string yields.</p></div>
-      <div class="why-card"><span class="ms">hardware</span><h3>Tier-1 hardware only</h3><p>Authentic Longi, JA, Jinko, Trina, Canadian Solar and Yingli panels with Growatt, GoodWe, Huawei, Livoltek, Aotai, Knox, Inverex, Ziewnic and Fronus inverters, all under warranty.</p></div>
-      <div class="why-card"><span class="ms">precision_manufacturing</span><h3>Complete turnkey execution</h3><p>Zero subcontracting. In-house structural engineers, electricians and safety officers supervise every installation.</p></div>
+      <div class="why-card"><span class="ms">hardware</span><h3>Top tier hardware only</h3><p>Authentic Longi, JA, Jinko, Trina, Canadian Solar and Yingli panels with Growatt, GoodWe, Huawei, Livoltek, Aotai, Knox, Inverex, Ziewnic and Fronus inverters, all under warranty.</p></div>
+      <div class="why-card"><span class="ms">precision_manufacturing</span><h3>Turnkey Project Execution</h3><p>Complete in-house solution with a team of experienced engineers, electricians and fabricators delivering each system.</p></div>
     </div>
   </div>
 </section>
@@ -189,9 +196,9 @@
         <div class="sol-body">
           <div class="sol-top"><span class="ms sol-ic">grid_view</span><span class="pill-r">Fastest ROI, 2.2 years</span></div>
           <h3>On-Grid Solar System</h3>
-          <p>Net Billing enabled with a bi-directional green meter. Powers your home in daylight and sells excess units back to IESCO or WAPDA for credit.</p>
-          <ul class="ticks"><li>NEPRA / IESCO green meter</li><li>Earn credit for every extra unit you export</li></ul>
-          <button type="button" class="sol-btn" data-pkg="ongrid">View On-Grid packages <span class="ms">chevron_right</span></button>
+          <p>Net Billing with a green meter. Powers your home by day and sells extra units back to the grid for credit.</p>
+          <ul class="ticks"><li>NEPRA / IESCO green meter</li><li>Credit for every unit exported</li></ul>
+          <button type="button" class="sol-btn" data-pkg="ongrid">On-Grid packages <span class="ms">chevron_right</span></button>
         </div>
       </article>
       <article class="sol hot">
@@ -200,19 +207,19 @@
         <div class="sol-body">
           <div class="sol-top"><span class="ms sol-ic">battery_charging_full</span><span class="pill-r">Uninterrupted power</span></div>
           <h3>Hybrid Solar System</h3>
-          <p>Save money and stay powered. LiFePO4 lithium battery storage runs your home on stored solar energy at night and switches in milliseconds during load-shedding and line faults.</p>
-          <ul class="ticks"><li>Zero millisecond blackout lag</li><li>Night-time on battery, lower grid bills</li><li>Lithium deep-cycle warranty</li></ul>
-          <button type="button" class="sol-btn" data-pkg="hybrid">View Hybrid packages <span class="ms">chevron_right</span></button>
+          <p>LiFePO4 lithium storage runs your home at night and switches over in milliseconds during load-shedding.</p>
+          <ul class="ticks"><li>Millisecond switchover</li><li>Lithium deep-cycle warranty</li></ul>
+          <button type="button" class="sol-btn" data-pkg="hybrid">Hybrid packages <span class="ms">chevron_right</span></button>
         </div>
       </article>
       <article class="sol">
-        <div class="sol-img"><img data-ph="sol_offgrid" src="img/hero-dusk-800.webp" alt="Off-grid solar home at dusk" loading="lazy"></div>
+        <div class="sol-img"><img data-ph="sol_offgrid" src="img/offgrid-site-1200.webp?v=1" alt="Remote off-grid solar site at dusk" loading="lazy"></div>
         <div class="sol-body">
           <div class="sol-top"><span class="ms sol-ic">cloud_off</span><span class="pill-r">100% autonomy</span></div>
           <h3>Off-Grid Solar System</h3>
-          <p>Fully independent of the utility grid. Heavy-duty arrays and high-capacity battery reserves for farmhouses, remote estates and tubewells.</p>
-          <ul class="ticks"><li>Complete grid immunity</li><li>Dedicated generator integration</li></ul>
-          <button type="button" class="sol-btn" data-pkg="offgrid">Consult Off-Grid setup <span class="ms">chevron_right</span></button>
+          <p>Fully independent of the grid, with high-capacity batteries for farmhouses, remote estates and tubewells.</p>
+          <ul class="ticks"><li>Complete grid immunity</li><li>Generator integration</li></ul>
+          <button type="button" class="sol-btn" data-pkg="offgrid">Off-Grid setup <span class="ms">chevron_right</span></button>
         </div>
       </article>
       <article class="sol">
@@ -220,9 +227,19 @@
         <div class="sol-body">
           <div class="sol-top"><span class="ms sol-ic">wb_sunny</span><span class="pill-r">Direct sun power</span></div>
           <h3>Captive Solar System</h3>
-          <p>Low-cost daytime power for ACs, motors, schools or cold rooms, with no batteries and no Net Billing waiting period.</p>
-          <ul class="ticks"><li>Lowest upfront hardware cost</li><li>Plug and play single load run</li></ul>
-          <button type="button" class="sol-btn" data-pkg="captive">View Captive deals <span class="ms">chevron_right</span></button>
+          <p>Low-cost daytime power for ACs, motors and cold storages. No batteries and no Net Billing wait.</p>
+          <ul class="ticks"><li>Lowest upfront cost</li><li>Direct daytime power</li></ul>
+          <button type="button" class="sol-btn" data-pkg="captive">Captive deals <span class="ms">chevron_right</span></button>
+        </div>
+      </article>
+      <article class="sol">
+        <div class="sol-img"><img data-ph="sol_bess" src="img/bess.svg" alt="Battery energy storage cabinets beside a solar array" loading="lazy"></div>
+        <div class="sol-body">
+          <div class="sol-top"><span class="ms sol-ic">battery_full</span><span class="pill-r">Peak-hour savings</span></div>
+          <h3>BESS Energy Storage</h3>
+          <p>Industrial lithium storage for factories, hospitals and cold storages. Stores solar or off-peak power for peak hours and outages.</p>
+          <ul class="ticks"><li>Cuts peak-hour charges</li><li>Less generator and diesel use</li></ul>
+          <button type="button" class="sol-btn" data-pkg="bess">BESS setup <span class="ms">chevron_right</span></button>
         </div>
       </article>
     </div>
@@ -237,7 +254,7 @@
       <canvas class="il-film" data-seq="seq/backup" data-n-d="96" data-n-m="64" aria-hidden="true"></canvas>
       <div class="il-shade"></div>
       <div class="il-copy">
-        <h2 class="h-xl">When the grid goes dark, <em>your home stays on.</em></h2>
+        <h2 class="h-xl">When the grid goes dark, <em>your home stays powered on.</em></h2>
         <p class="il-p">Hybrid lithium backup takes over in milliseconds. Fans, fridge, lights and Wi-Fi keep running through every load-shedding hour.</p>
       </div>
     </div>
@@ -250,17 +267,29 @@
     <div class="sec-head center-l">
       <p class="eyebrow">Financial feasibility tool</p>
       <h2 class="h-lg reveal-lines" id="net-billing"><span class="ln"><span>Live electricity savings</span></span><span class="ln"><span>&amp; Net Billing ROI.</span></span></h2>
-      <p class="sub">Tell us your daytime load, night-time load and monthly bill, then press Calculate to see your system size, battery, savings and payback.</p>
+      <p class="sub">Use your own figures or start from a typical home, then press Calculate to see your system size, panels, battery, savings and payback.</p>
     </div>
     <div class="calc-grid">
       <div class="calc-in panel">
+        <div class="calc-tabs" role="tablist" aria-label="Choose a calculator"><button type="button" role="tab" id="ctOwn" data-mode="own" aria-selected="true" aria-controls="calcPanel"><span class="ms">tune</span><span><b>Use my own figures</b><i>Average day load, night load and bill</i></span></button><button type="button" role="tab" id="ctHome" data-mode="home" aria-selected="false" aria-controls="calcPanel" tabindex="-1"><span class="ms">home</span><span><b>Start from a typical home</b><i>Pick a home size, then fine-tune</i></span></button></div>
+        <div id="calcPanel" role="tabpanel" aria-labelledby="ctOwn" data-mode="own">
+        <div class="home-pick">
+          <p class="calc-label sm">Pick the home closest to yours</p>
+          <div class="presets">
+            <button type="button" data-bill="25000" data-day="1.5" data-night="1"><b>5 Marla</b><i>Rs 25,000 bill</i><em>Day 1.5 kW</em><em>Night 1 kW</em></button>
+            <button type="button" data-bill="45000" data-day="2.5" data-night="1.5" class="on"><b>10 Marla</b><i>Rs 45,000 bill</i><em>Day 2.5 kW</em><em>Night 1.5 kW</em></button>
+            <button type="button" data-bill="80000" data-day="4" data-night="2.5"><b>1 Kanal</b><i>Rs 80,000 bill</i><em>Day 4 kW</em><em>Night 2.5 kW</em></button>
+            <button type="button" data-bill="160000" data-day="9" data-night="2"><b>Commercial</b><i>Rs 160,000 bill</i><em>Day 9 kW</em><em>Night 2 kW</em></button>
+          </div>
+          <p class="calc-label sm calc-fine">Fine-tune the figures for your home</p>
+        </div>
         <div class="cf">
-          <div class="cf-top"><label for="dayLoad" class="calc-label"><span class="ms">wb_sunny</span>Daytime load</label><output class="cf-val" id="dayOut">2.5 kW</output></div>
+          <div class="cf-top"><label for="dayLoad" class="calc-label"><span class="ms">wb_sunny</span>Average daytime load</label><output class="cf-val" id="dayOut">2.5 kW</output></div>
           <input type="range" id="dayLoad" min="0.5" max="30" step="0.5" value="2.5" aria-describedby="dayHint">
           <p class="cf-hint" id="dayHint">Fans, lights, fridge and one AC</p>
         </div>
         <div class="cf">
-          <div class="cf-top"><label for="nightLoad" class="calc-label"><span class="ms">dark_mode</span>Night-time load</label><output class="cf-val" id="nightOut">1.5 kW</output></div>
+          <div class="cf-top"><label for="nightLoad" class="calc-label"><span class="ms">dark_mode</span>Average night-time load</label><output class="cf-val" id="nightOut">1.5 kW</output></div>
           <input type="range" id="nightLoad" min="0" max="20" step="0.5" value="1.5" aria-describedby="nightHint">
           <p class="cf-hint" id="nightHint">Fans, lights, fridge and Wi-Fi</p>
         </div>
@@ -270,12 +299,6 @@
           <div class="calc-scale"><span>Rs 10,000</span><span>Rs 100,000</span><span>Rs 250,000+</span></div>
           <p class="cf-hint" id="billNote">Your average WAPDA / IESCO bill including fuel adjustments and taxes.</p>
         </div>
-        <p class="calc-label sm">Not sure? Start from a typical home</p>
-        <div class="presets">
-          <button type="button" data-bill="25000" data-day="1.5" data-night="1">5 Marla <i>Rs 25k</i></button>
-          <button type="button" data-bill="45000" data-day="2.5" data-night="1.5" class="on">10 Marla <i>Rs 45k</i></button>
-          <button type="button" data-bill="80000" data-day="4" data-night="2.5">1 Kanal <i>Rs 80k</i></button>
-          <button type="button" data-bill="160000" data-day="9" data-night="2">Commercial <i>Rs 160k</i></button>
         </div>
         <button type="button" class="btn btn-red btn-lg wide calc-go" id="calcGo"><span class="ms">calculate</span>Calculate my system</button>
         <div class="assure"><span class="ms">verified_user</span><p>Ace Solar handles the complete NEPRA / IESCO green meter documentation, load sanction, NOC from the distribution company and on-site testing.</p></div>
@@ -284,15 +307,15 @@
         <div class="calc-empty panel">
           <span class="ms">solar_power</span>
           <h3>Your system appears here</h3>
-          <p>Set your daytime load, night-time load and monthly bill, then press <b>Calculate my system</b>. You will see the plant size, number of panels, battery size, yearly savings and payback.</p>
+          <p>Choose a calculator on the left, set your average daytime load, average night-time load and monthly bill, then press <b>Calculate my system</b>. You will see the plant size, number of panels, battery size, yearly savings and payback.</p>
         </div>
         <div class="res">
           <p class="calc-stale"><span class="ms">info</span>You changed the details. Press Calculate my system to update these figures.</p>
           <div class="kpi big"><span class="ms">solar_power</span><small>Optimal plant size</small><b id="oKw">7.7 kWp</b><span class="k-sub" id="oType">Sized for your daytime load, battery charging and bill</span></div>
-          <div class="kpi"><span class="ms">grid_view</span><small>Solar panels</small><b id="oPan">14 panels</b><span class="k-sub" id="oPanSub">550 W Tier-1 modules</span></div>
+          <div class="kpi"><span class="ms">grid_view</span><small>Solar panels</small><b id="oPan">14 panels</b><span class="k-sub" id="oPanSub">645 W Tier-1 modules</span></div>
           <div class="kpi"><span class="ms">battery_charging_full</span><small>Recommended battery size</small><b id="oBat">10 kWh</b><span class="k-sub" id="oBatSub">Lithium backup for the night</span></div>
           <div class="kpi g"><span class="ms">savings</span><small>Estimated annual savings</small><b id="oSave">PKR 540,000</b><span class="k-sub">At today&rsquo;s tariff, before any export credit</span></div>
-          <div class="kpi"><span class="ms">hourglass_bottom</span><small>Expected payback</small><b id="oPay">3.5 years</b><span class="k-sub" id="oFree">Free electricity for the remaining 21+ years</span></div>
+          <div class="kpi"><span class="ms">hourglass_bottom</span><small>Expected payback</small><b id="oPay">3.5 years</b><span class="k-sub" id="oFree">Then free electricity for a lifetime</span></div>
           <a class="btn btn-red btn-lg wide" href="#survey" id="calcCta">Lock in this size and get an official quotation <span class="ms">arrow_forward</span></a>
           <p class="calc-note">An estimate for guidance. Your engineer confirms the final size, equipment and investment after a free site survey.</p>
         </div>
@@ -304,7 +327,7 @@
 <!-- Brands -->
 <section class="sec brands">
   <div class="wrap">
-    <div class="sec-head split"><div><p class="eyebrow">Tier-1 hardware exclusively</p><h2 class="h-md">The brands we install.</h2></div><p class="sub">Authentic panels and inverters with full manufacturer warranties.</p></div>
+    <div class="sec-head split"><div><p class="eyebrow">Exclusive Tier-1 Hardware</p><h2 class="h-md">The brands we install.</h2></div><p class="sub">Authentic panels and inverters with full manufacturer warranties.</p></div>
     <div class="brand-grid">
       <span class="bl"><img src="img/brands/longi.webp" alt="LONGi Solar" loading="lazy"></span>
       <span class="bl"><img src="img/brands/jinko.webp" alt="Jinko Solar" loading="lazy"></span>
@@ -353,7 +376,7 @@
     <div class="sv-copy">
       <p class="eyebrow">Free on-site technical evaluation</p>
       <h2 class="h-lg reveal-lines"><span class="ln"><span>Book your free</span></span><span class="ln"><span>solar site survey.</span></span></h2>
-      <p class="sub">A PEC-registered engineer visits your property to check roof direction, shading and breaker layout, then gives you an accurate 3D design and quotation.</p>
+      <p class="sub">A PEC-registered engineer surveys your site, checking roof orientation, shading, and breaker layout to deliver an accurate 3D design and itemized quote.</p>
       <ul class="sv-list"><li><span class="ms">schedule</span>Reply within working hours</li><li><span class="ms">shield</span>Your details stay with Ace Solar only</li><li><span class="ms">chat</span>Prefer WhatsApp? <a data-wa href="https://wa.me/923340555295">Message us</a></li></ul>
     </div>
     <form class="panel form" id="leadForm" novalidate>
@@ -364,19 +387,24 @@
         <button type="button" class="btn btn-ghost" id="fAgain">Send another request</button>
       </div>
       <div class="f-body" id="fBody">
+        <div class="f-calc" id="fCalc" hidden>
+          <div class="fc-head"><span class="ms">solar_power</span><div><b>Your calculated system</b><span id="fcMode">Own figures</span></div><a href="#calculator" class="fc-edit" id="fcEdit"><span class="ms">edit</span>Edit in calculator</a><button type="button" class="fc-x" id="fcX" aria-label="Remove the calculated system from this request"><span class="ms">close</span></button></div>
+          <dl class="fc-grid" id="fcGrid"></dl>
+          <input type="hidden" name="calc_mode" id="hcMode"><input type="hidden" name="day_load" id="hcDay"><input type="hidden" name="night_load" id="hcNight"><input type="hidden" name="bill_exact" id="hcBill"><input type="hidden" name="plant_kw" id="hcPlant"><input type="hidden" name="panels" id="hcPanels"><input type="hidden" name="battery" id="hcBat"><input type="hidden" name="savings" id="hcSave"><input type="hidden" name="payback" id="hcPay">
+        </div>
         <div class="f-row">
           <div class="field"><label for="fName">Full name <i>*</i></label><input id="fName" name="name" autocomplete="name" required minlength="2"><p class="fb" data-for="fName">Please enter your full name.</p></div>
           <div class="field"><label for="fPhone">WhatsApp number <i>*</i></label><input id="fPhone" name="phone" inputmode="tel" autocomplete="tel" placeholder="03XX-XXXXXXX" required><p class="fb" data-for="fPhone">Enter a Pakistani mobile number, for example 0334-0555295.</p></div>
         </div>
         <div class="f-row">
           <div class="field city"><label for="fArea">City <i>*</i></label>
-            <div class="chips" id="provChips" role="group" aria-label="Province"><button type="button" data-prov="Punjab">Punjab</button><button type="button" data-prov="Sindh">Sindh</button><button type="button" data-prov="Khyber Pakhtunkhwa">Khyber Pakhtunkhwa</button><button type="button" data-prov="Balochistan">Balochistan</button><button type="button" data-prov="Islamabad">Islamabad</button><button type="button" data-prov="AJK">AJK</button><button type="button" data-prov="Gilgit-Baltistan">Gilgit-Baltistan</button></div>
+            <div class="chips" id="provChips" role="group" aria-label="Province"><button type="button" data-prov="Punjab">Punjab</button><button type="button" data-prov="Khyber Pakhtunkhwa">Khyber Pakhtunkhwa</button></div>
             <input id="fArea" name="area" autocomplete="off" required placeholder="Start typing your city" role="combobox" aria-expanded="false" aria-controls="cityList"><ul class="city-list" id="cityList" role="listbox" hidden></ul><p class="fb" data-for="fArea">Please choose your city.</p></div>
           <div class="field"><label for="fBill">Average monthly bill <i>*</i></label>
             <select id="fBill" name="bill" required><option value="">Select monthly range</option><option>Rs 20,000 to Rs 40,000</option><option>Rs 40,000 to Rs 70,000</option><option>Rs 70,000 to Rs 120,000</option><option>Rs 120,000 to Rs 200,000</option><option>Commercial / above Rs 200,000</option></select><p class="fb" data-for="fBill">Please choose your bill range.</p></div>
         </div>
         <fieldset class="field"><legend>Preferred solution</legend>
-          <div class="seg"><label><input type="radio" name="solution" value="On-Grid" checked><span>On-Grid</span></label><label><input type="radio" name="solution" value="Hybrid"><span>Hybrid</span></label><label><input type="radio" name="solution" value="Off-Grid"><span>Off-Grid</span></label><label><input type="radio" name="solution" value="Captive"><span>Captive</span></label></div>
+          <div class="seg seg5"><label><input type="radio" name="solution" value="On-Grid" checked><span>On-Grid</span></label><label><input type="radio" name="solution" value="Hybrid"><span>Hybrid</span></label><label><input type="radio" name="solution" value="Off-Grid"><span>Off-Grid</span></label><label><input type="radio" name="solution" value="Captive"><span>Captive<small>(for day use only)</small></span></label><label><input type="radio" name="solution" value="BESS"><span>BESS<small>(for businesses)</small></span></label></div>
         </fieldset>
         <div class="field"><label for="fMsg">Message <span class="opt">(optional)</span></label><textarea id="fMsg" name="message" rows="3" maxlength="600" placeholder="Anything we should know? For example roof type, load-shedding hours or a good time to call."></textarea><p class="count" id="fMsgCount" aria-live="polite">0 / 600</p></div>
         <input type="hidden" name="size" id="fSize">
@@ -413,7 +441,7 @@
   <div class="wrap foot-grid">
     <div><img data-logo src="img/ace-logo-light.png" alt="Ace Solar Energy" width="170" height="65"><p class="slogan">Clean, reliable solar power for homes and businesses across Pakistan.</p>
       <div class="socials"><a data-s="facebook" href="https://www.facebook.com/acesolarenergy.pk" target="_blank" rel="noopener" aria-label="Facebook"><span class="so-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.6V21z"/></svg></span><span class="so-nm">Facebook</span></a><a data-s="instagram" href="https://www.instagram.com/acesolar.energy/" target="_blank" rel="noopener" aria-label="Instagram"><span class="so-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3h9A4.5 4.5 0 0 1 21 7.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3zm0 1.8A2.7 2.7 0 0 0 4.8 7.5v9a2.7 2.7 0 0 0 2.7 2.7h9a2.7 2.7 0 0 0 2.7-2.7v-9a2.7 2.7 0 0 0-2.7-2.7zM12 7.6a4.4 4.4 0 1 1 0 8.8 4.4 4.4 0 0 1 0-8.8zm0 1.8a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2zm4.9-3.2a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg></span><span class="so-nm">Instagram</span></a><a data-s="linkedin" href="https://www.linkedin.com/in/ace-solar-energy-islamabad-4aa53b2a0/" target="_blank" rel="noopener" aria-label="LinkedIn"><span class="so-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.9h3V19h-3zM6.7 4a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5zM10.3 8.9h2.9v1.4c.4-.8 1.4-1.6 3-1.6 3.1 0 3.7 2 3.7 4.7V19h-3v-5c0-1.2 0-2.7-1.7-2.7s-1.9 1.3-1.9 2.6V19h-3z"/></svg></span><span class="so-nm">LinkedIn</span></a><a data-s="pinterest" href="https://www.pinterest.com/AceSolarEnergyIslamabad/" target="_blank" rel="noopener" aria-label="Pinterest"><span class="so-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 3C7.6 3 5.3 6.1 5.3 8.8c0 1.6.6 3 1.9 3.5.2.1.4 0 .5-.2l.2-.8c.1-.2 0-.3-.1-.5-.4-.4-.6-1-.6-1.8 0-2.3 1.7-4.3 4.5-4.3 2.4 0 3.8 1.5 3.8 3.5 0 2.6-1.2 4.8-2.9 4.8-1 0-1.7-.8-1.5-1.7.3-1.1.8-2.3.8-3.1 0-.7-.4-1.3-1.2-1.3-1 0-1.7 1-1.7 2.3 0 .8.3 1.4.3 1.4l-1.1 4.6c-.3 1.4 0 3.1 0 3.3 0 .1.1.1.2 0 .1-.1 1.3-1.6 1.7-3.1l.6-2.4c.3.6 1.2 1.1 2.2 1.1 2.9 0 4.9-2.6 4.9-6.2C18.8 5.6 16.5 3 12.2 3z"/></svg></span><span class="so-nm">Pinterest</span></a></div></div>
-    <div><h4>Solutions</h4><button type="button" data-pkg="ongrid">On-Grid</button><button type="button" data-pkg="hybrid">Hybrid</button><button type="button" data-pkg="offgrid">Off-Grid</button><button type="button" data-pkg="captive">Captive</button></div>
+    <div><h4>Solutions</h4><button type="button" data-pkg="ongrid">On-Grid</button><button type="button" data-pkg="hybrid">Hybrid</button><button type="button" data-pkg="offgrid">Off-Grid</button><button type="button" data-pkg="captive">Captive</button><button type="button" data-pkg="bess">BESS</button></div>
     <div><h4>Company</h4><a href="#why">About us</a><a href="#projects">Projects</a><a href="#reviews">Reviews</a><a href="contact.html">Contact</a><a href="naval-anchorage.html">Naval Anchorage office</a><a href="net-billing.html">Net Billing guide</a></div>
     <div><h4>Legal</h4><a href="terms.html">Warranty, terms and conditions</a><a href="privacy.html">Privacy policy</a></div>
   </div>
@@ -444,6 +472,7 @@
         <button role="tab" id="t-hybrid" aria-controls="p-hybrid" data-tab="hybrid"><span class="ms">battery_charging_full</span><span>Hybrid<i>Lithium backup</i></span></button>
         <button role="tab" id="t-offgrid" aria-controls="p-offgrid" data-tab="offgrid"><span class="ms">cloud_off</span><span>Off-Grid<i>Full autonomy</i></span></button>
         <button role="tab" id="t-captive" aria-controls="p-captive" data-tab="captive"><span class="ms">wb_sunny</span><span>Captive<i>Direct day power</i></span></button>
+        <button role="tab" id="t-bess" aria-controls="p-bess" data-tab="bess"><span class="ms">battery_full</span><span>BESS<i>Battery storage</i></span></button>
       </div>
       <a class="pm-help" data-wa href="https://wa.me/923340555295"><span class="ms">support_agent</span><span>Not sure which?<b>Ask an engineer</b></span></a>
     </aside>
@@ -459,7 +488,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-<script src="app.js?v=cf4d9e9e1f"></script>
+<script src="app.js?v=8a74b46b7b"></script>
 <script src="guard.js?v=6af62210dd"></script>
 <script src="consent.js?v=8c6b2b1975"></script></body>
 </html>

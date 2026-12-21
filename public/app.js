@@ -134,10 +134,11 @@
 
   /* ---------- Packages dashboard ---------- */
   var TABS = {
-    ongrid: { info: 'A grid-tied solar system. The panels make power during the day and the inverter feeds your home first. Extra units go to the grid under Net Billing and are credited against your bill. It has no battery, so it does not run during a power cut. Parts: solar panels, grid-tie inverter, mounting structure, DC and AC cables with breakers, and the Net Billing meter file.', title: 'On-Grid Net Billing', eyebrow: 'Fastest return', kpis: [['Best for', 'Homes with steady grid'], ['Typical payback', 'About 2 to 3 years'], ['Backup', 'None (grid-tied)']] },
-    hybrid: { info: 'A solar system with a lithium battery. The panels power the home by day and charge the battery; at night or during load-shedding the battery takes over within milliseconds. Parts: solar panels, hybrid inverter, lithium battery, mounting structure, cables with breakers, and monitoring.', title: 'Hybrid + Lithium Storage', eyebrow: 'Uninterrupted power', kpis: [['Best for', 'Load-shedding areas'], ['Switch-over', 'Milliseconds'], ['Battery', 'LiFePO4 lithium']] },
+    ongrid: { info: 'A grid-tied solar system. The panels make power during the day and the inverter feeds your home first. Extra units go to the grid under Net Billing and are credited against your bill. It has no battery, so it does not run during a power cut. Parts: solar panels, grid-tie inverter, mounting structure, and DC and AC cables with breakers.', title: 'On-Grid Net Billing', eyebrow: 'Fastest return', kpis: [['Best for', 'Homes with steady grid'], ['Typical payback', 'About 2 to 3 years'], ['Backup', 'None (grid-tied)']] },
+    hybrid: { info: 'A solar system with a lithium battery. The panels power the home by day and charge the battery; at night or during load-shedding the battery takes over within milliseconds. Parts: solar panels, hybrid inverter, lithium battery, mounting structure, and cables with breakers.', title: 'Hybrid + Lithium Storage', eyebrow: 'Uninterrupted power', kpis: [['Best for', 'Load-shedding areas'], ['Switch-over', 'Milliseconds'], ['Battery', 'LiFePO4 lithium']] },
     offgrid: { info: 'A standalone solar system with batteries that needs no grid connection. The panels power your loads by day and charge the batteries for the night. It is designed around the exact load of the site, such as a farmhouse, remote estate or tubewell. Parts: solar panels, off-grid inverter, lithium or deep-cycle batteries, mounting structure, protection and cabling.', title: 'Off-Grid Standalone', eyebrow: '100% autonomy', kpis: [['Best for', 'Farmhouses and tubewells'], ['Grid needed', 'No'], ['Design', 'Custom engineered']] },
-    captive: { info: 'A direct-use plant for factories, farms and cold rooms. It runs your machines straight from the sun during the day, with no battery and no wait for Net Billing. Parts: solar panels, industrial inverters, mounting structure, protection and cabling, and monitoring.', title: 'Captive Industrial Plant', eyebrow: 'Direct sun power', kpis: [['Best for', 'ACs, motors, cold rooms'], ['Batteries', 'Not required'], ['Paperwork', 'No Net Billing wait']] }
+    captive: { info: 'A direct-use plant for factories, farms and cold rooms. It runs your machines straight from the sun during the day, with no battery and no wait for Net Billing. Parts: solar panels, industrial inverters, mounting structure, and protection and cabling.', title: 'Captive Industrial Plant', eyebrow: 'Direct sun power', kpis: [['Best for', 'ACs, motors, cold rooms'], ['Batteries', 'Not required'], ['Paperwork', 'No Net Billing wait']] },
+    bess: { info: 'A battery energy storage system for businesses. Lithium battery cabinets with a power conversion system and energy management software store cheap daytime solar or off-peak grid power, then supply it during peak-tariff hours, load-shedding and outages. It can be added to an existing solar plant. Parts: LiFePO4 battery cabinets, power conversion system (inverter), energy management system, fire protection and cabling.', title: 'BESS Energy Storage', eyebrow: 'Commercial and industrial', kpis: [['Best for', 'Factories, hospitals, cold storages'], ['Works with', 'Existing solar, grid or generator'], ['Battery', 'LiFePO4, modular cabinets']] }
   };
   var DEFS = {};
   function setDef(k) {
@@ -163,12 +164,20 @@
         '<div class="st-price"><i>PKR</i>' + fmt(s.price) + '</div><p>Runs ' + esc(s.runs.charAt(0).toLowerCase() + s.runs.slice(1)) + '</p><a href="#survey" data-close data-sol="hybrid" data-size="Lithium package ' + esc(s.n) + '">Choose this package <span class="ms">arrow_forward</span></a></div>';
     }).join('');
   }
+  var SITE = {
+    offgrid: { img: ['offgrid_popup', 'img/offgrid-site-1200.webp?v=1'], alt: 'Remote off-grid solar site at dusk', h: 'Every off-grid plant is engineered to the site.', p: 'Farmhouses, remote estates and tubewells need sizing for the exact load, run hours and generator. Our engineer surveys the site and designs the array and battery reserve for you.', ticks: ['Complete grid immunity', 'High-capacity lithium reserves', 'Dedicated generator integration'], size: 'Off-grid custom design', btn: 'Book an off-grid survey' },
+    bess: { img: ['sol_bess', 'img/bess.svg'], alt: 'Battery energy storage cabinets beside a solar array', h: 'Every BESS is sized to your load profile.', p: 'Our engineer studies your electricity bills, peak demand and backup hours, then designs the battery capacity and power rating for your site. It can work with your existing solar plant, the grid and your generator.', ticks: ['Peak shaving on high-tariff hours', 'Backup power during outages', 'Stores daytime solar for later use', 'Remote monitoring of every cabinet'], size: 'BESS custom design', btn: 'Book a BESS site study' }
+  };
+  function sitePanel(k) {
+    var x = SITE[k];
+    return '<div class="og"><div class="og-img"><img src="' + esc(ph(x.img[0], x.img[1])) + '" alt="' + esc(x.alt) + '" loading="lazy"></div><div class="og-copy"><h3>' + esc(x.h) + '</h3><p>' + esc(x.p) + '</p><ul class="ticks">' + x.ticks.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><a class="btn btn-red" href="#survey" data-close data-sol="' + k + '" data-size="' + esc(x.size) + '">' + esc(x.btn) + ' <span class="ms">arrow_forward</span></a></div></div>';
+  }
   function renderPackages(P) {
     var html = Object.keys(TABS).map(function (k) {
       var t = TABS[k], body = '';
       var kp = '<div class="pm-kpis">' + t.kpis.map(function (x) { return '<div class="pm-kpi"><small>' + x[0] + '</small><b>' + x[1] + '</b></div>'; }).join('') + '</div>';
-      if (k === 'offgrid' && !(P.offgrid || []).length) {
-        body = '<div class="og"><div class="og-img"><img src="' + esc(ph('offgrid_popup', 'img/hero-dusk-800.webp')) + '" alt="Off-grid solar home at dusk" loading="lazy"></div><div class="og-copy"><h3>Every off-grid plant is engineered to the site.</h3><p>Farmhouses, remote estates and tubewells need sizing for the exact load, run hours and generator. Our engineer surveys the site and designs the array and battery reserve for you.</p><ul class="ticks"><li>Complete grid immunity</li><li>High-capacity lithium reserves</li><li>Dedicated generator integration</li></ul><a class="btn btn-red" href="#survey" data-close data-sol="offgrid" data-size="Off-grid custom design">Book an off-grid survey <span class="ms">arrow_forward</span></a></div></div>';
+      if (SITE[k] && !(P[k] || []).length) {
+        body = sitePanel(k);
       } else {
         body = '<div class="pkg-grid">' + (P[k] || []).map(function (p) { return pkgCard(p, k); }).join('') + '</div>';
         if (k === 'hybrid' && P.storage && P.storage.length) {
@@ -265,8 +274,9 @@
   /* ---------- Navigation ---------- */
   var mnav = $('#mnav'), burger = $('#burger');
   function closeMnav() { mnav.hidden = true; setPk(false); document.documentElement.classList.remove('menu-open'); burger.setAttribute('aria-expanded', 'false'); }
-  function placeMnav() { var h = $('#nav'); if (h) mnav.style.top = Math.max(0, Math.round(h.getBoundingClientRect().bottom)) + 'px'; }
-  burger.addEventListener('click', function () { var open = mnav.hidden; if (open) placeMnav(); mnav.hidden = !open; document.documentElement.classList.toggle('menu-open', open); burger.setAttribute('aria-expanded', String(open)); });
+  function placeMnav() { var h = $('#nav'); if (h) mnav.style.top = Math.max(0, Math.floor(h.getBoundingClientRect().bottom) - 1) + 'px'; }  // 1px tuck under the header edge: no sliver of page between header and menu
+  var mnavRaf = 0; function mnavFollow() { if (mnav.hidden) { mnavRaf = 0; return; } placeMnav(); mnavRaf = requestAnimationFrame(mnavFollow); }
+  burger.addEventListener('click', function () { var open = mnav.hidden; if (open) placeMnav(); mnav.hidden = !open; if (open && !mnavRaf) mnavRaf = requestAnimationFrame(mnavFollow); document.documentElement.classList.toggle('menu-open', open); burger.setAttribute('aria-expanded', String(open)); });
   window.addEventListener('resize', function () { if (!mnav.hidden) placeMnav(); });
   window.addEventListener('scroll', function () { if (!mnav.hidden) placeMnav(); }, { passive: true });
   function setPk(open) { var l = $('#mnavPkList'), b = $('#mnavPk'); if (!l || !b) return; l.hidden = !open; b.setAttribute('aria-expanded', String(open)); }
@@ -296,7 +306,9 @@
   function barCheck() {
     barTick = false;
     var limit = heroEl.offsetTop + heroEl.offsetHeight * 0.7;
-    mbar.classList.toggle('show', window.scrollY >= limit);
+    var on = mbar.classList.contains('show');   // show past the hero, hide only well above it, so the bar never flickers at the edge
+    if (!on && window.scrollY >= limit) mbar.classList.add('show');
+    else if (on && window.scrollY < limit - 120) mbar.classList.remove('show');
     // Back-to-top appears once the savings calculator (financial feasibility tool) reaches mid-screen
     totop.classList.toggle('show', window.scrollY + window.innerHeight * 0.5 >= calcEl.offsetTop);
   }
@@ -308,8 +320,8 @@
 
   /* ---------- System calculator: daytime load, night-time load and bill in; plant, panels, battery, savings and payback out ---------- */
   // Estimate settings (one place to change them). Figures are guidance only: the final design comes after the site survey.
-  var CALC = { panelW: 550, yearKwh: 1450, dayKwhPerKw: 4, dayHours: 8, backupHours: 6, usable: 0.9, tariff: 60, plantPerKw: 172800, batPerKwh: 60000, panelM2: 2.6 };
-  var bill = $('#bill'), dayL = $('#dayLoad'), nightL = $('#nightLoad'), calcOut = $('#calcOut'), last = null;
+  var CALC = { panelW: 645, yearKwh: 1450, dayKwhPerKw: 4, dayHours: 8, backupHours: 6, usable: 0.9, tariff: 60, plantPerKw: 172800, batPerKwh: 60000, panelM2: 2.7 };
+  var bill = $('#bill'), dayL = $('#dayLoad'), nightL = $('#nightLoad'), calcOut = $('#calcOut'), last = null, calcMode = 'own', lastPreset = '10 Marla';
   var kwTxt = function (v) { return (Math.round(v * 10) / 10) + ' kW'; };
   function hint(v, steps) { for (var i = 0; i < steps.length; i++) if (v <= steps[i][0]) return steps[i][1]; return steps[steps.length - 1][1]; }
   function inputs() {
@@ -332,8 +344,8 @@
     var cost = plant * C.plantPerKw + bat * C.batPerKwh, pay = save > 0 ? cost / save : 0;
     return { b: b, d: d, n: n, bat: bat, panels: panels, plant: plant, save: save, pay: pay };
   }
-  function calc() {
-    var r = compute(); last = r;
+  function calc(quiet) {
+    var r = compute(); r.mode = modeText(); last = r;
     $('#oKw').textContent = (Math.round(r.plant * 100) / 100) + ' kWp';
     $('#oType').textContent = (r.bat ? 'Hybrid system with battery backup' : 'Grid-tied Net Billing system') + ', sized for your load and bill';
     $('#oPan').textContent = r.panels + ' panels';
@@ -342,22 +354,64 @@
     $('#oBatSub').textContent = r.bat ? 'Lithium backup for about ' + CALC.backupHours + ' hours of your night-time load' : 'Not needed with no night-time load';
     $('#oSave').textContent = 'PKR ' + fmt(r.save);
     $('#oPay').textContent = r.pay.toFixed(1) + ' years';
-    $('#oFree').textContent = 'Free electricity for the remaining ' + Math.max(0, Math.floor(25 - r.pay)) + '+ years';
+    $('#oFree').textContent = 'Then free electricity for a lifetime';
     $('#fSize').value = (Math.round(r.plant * 10) / 10) + ' kWp, ' + r.panels + ' panels' + (r.bat ? ', ' + r.bat + ' kWh battery' : ', no battery') + ' (day ' + kwTxt(r.d) + ', night ' + kwTxt(r.n) + ')';
     calcOut.dataset.state = 'ready';
     calcOut.classList.remove('pop'); void calcOut.offsetWidth; calcOut.classList.add('pop');
-    if (window.innerWidth <= 1180) calcOut.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+    if (!quiet && window.innerWidth <= 1180) calcOut.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
   }
   function C_panelText(n) { return CALC.panelW + ' W Tier-1 modules, about ' + Math.round(n * CALC.panelM2) + ' m\u00b2 of roof'; }
   [bill, dayL, nightL].forEach(function (r) { r.addEventListener('input', inputs); });
-  $('.presets').addEventListener('click', function (e) { var x = e.target.closest('button'); if (!x) return; bill.value = x.dataset.bill; dayL.value = x.dataset.day; nightL.value = x.dataset.night; inputs(); });
-  $('#calcGo').addEventListener('click', calc);
+  $('.presets').addEventListener('click', function (e) { var x = e.target.closest('button'); if (!x) return; lastPreset = $('b', x).textContent; bill.value = x.dataset.bill; dayL.value = x.dataset.day; nightL.value = x.dataset.night; inputs(); });
+  $('#calcGo').addEventListener('click', function () { calc(); });
   inputs(); calcOut.dataset.state = 'empty';
-  $('#calcCta').addEventListener('click', function () {
-    var b = +bill.value, opt = $$('#fBill option').filter(function (o) { return o.value; });
-    var idx = b < 40000 ? 0 : b < 70000 ? 1 : b < 120000 ? 2 : b < 200000 ? 3 : 4;
-    $('#fBill').value = opt[idx].value;
+  // Two calculators in tabs: "Use my own figures" (sliders) and "Start from a typical home" (home cards plus the same sliders to fine-tune)
+  var tabs = $$('.calc-tabs [role=tab]'), panel = $('#calcPanel');
+  function setTab(t, focus) {
+    calcMode = t.dataset.mode; panel.dataset.mode = calcMode; panel.setAttribute('aria-labelledby', t.id);
+    tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
+    if (focus) t.focus();
+    if (calcOut.dataset.state === 'ready') calcOut.dataset.state = 'stale';
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { setTab(t); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; e.preventDefault();
+      setTab(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true);
+    });
   });
+  function modeText() {
+    if (calcMode === 'own') return 'Own figures';
+    var on = $('.presets button.on');
+    return 'Typical home: ' + (on ? $('b', on).textContent : lastPreset + ', fine-tuned');
+  }
+
+  // "Lock in this size": the calculated system travels into the survey form (summary box, hidden fields, bill range and solution)
+  var CF = { hcMode: 'mode', hcDay: 'day', hcNight: 'night', hcBill: 'bill', hcPlant: 'plant', hcPanels: 'panels', hcBat: 'bat', hcSave: 'save', hcPay: 'pay' };
+  function calcFields(r) {
+    return { mode: r.mode, day: kwTxt(r.d), night: kwTxt(r.n), bill: 'PKR ' + fmt(r.b) + (r.b >= 250000 ? '+' : ''),
+      plant: (Math.round(r.plant * 100) / 100) + ' kWp', panels: r.panels + ' x ' + CALC.panelW + ' W', bat: r.bat ? r.bat + ' kWh' : 'No battery',
+      save: 'PKR ' + fmt(r.save) + ' a year', pay: r.pay.toFixed(1) + ' years' };
+  }
+  function clearCalcBox() {
+    $('#fCalc').hidden = true; $('#fcGrid').innerHTML = '';
+    Object.keys(CF).forEach(function (id) { $('#' + id).value = ''; });
+  }
+  $('#calcCta').addEventListener('click', function () {
+    if (calcOut.dataset.state !== 'ready' || !last) calc(true);
+    var r = last, f = calcFields(r);
+    var opt = $$('#fBill option').filter(function (o) { return o.value; });
+    var idx = r.b < 40000 ? 0 : r.b < 70000 ? 1 : r.b < 120000 ? 2 : r.b < 200000 ? 3 : 4;
+    $('#fBill').value = opt[idx].value; $('#fBill').dispatchEvent(new Event('change'));
+    var sol = $('input[name=solution][value="' + (r.bat ? 'Hybrid' : 'On-Grid') + '"]', form); if (sol) sol.checked = true;
+    Object.keys(CF).forEach(function (id) { $('#' + id).value = f[CF[id]]; });
+    $('#fcMode').textContent = 'From the calculator: ' + f.mode;
+    $('#fcGrid').innerHTML = [['Plant size', f.plant], ['Solar panels', f.panels], ['Battery', f.bat], ['Payback', f.pay],
+      ['Average daytime load', f.day], ['Average night-time load', f.night], ['Monthly bill', f.bill], ['Annual savings', f.save]]
+      .map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('');
+    $('#fCalc').hidden = false;
+  });
+  $('#fcX').addEventListener('click', function () { clearCalcBox(); $('#fSize').value = ''; });
 
   /* ---------- City picker: province chips narrow a type-ahead list of Pakistan's cities ---------- */
   (function () {
@@ -398,9 +452,9 @@
   /* ---------- Survey form: Bootstrap-style validation, honeypot, Turnstile, Sheets via /api/lead ---------- */
   var form = $('#leadForm');
   function prefill(sol, size) {
-    var map = { ongrid: 'On-Grid', hybrid: 'Hybrid', offgrid: 'Off-Grid', captive: 'Captive' };
+    var map = { ongrid: 'On-Grid', hybrid: 'Hybrid', offgrid: 'Off-Grid', captive: 'Captive', bess: 'BESS' };
     var r = $('input[name=solution][value="' + map[sol] + '"]', form); if (r) r.checked = true;
-    if (size) $('#fSize').value = size;
+    if (size) { clearCalcBox(); $('#fSize').value = size; }
   }
   var rules = {
     fName: function (v) { return v.trim().length >= 2; },
@@ -458,7 +512,7 @@
   });
   var msg = $('#fMsg'), msgCount = $('#fMsgCount');
   if (msg) msg.addEventListener('input', function () { msgCount.textContent = msg.value.length + ' / 600'; });
-  $('#fAgain').addEventListener('click', function () { form.reset(); if (msgCount) msgCount.textContent = '0 / 600'; $$('.field', form).forEach(function (f) { f.classList.remove('is-valid', 'is-invalid'); }); $('#fOk').hidden = true; $('#fBody').hidden = false; calc(); });
+  $('#fAgain').addEventListener('click', function () { form.reset(); if (msgCount) msgCount.textContent = '0 / 600'; $$('.field', form).forEach(function (f) { f.classList.remove('is-valid', 'is-invalid'); }); $('#fOk').hidden = true; $('#fBody').hidden = false; clearCalcBox(); });
 
   /* ---------- Frame sequences: scroll-scrubbed films drawn to a canvas (smooth both ways, no video seeking) ---------- */
   // Frames load in passes (every 8th, then 4th, 2nd, rest) so the film is scrubbable early and sharpens as it fills in.
@@ -590,29 +644,45 @@
         var a = pts[lo], b = pts[hi], f = b.x === a.x ? 0 : (x - a.x) / (b.x - a.x);
         return a.y + (b.y - a.y) * f;
       };
-      var smooth = function (a, b, x) { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
       var clock = function (h) {
         var hh = Math.floor(h), mm = Math.round((h - hh) * 60); if (mm === 60) { hh++; mm = 0; }
         var ap = hh >= 12 ? 'PM' : 'AM', h12 = hh % 12 || 12;
         return h12 + ':' + (mm < 10 ? '0' : '') + mm + ' ' + ap;
       };
+      var fmtKw = function (v) { return v >= 100 ? String(Math.round(v)) : v.toFixed(1); };
+      var SEASON = { summer: { start: 6, end: 18, peak: 0.84, bill: 90 }, winter: { start: 7, end: 19, peak: 0.70, bill: 75 } };
+      var SUB = { hybrid: 'Residential, battery backup, near-zero WAPDA bill', ongrid: 'Net Billing, no battery, extra units credited against your bill', offgrid: 'Standalone with batteries, no grid connection and no grid bill' };
+      var kwIn = $('#scKw'), typeSel = $('#scType'), season = 'summer', kw = 15, type = 'hybrid';
+      var seasonBtns = $$('.sc-season button');
       var set = function (v) {
         t = Math.min(0.98, Math.max(0.02, v));
-        var hour = 7.2 + 10 * t;                                   // sunrise about 7:10, sunset about 17:10
-        var sun = Math.sin(Math.PI * t);                          // 0 at the ends, 1 at midday
-        var yieldKw = 12.6 * sun;                                 // 15 kW array, real-world peak
-        var evening = smooth(0.6, 0.85, (hour - 9) / 11);         // lights and appliances come on in the evening
-        var home = 2.1 + 2.7 * evening, net = yieldKw - home;
+        var S = SEASON[season], hour = S.start + (S.end - S.start) * t;
+        var sun = Math.sin(Math.PI * t), peakKw = kw * S.peak, yieldKw = peakKw * sun;
         var x = 300 * t, y = yAt(x);
         dot.style.left = (x / 300 * 100) + '%'; dot.style.top = (y / 90 * 100) + '%';
-        $('#yieldLbl').textContent = 'Solar yield at ' + clock(hour);
-        $('#yieldNow').textContent = yieldKw.toFixed(1); $('#billCut').textContent = Math.round(86 + 8 * sun);
-        $('#flowHome').textContent = home.toFixed(1) + ' kW';
-        $('#flowBat').textContent = (net >= 0 ? '+' : '-') + Math.abs(net).toFixed(1) + ' kW';
-        $('#flowBatLbl').textContent = Math.abs(net) < 0.25 ? 'Solar powering the home' : (net > 0 ? 'Charging the battery' : 'Battery powering the home');
+        $('#yieldAt').textContent = 'at ' + clock(hour) + ', ' + (season === 'summer' ? 'summer' : 'winter');
+        $('#yieldNow').textContent = fmtKw(yieldKw);
+        $('#scSub').textContent = SUB[type];
+        $('#axStart').textContent = clock(S.start); $('#axEnd').textContent = clock(S.end);
+        $('#axPeak').textContent = 'Peak at midday, ' + fmtKw(peakKw) + ' kW';
+        $('#scRead').textContent = clock(hour);
+        dot.setAttribute('aria-valuemin', S.start * 60); dot.setAttribute('aria-valuemax', S.end * 60);
         dot.setAttribute('aria-valuenow', Math.round(hour * 60));
-        dot.setAttribute('aria-valuetext', clock(hour) + ', solar yield ' + yieldKw.toFixed(1) + ' kW');
+        dot.setAttribute('aria-valuetext', clock(hour) + ', output ' + fmtKw(yieldKw) + ' kW');
       };
+      kwIn.addEventListener('input', function () {
+        var v = parseFloat(kwIn.value);
+        if (isFinite(v) && v > 0) { kw = Math.min(1000, v); set(t); }
+      });
+      kwIn.addEventListener('blur', function () { kwIn.value = String(kw); });
+      typeSel.addEventListener('change', function () { type = typeSel.value; set(t); });
+      seasonBtns.forEach(function (bn) {
+        bn.addEventListener('click', function () {
+          season = bn.getAttribute('data-season');
+          seasonBtns.forEach(function (o) { var on = o === bn; o.classList.toggle('on', on); o.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+          set(t);
+        });
+      });
       var fromPointer = function (e) { var r = plot.getBoundingClientRect(); set((e.clientX - r.left) / r.width); };
       plot.addEventListener('pointerdown', function (e) { dragging = true; dot.classList.add('on'); try { plot.setPointerCapture(e.pointerId); } catch (x) {} fromPointer(e); e.preventDefault(); });
       plot.addEventListener('pointermove', function (e) { if (dragging) fromPointer(e); });
@@ -693,7 +763,6 @@
     $$('#prFilters button').forEach(function (x) { x.classList.toggle('on', x === b); });
     renderProjects(); ScrollTrigger.refresh();
   });
-  slider($('.sol-grid'));
   var ready = loadContent().then(function (c) {
     C = c; applyContact(c.contact); renderStats(c.stats); renderReviews(c.testimonials); slider($('#revTrack')); renderProjects(c.projects); applyPhotos(c.photos); renderPackages(c.packages); renderBrands(c.brands);
   });
