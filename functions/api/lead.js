@@ -39,7 +39,12 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const row = {
     'Submitted (PKT)': pktStamp(),
     'Name': name, 'WhatsApp': phone, 'Area': area, 'Monthly bill': bill,
-    'Solution': clean(d.solution, 30), 'System / package': clean(d.size, 80), 'Page': clean(d.page, 200),
+    'Solution': clean(d.solution, 30), 'System / package': clean(d.size, 120),
+    // Filled only when the visitor used the savings calculator and pressed "Lock in this size"
+    'Calculator used': clean(d.calc_mode, 60), 'Avg daytime load': clean(d.day_load, 20), 'Avg night-time load': clean(d.night_load, 20),
+    'Exact monthly bill': clean(d.bill_exact, 30), 'Plant size': clean(d.plant_kw, 20), 'Panels': clean(d.panels, 30), 'Battery': clean(d.battery, 20),
+    'Est. annual savings': clean(d.savings, 40), 'Payback': clean(d.payback, 20),
+    'Page': clean(d.page, 200),
     'Message': String(d.message == null ? '' : d.message).replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, 600)
   };
 

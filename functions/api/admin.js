@@ -17,7 +17,7 @@ const cleanBrands = (arr) => Array.isArray(arr)
   : null;
 
 // Site photos: a fixed set of places on the page, each pointing at a picture on this site (bundled or uploaded).
-const PHOTO_KEYS = ['sol_ongrid', 'sol_hybrid', 'sol_offgrid', 'sol_captive', 'offgrid_popup'];
+const PHOTO_KEYS = ['sol_ongrid', 'sol_hybrid', 'sol_offgrid', 'sol_captive', 'sol_bess', 'offgrid_popup'];
 const PHOTO_RE = /^(img\/[a-z0-9._\/-]+|\/api\/img\/[a-f0-9]{20})$/i;
 const cleanPhotos = (o) => {
   if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
@@ -77,7 +77,7 @@ export async function onRequestPost({ request, env }) {
   }
   if (body.test) {
     const settings = await getSettings(env);
-    const r = await sendToSheet(env, settings, { 'Submitted (PKT)': pktStamp(), 'Name': 'Dashboard test row', 'WhatsApp': '-', 'Area': '-', 'Monthly bill': '-', 'Solution': '-', 'System / package': '-', 'Page': 'admin (' + user.username + ')' });
+    const r = await sendToSheet(env, settings, { 'Submitted (PKT)': pktStamp(), 'Name': 'Dashboard test row', 'WhatsApp': '-', 'Area': '-', 'Monthly bill': '-', 'Solution': '-', 'System / package': '-', 'Calculator used': '-', 'Avg daytime load': '-', 'Avg night-time load': '-', 'Exact monthly bill': '-', 'Plant size': '-', 'Panels': '-', 'Battery': '-', 'Est. annual savings': '-', 'Payback': '-', 'Page': 'admin (' + user.username + ')' });
     return json({ ok: !!r.ok, error: r.error });
   }
   return json({ ok: true, settings: can(user, 'sheet') ? await getSettings(env) : null });

@@ -17,7 +17,7 @@
 <script>(function(){var t;try{t=localStorage.getItem('ace-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t)})();</script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@24,500,0..1&display=block" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=2c0b01120d">
+<link rel="stylesheet" href="admin.css?v=292caf4041">
 </head>
 <body>
 <!-- Sign in -->
@@ -88,7 +88,7 @@
       <header class="vh"><div><h1>Enquiries</h1><p class="muted">Survey requests from the website. Every one is also saved in your Google Sheet.</p></div>
         <div class="vh-r"><button class="icon-btn" id="alertBtn" type="button" aria-pressed="true" aria-label="Alert sound for new enquiries: on" title="Alert sound for new enquiries: on"><span class="ms">notifications_active</span></button><div class="search"><span class="ms">search</span><input id="leadSearch" placeholder="Search name, phone or area" aria-label="Search enquiries"></div></div></header>
       <div class="chips" id="statusFilter" role="group" aria-label="Filter by status"></div>
-      <div class="chips" id="leadFilter" role="group" aria-label="Filter by solution"><button class="on" data-f="">All</button><button data-f="On-Grid">On-Grid</button><button data-f="Hybrid">Hybrid</button><button data-f="Off-Grid">Off-Grid</button><button data-f="Captive">Captive</button></div>
+      <div class="chips" id="leadFilter" role="group" aria-label="Filter by solution"><button class="on" data-f="">All</button><button data-f="On-Grid">On-Grid</button><button data-f="Hybrid">Hybrid</button><button data-f="Off-Grid">Off-Grid</button><button data-f="Captive">Captive</button><button data-f="BESS">BESS</button><button data-f="calc">From calculator</button></div>
       <div class="card flush"><div id="leadList"></div></div>
     </section>
 
@@ -96,7 +96,7 @@
     <section class="view" data-view="packages" hidden>
       <header class="vh"><div><h1>Packages and prices</h1><p class="muted">What visitors see in the Solar Packages pop-up. Prices are in PKR.</p></div>
         <div class="vh-r"><button class="btn ghost" id="addPkg" type="button"><span class="ms">add</span>Add package</button></div></header>
-      <div class="chips" id="pkgSeg" role="group" aria-label="Solution"><button class="on" data-p="ongrid">On-Grid</button><button data-p="hybrid">Hybrid</button><button data-p="storage">Lithium suites</button><button data-p="offgrid">Off-Grid</button><button data-p="captive">Captive</button></div>
+      <div class="chips" id="pkgSeg" role="group" aria-label="Solution"><button class="on" data-p="ongrid">On-Grid</button><button data-p="hybrid">Hybrid</button><button data-p="storage">Lithium suites</button><button data-p="offgrid">Off-Grid</button><button data-p="captive">Captive</button><button data-p="bess">BESS</button></div>
       <div id="pkgList" class="stack"></div>
     </section>
 
@@ -219,6 +219,6 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="admin.js?v=f99343c6f2"></script>
+<script src="admin.js?v=5c8e5e4498"></script>
 </body>
 </html>

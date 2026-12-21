@@ -50,7 +50,7 @@
   var can = function (perm) { return !!(D && D.user && D.user.perms.indexOf(perm) > -1); };
   var allowed = function (view) { if (view === 'home') return true; var m = PERM_INFO.filter(function (x) { return x.view === view; })[0]; return !!m && can(m.p); };
 
-  var KINDS = { ongrid: 'On-Grid', hybrid: 'Hybrid', storage: 'Lithium suite', offgrid: 'Off-Grid', captive: 'Captive' };
+  var KINDS = { ongrid: 'On-Grid', hybrid: 'Hybrid', storage: 'Lithium suite', offgrid: 'Off-Grid', captive: 'Captive', bess: 'BESS' };
 
   function call(url, method, body) {
     return fetch(url, { method: method, headers: { 'authorization': 'Bearer ' + (token || ''), 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
@@ -170,7 +170,7 @@
   function renderHome() {
     var L = leads(), today = L.filter(isToday).length, h = new Date().getHours();
     $('#hello').textContent = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ', Ace Solar';
-    var P = D.content.packages, nPk = ['ongrid', 'hybrid', 'storage', 'offgrid', 'captive'].reduce(function (a, k) { return a + (P[k] || []).length; }, 0);
+    var P = D.content.packages, nPk = ['ongrid', 'hybrid', 'storage', 'offgrid', 'captive', 'bess'].reduce(function (a, k) { return a + (P[k] || []).length; }, 0);
     $('#homeStats').innerHTML =
       (can('leads') ? '<div class="stat"><small><span class="ms">today</span>Enquiries today</small><b>' + today + '</b></div><div class="stat"><small><span class="ms">inbox</span>All enquiries</small><b>' + L.length + '</b></div>' : '') +
       '<div class="stat"><small><span class="ms">sell</span>Packages live</small><b>' + nPk + '</b></div>' +
@@ -193,16 +193,19 @@
   function telOf(phone) { return 'tel:' + String(phone).replace(/[^\d+]/g, ''); }
   function firstName(n) { return String(n || '').trim().split(/\s+/)[0]; }
   // A ready-to-send WhatsApp greeting, so the team can reply in one tap and edit it before sending.
+  // Fields the website savings calculator adds to an enquiry (empty on older or non-calculator enquiries)
+  var CALC_F = [['Calculator used', 'calculate'], ['Plant size', 'solar_power'], ['Panels', 'grid_view'], ['Battery', 'battery_charging_full'], ['Avg daytime load', 'wb_sunny'], ['Avg night-time load', 'dark_mode'], ['Exact monthly bill', 'receipt_long'], ['Est. annual savings', 'savings'], ['Payback', 'hourglass_bottom']];
+  function hasCalc(l) { return !!(l && l['Plant size']); }
   function waGreeting(l) {
-    var what = l.Solution ? ' for a ' + l.Solution + ' system' : '';
+    var what = hasCalc(l) ? ' for your ' + l['Plant size'] + (l.Solution ? ' ' + l.Solution : '') + ' system' : l.Solution ? ' for a ' + l.Solution + ' system' : '';
     return 'Assalam o Alaikum ' + firstName(l.Name) + ', this is Ace Solar Energy. Thank you for requesting a free engineer survey' + what + (l.Area ? ' in ' + l.Area : '') + '. When would be a good time for our engineer to visit?';
   }
   function filteredLeads() {
     var q = ($('#leadSearch').value || '').toLowerCase();
     return leads().filter(function (l) {
-      if (leadFilter && l.Solution !== leadFilter) return false;
+      if (leadFilter === 'calc' ? !hasCalc(l) : leadFilter && l.Solution !== leadFilter) return false;
       if (statusFilter && stOf(l) !== statusFilter) return false;
-      return !q || [l.Name, l.WhatsApp, l.Area, l.Message].join(' ').toLowerCase().indexOf(q) > -1;
+      return !q || [l.Name, l.WhatsApp, l.Area, l.Message, l['System / package']].concat(CALC_F.map(function (f) { return l[f[0]]; })).join(' ').toLowerCase().indexOf(q) > -1;
     });
   }
   function renderLeads() {
@@ -214,7 +217,7 @@
     $('#leadList').innerHTML = L.length ? L.map(function (l) {
       return '<div class="lead" data-lead="' + esc(l.id) + '" role="button" tabindex="0" aria-label="Open enquiry from ' + esc(l.Name) + '"><div><div class="who-l"><b>' + esc(l.Name) + '</b>' + stPill(stOf(l)) + '</div><span>' + esc(l['Submitted (PKT)']) + '</span>' + (l.Message ? '<p class="lead-msg"><span class="ms">chat_bubble</span>' + esc(l.Message) + '</p>' : '') + '</div>' +
         '<div class="hide-s"><b>' + esc(l.Area) + '</b><span>' + esc(l['Monthly bill']) + '</span></div>' +
-        '<div class="hide-s"><span class="pill">' + esc(l.Solution) + '</span><br><span>' + esc(l['System / package']) + '</span></div>' +
+        '<div class="hide-s"><span class="pill">' + esc(l.Solution) + '</span>' + (hasCalc(l) ? ' <span class="pill calc">Calculator</span>' : '') + '<br><span>' + esc(l['System / package']) + '</span></div>' +
         '<div class="lead-acts"><a class="icon-btn wa" data-act="whatsapp" href="' + waLink(l.WhatsApp) + '?text=' + encodeURIComponent(waGreeting(l)) + '" target="_blank" rel="noopener" aria-label="WhatsApp ' + esc(l.Name) + '"><span class="ms">chat</span></a><a class="icon-btn" data-act="call" href="' + telOf(l.WhatsApp) + '" aria-label="Call ' + esc(l.Name) + '"><span class="ms">call</span></a></div></div>';
     }).join('') : '<div class="empty"><span class="ms">' + (all.length ? 'search_off' : 'inbox') + '</span>' + (all.length ? 'No enquiries match your search.' : 'No enquiries yet. When someone books a survey, it appears here and in your Google Sheet.') + '</div>';
   }
@@ -227,7 +230,8 @@
   function cell(icon, label, val, cls) { return '<div class="lc-cell ' + (cls || '') + '"><small><span class="ms">' + icon + '</span>' + label + '</small>' + (val || '<b>Not given</b>') + '</div>'; }
   function detailsText(l) {
     return ['Name: ' + l.Name, 'WhatsApp: ' + l.WhatsApp, 'City: ' + l.Area, 'Monthly bill: ' + l['Monthly bill'], 'Solution: ' + (l.Solution || '-'),
-      'System / package: ' + (l['System / package'] || '-'), 'Received: ' + l['Submitted (PKT)'], 'Status: ' + stOf(l)].concat(l.Message ? ['Message: ' + l.Message] : []).join('\n');
+      'System / package: ' + (l['System / package'] || '-')].concat(hasCalc(l) ? CALC_F.map(function (f) { return f[0] + ': ' + (l[f[0]] || '-'); }) : [])
+      .concat(['Received: ' + l['Submitted (PKT)'], 'Status: ' + stOf(l)]).concat(l.Message ? ['Message: ' + l.Message] : []).join('\n');
   }
   function openLead(id, list) {
     var l = leadById(id); if (!l) return;
@@ -250,7 +254,9 @@
       cell('solar_power', 'Solution', l.Solution ? '<b>' + esc(l.Solution) + '</b>' : '') +
       cell('bolt', 'System / package', l['System / package'] ? '<b>' + esc(l['System / package']) + '</b>' : '') +
       cell('receipt_long', 'Monthly electricity bill', l['Monthly bill'] ? '<b>' + esc(l['Monthly bill']) + '</b>' : '') +
-      cell('language', 'Sent from page', /^https?:\/\//.test(page) ? '<a href="' + esc(page) + '" target="_blank" rel="noopener">' + esc(pageShort) + '</a>' : (page ? '<b>' + esc(page) + '</b>' : ''));
+      cell('language', 'Sent from page', /^https?:\/\//.test(page) ? '<a href="' + esc(page) + '" target="_blank" rel="noopener">' + esc(pageShort) + '</a>' : (page ? '<b>' + esc(page) + '</b>' : '')) +
+      (hasCalc(l) ? '<div class="lc-sub"><span class="ms">calculate</span>System the visitor built in the website calculator</div>' +
+        CALC_F.map(function (f) { return cell(f[1], f[0] === 'Calculator used' ? 'Calculator' : f[0], l[f[0]] ? '<b>' + esc(l[f[0]]) + '</b>' : '', f[0] === 'Calculator used' ? 'lc-full' : ''); }).join('') : '');
     $('#lcMsgWrap').hidden = !l.Message; $('#lcMsg').textContent = l.Message || '';
     var A = l.activity || [], ICON = { note: 'sticky_note_2', status: 'flag', whatsapp: 'chat', call: 'call' };
     $('#lcAct').innerHTML = A.map(function (a) { return '<li class="k-' + esc(a.kind) + '"><span class="ic"><span class="ms">' + (ICON[a.kind] || 'history') + '</span></span><div><p>' + esc(a.text) + '</p><span>' + esc(a.by) + ' &middot; ' + esc(when(a.at)) + '</span></div></li>'; }).join('') +
@@ -513,9 +519,10 @@
   var PHOTO_SLOTS = [
     { k: 'sol_ongrid', t: 'Solar Solutions card: On-Grid', d: 'Shown on the first card in Engineered for reliability.', def: 'img/hero-day-800.webp' },
     { k: 'sol_hybrid', t: 'Solar Solutions card: Hybrid', d: 'Shown on the second card.', def: 'img/inverter-wall-800.webp' },
-    { k: 'sol_offgrid', t: 'Solar Solutions card: Off-Grid', d: 'Shown on the third card.', def: 'img/hero-dusk-800.webp' },
+    { k: 'sol_offgrid', t: 'Solar Solutions card: Off-Grid', d: 'Shown on the third card.', def: 'img/offgrid-site-1200.webp?v=1' },
     { k: 'sol_captive', t: 'Solar Solutions card: Captive', d: 'Shown on the fourth card.', def: 'img/commercial-roof-800.webp' },
-    { k: 'offgrid_popup', t: 'Off-Grid package window', d: 'The picture inside the Off-Grid packages window.', def: 'img/hero-dusk-800.webp' }
+    { k: 'sol_bess', t: 'Solar Solutions card: BESS', d: 'Shown on the fifth card, and inside the BESS packages window.', def: 'img/bess.svg' },
+    { k: 'offgrid_popup', t: 'Off-Grid package window', d: 'The picture inside the Off-Grid packages window.', def: 'img/offgrid-site-1200.webp?v=1' }
   ];
   function renderPhotos() {
     var P = D.content.photos || (D.content.photos = {});

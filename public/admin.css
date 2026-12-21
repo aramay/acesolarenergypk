@@ -250,6 +250,8 @@ input:focus,textarea:focus{outline:none;border-color:#7bd0ff;box-shadow:0 0 0 3p
 .st-seg button[aria-checked=true]{border-color:currentColor}
 .lc-acts{display:flex;flex-wrap:wrap;gap:8px}
 .wa-btn{background:#25d366;color:#05230f}.wa-btn:hover{background:#2ee070}
+.lc-sub{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--card2,rgba(255,255,255,.04));font-weight:700;font-size:15px}.lc-sub .ms{color:var(--grn2,#34d399);font-size:20px}
+.lc-cell.lc-full{grid-column:1/-1}.pill.calc{background:rgba(16,185,129,.14);color:#34d399;border-color:rgba(16,185,129,.4)}
 .lc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .lc-cell{background:var(--card);padding:14px 16px;min-width:0}
 .lc-cell small{display:flex;gap:6px;align-items:center;color:var(--mut);font-size:14px;margin-bottom:3px}.lc-cell small .ms{font-size:17px}
