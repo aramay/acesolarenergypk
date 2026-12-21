@@ -2,6 +2,22 @@
 
 Work by Umer Masood Studio for Ace Solar Energy.
 
+## Version 1.7 (22 Dec 2026): Solutions in one row with BESS, two-tab calculator, hero card, design polish
+Website
+- Solar Solutions: all five packages now sit in one row on one screen (no slider); three plus two on tablets and stacked on phones. Card text is shorter and the buttons are clearer.
+- New package: BESS Energy Storage for factories, hospitals and cold storages, sized per site. It appears in the Solar Packages menu, the mobile menu, the footer on every page, the packages window and the survey form.
+- Why Ace Solar cards: "In solar business since 2008" with "Net Metering pioneers" as a red subtitle; turnkey project execution text; after-sales text now reads "Field teams ready to help customers when their system needs it."; "Top tier hardware only".
+- Opening section example card: visitors type a system size and choose a system type; the first box shows the average output; Summer and Winter selectors; the timeline follows the season.
+- Calculator: two tabs, "Use my own figures" and "Start from a typical home"; 645 W Tier-1 panels; payback wording; "Lock in this size" fills the survey form with the calculated system.
+- Survey form: City choices limited to Punjab and Khyber Pakhtunkhwa; Captive shows "(for day use only)"; new survey text about the PEC-registered engineer.
+- Credentials strip: PPIB / AEDB Certified, PEC Registered.
+- Package wording: Hybrid, Captive and On-Grid texts updated; parts lists corrected; backup section heading updated; "Exclusive Tier-1 Hardware" in the brands section.
+- Off-Grid card has a new off-grid site photo; the Ace logo now sits in the same place on every project photo.
+- Design: sections are separated by contrasting bands, the gaps between sections are smaller (most of all on phones), no text is cut off, the phone action bar stays a fixed size, and the phone menu joins the header with no gap.
+Dashboard and enquiries
+- Enquiries keep every calculator figure in its own field, in the dashboard and the Google Sheet.
+- BESS added to the enquiry filter, the package editor and the site photos.
+
 ## Version 1.6 (19 Dec 2026): Brands, reviews, packages, projects, office hours and enquiry sheet
 Website
 - Opening section: the top label now reads "Net Metering Specialists" and the line reads "Pakistan's premier solar company."
