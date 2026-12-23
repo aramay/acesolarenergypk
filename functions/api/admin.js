@@ -9,6 +9,7 @@
 // GET returns what they may see. POST saves only the sections they may edit (contact, packages, projects) and the sheet settings.
 import { json, getContent, getSettings, sendToSheet, currentUser, can, pktStamp } from './_lib.js';
 import { withIds } from './leads.js';
+import { robotEmail, checkSheet, setupSheet, saveRobot, removeRobot } from './_gsheets.js';
 
 // Brands: keep only entries with a name and a logo that lives on this site (bundled or uploaded from the dashboard).
 const LOGO_RE = /^(img\/brands\/[a-z0-9._-]+|\/api\/img\/[a-f0-9]{20})$/i;
@@ -37,7 +38,9 @@ export async function onRequestGet({ request, env }) {
     content: await getContent(env, request),
     settings: can(user, 'sheet') ? await getSettings(env) : null,
     leads: can(user, 'leads') ? withIds((await env.ACE.get('leads', 'json')) || []) : null,
-    sheetsConnected: !!env.APPS_SCRIPT_URL
+    sheetsConnected: !!(env.APPS_SCRIPT_URL || (await robotEmail(env))),
+    robotEmail: can(user, 'sheet') ? await robotEmail(env) : '',
+    canRobot: can(user, 'sheet') && user.role === 'admin'
   });
 }
 
@@ -48,13 +51,28 @@ export async function onRequestPost({ request, env }) {
   try { body = await request.json(); } catch { return json({ ok: false, error: 'Bad request' }, 400); }
   const denied = (what) => json({ ok: false, error: 'Your account does not have access to ' + what + '.' }, 403);
 
-  if (body.settings || body.test) {
+  if (body.settings || body.test || body.check || body.setup || body.robotKey || body.robotRemove) {
     if (!can(user, 'sheet')) return denied('Google Sheets settings');
   }
   if (body.settings) {
     const s = { sheetUrl: String(body.settings.sheetUrl || '').trim(), sheetTab: String(body.settings.sheetTab || '').trim().slice(0, 60) || 'Website Leads' };
     if (!SHEET_RE.test(s.sheetUrl)) return json({ ok: false, error: 'Paste the full Google Sheet link (docs.google.com/spreadsheets/d/...)' }, 422);
     await env.ACE.put('settings', JSON.stringify(s));
+    return json({ ok: true, settings: s, check: await checkSheet(env, s) });
+  }
+  if (body.robotKey || body.robotRemove) {
+    if (user.role !== 'admin') return denied('connecting the website robot (admins only)');
+    if (body.robotRemove) { await removeRobot(env); return json({ ok: true, robotEmail: '' }); }
+    if (String(body.robotKey).length > 10000) return json({ ok: false, error: 'That file is too large to be a robot key.' }, 422);
+    const r = await saveRobot(env, String(body.robotKey));
+    if (!r.ok) return json(r, 422);
+    return json({ ok: true, robotEmail: r.email, check: await checkSheet(env, await getSettings(env)) });
+  }
+  if (body.check) return json({ ok: true, check: await checkSheet(env, await getSettings(env)) });
+  if (body.setup) {
+    const s = await getSettings(env);
+    try { await setupSheet(env, s); } catch (e) { return json({ ok: false, error: e.message, code: e.code }, 422); }
+    return json({ ok: true, check: await checkSheet(env, s) });
   }
   if (body.content) {
     // Start from what is saved and copy over only the sections this person is allowed to edit.

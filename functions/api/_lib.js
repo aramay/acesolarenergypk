@@ -6,6 +6,7 @@
  * use of the code is as set out in the Investment Plan. See NOTICE.md.
  */
 // Shared helpers for the Ace Solar preview API (Cloudflare Pages Functions + KV binding ACE).
+import { robot, appendRow } from './_gsheets.js';
 export const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
@@ -26,8 +27,14 @@ export async function getSettings(env) {
   return { ...DEFAULT_SETTINGS, ...(saved || {}) };
 }
 
-// Sends one row to the Google Apps Script web app, which appends it to the chosen sheet and tab.
+// Sends one row to the chosen sheet and tab. The website's own Google robot writes it when the sheet is
+// shared with the robot; otherwise the older Apps Script connection is used, so a sheet connected before
+// the robot existed keeps working.
 export async function sendToSheet(env, settings, row) {
+  if (await robot(env)) {
+    try { await appendRow(env, settings, row); return { ok: true, via: 'robot' }; }
+    catch (e) { if (!env.APPS_SCRIPT_URL) return { ok: false, error: e.message }; } // any problem: use the earlier connection
+  }
   if (!env.APPS_SCRIPT_URL) return { ok: false, error: 'Sheets connection not set up yet' };
   const r = await fetch(env.APPS_SCRIPT_URL, {
     method: 'POST',
@@ -36,7 +43,7 @@ export async function sendToSheet(env, settings, row) {
     redirect: 'follow'
   });
   const text = await r.text();
-  try { return JSON.parse(text); } catch { return { ok: false, error: 'Unexpected reply from Google' }; }
+  try { const j = JSON.parse(text); j.via = 'script'; return j; } catch { return { ok: false, error: 'Unexpected reply from Google' }; }
 }
 
 /* ---------- Accounts and permissions ----------

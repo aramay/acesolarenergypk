@@ -178,7 +178,7 @@
       (can('sheet') ? '<div class="stat ' + (D.sheetsConnected ? 'ok' : 'warn') + '"><small><span class="ms">table_view</span>Google Sheet</small><b>' + (D.sheetsConnected ? 'Connected' : 'Not connected') + '</b></div>' : '');
     $('#homeLeads').closest('.card').hidden = !can('leads');
     $('#homeLeads').innerHTML = L.length ? '<div class="mini">' + L.slice(0, 5).map(function (l) {
-      return '<div class="mini-row" data-lead="' + esc(l.id) + '" role="button" tabindex="0"><div><b>' + esc(l.Name) + '</b><span>' + esc(l.Area) + ' &middot; ' + esc(l.Solution) + '</span></div><div class="r"><b>' + esc(l.WhatsApp) + '</b><span>' + esc(String(l['Submitted (PKT)']).split(',')[0]) + '</span></div></div>';
+      return '<div class="mini-row" data-lead="' + esc(l.id) + '" role="button" tabindex="0"><div><b>' + esc(l.Name) + '</b><span>' + [esc(srcOf(l))].concat(l.Area ? [esc(l.Area)] : [], l.Solution ? [esc(l.Solution)] : []).join(' &middot; ') + '</span></div><div class="r"><b>' + esc(l.WhatsApp) + '</b><span>' + esc(String(l['Submitted (PKT)']).split(',')[0]) + '</span></div></div>';
     }).join('') + '</div>' : '<div class="empty"><span class="ms">inbox</span>No enquiries yet. New survey requests will appear here.</div>';
     if (D.settings) $('#quickSheet').textContent = D.sheetsConnected ? 'Connected: ' + D.settings.sheetTab : 'Not connected yet';
     var b = $('#navLeads'); b.textContent = today; b.hidden = !today;
@@ -190,6 +190,20 @@
   function stOf(l) { return l.status || 'New'; }
   function stCls(s) { return 's-' + s.toLowerCase().replace(/\s+/g, '-'); }
   function stPill(s) { return '<span class="st ' + stCls(s) + '">' + esc(s) + '</span>'; }
+  // Where an enquiry came from. Website enquiries say "Website" or "Website \u00b7 via Facebook"; older ones have no Source and count as Website.
+  var SOURCES = [['Website', 'language'], ['Facebook', 'thumb_up'], ['Instagram', 'photo_camera'], ['TikTok', 'music_note'], ['LinkedIn', 'work'], ['WhatsApp', 'chat'], ['Phone call', 'call'], ['Walk-in', 'storefront'], ['Referral', 'group'], ['Other', 'more_horiz']];
+  var MANUAL = SOURCES.slice(1), srcFilter = '';
+  function srcOf(l) { return String((l && l.Source) || 'Website'); }
+  function srcBase(l) { return srcOf(l).split(' \u00b7 ')[0]; }
+  function srcVia(l) { var m = srcOf(l).match(/ \u00b7 via (.+)$/); return m ? m[1] : ''; }
+  function srcSlug(s) { return 'src-' + String(s).toLowerCase().replace(/[^a-z]+/g, ''); }
+  function srcIcon(s) { var x = SOURCES.filter(function (p) { return p[0] === s; })[0]; return x ? x[1] : 'more_horiz'; }
+  function srcBadge(l) {
+    var b = srcBase(l), v = srcVia(l), note = b === 'Other' ? srcOf(l).split(' \u00b7 ')[1] : '';
+    return '<span class="src ' + srcSlug(b) + '" title="Came from: ' + esc(srcOf(l)) + '"><span class="ms">' + srcIcon(b) + '</span>' + esc(note ? 'Other: ' + note : b) + (v ? '<span class="src-v">&middot; via ' + esc(v) + '</span>' : '') + '</span>';
+  }
+  // A platform filter (e.g. Facebook) also shows website visitors who came from that platform.
+  function srcMatch(l, f) { return !f || srcBase(l) === f || srcVia(l) === f; }
   function telOf(phone) { return 'tel:' + String(phone).replace(/[^\d+]/g, ''); }
   function firstName(n) { return String(n || '').trim().split(/\s+/)[0]; }
   // A ready-to-send WhatsApp greeting, so the team can reply in one tap and edit it before sending.
@@ -205,7 +219,8 @@
     return leads().filter(function (l) {
       if (leadFilter === 'calc' ? !hasCalc(l) : leadFilter && l.Solution !== leadFilter) return false;
       if (statusFilter && stOf(l) !== statusFilter) return false;
-      return !q || [l.Name, l.WhatsApp, l.Area, l.Message, l['System / package']].concat(CALC_F.map(function (f) { return l[f[0]]; })).join(' ').toLowerCase().indexOf(q) > -1;
+      if (!srcMatch(l, srcFilter)) return false;
+      return !q || [l.Name, l.WhatsApp, l.Area, srcOf(l), l['Added by'], l.Message, l['System / package']].concat(CALC_F.map(function (f) { return l[f[0]]; })).join(' ').toLowerCase().indexOf(q) > -1;
     });
   }
   function renderLeads() {
@@ -214,8 +229,14 @@
       var v = s === 'All' ? '' : s, n = v ? all.filter(function (l) { return stOf(l) === v; }).length : all.length;
       return '<button type="button" data-s="' + esc(v) + '" class="' + (v === statusFilter ? 'on' : '') + '">' + esc(s) + '<i>' + n + '</i></button>';
     }).join('');
+    $('#srcFilter').innerHTML = '<span class="chips-l">Came from</span>' + [['', 'All sources']].concat(SOURCES).map(function (p) {
+      var v = p[1] && p[0] !== '' ? p[0] : '', n = all.filter(function (l) { return srcMatch(l, v); }).length;
+      if (v && !n && v !== srcFilter) return '';
+      var tip = v && v !== 'Website' && v !== 'Phone call' && v !== 'Walk-in' && v !== 'Referral' && v !== 'Other' ? ' title="Messages from ' + esc(v) + ' and website visitors who came from ' + esc(v) + '"' : '';
+      return '<button type="button" data-src="' + esc(v) + '"' + tip + ' class="' + (v === srcFilter ? 'on' : '') + '">' + (v ? '<span class="dot ' + srcSlug(v) + '"></span>' : '') + esc(v || 'All sources') + '<i>' + n + '</i></button>';
+    }).join('');
     $('#leadList').innerHTML = L.length ? L.map(function (l) {
-      return '<div class="lead" data-lead="' + esc(l.id) + '" role="button" tabindex="0" aria-label="Open enquiry from ' + esc(l.Name) + '"><div><div class="who-l"><b>' + esc(l.Name) + '</b>' + stPill(stOf(l)) + '</div><span>' + esc(l['Submitted (PKT)']) + '</span>' + (l.Message ? '<p class="lead-msg"><span class="ms">chat_bubble</span>' + esc(l.Message) + '</p>' : '') + '</div>' +
+      return '<div class="lead" data-lead="' + esc(l.id) + '" role="button" tabindex="0" aria-label="Open enquiry from ' + esc(l.Name) + '"><div><div class="who-l"><b>' + esc(l.Name) + '</b>' + stPill(stOf(l)) + '</div><div class="src-l">' + srcBadge(l) + '</div><span>' + esc(l['Submitted (PKT)']) + '</span>' + (l.Message ? '<p class="lead-msg"><span class="ms">chat_bubble</span>' + esc(l.Message) + '</p>' : '') + '</div>' +
         '<div class="hide-s"><b>' + esc(l.Area) + '</b><span>' + esc(l['Monthly bill']) + '</span></div>' +
         '<div class="hide-s"><span class="pill">' + esc(l.Solution) + '</span>' + (hasCalc(l) ? ' <span class="pill calc">Calculator</span>' : '') + '<br><span>' + esc(l['System / package']) + '</span></div>' +
         '<div class="lead-acts"><a class="icon-btn wa" data-act="whatsapp" href="' + waLink(l.WhatsApp) + '?text=' + encodeURIComponent(waGreeting(l)) + '" target="_blank" rel="noopener" aria-label="WhatsApp ' + esc(l.Name) + '"><span class="ms">chat</span></a><a class="icon-btn" data-act="call" href="' + telOf(l.WhatsApp) + '" aria-label="Call ' + esc(l.Name) + '"><span class="ms">call</span></a></div></div>';
@@ -229,9 +250,9 @@
   function when(iso) { var d = new Date(iso); return d.toLocaleString('en-GB', { timeZone: 'Asia/Karachi', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }); }
   function cell(icon, label, val, cls) { return '<div class="lc-cell ' + (cls || '') + '"><small><span class="ms">' + icon + '</span>' + label + '</small>' + (val || '<b>Not given</b>') + '</div>'; }
   function detailsText(l) {
-    return ['Name: ' + l.Name, 'WhatsApp: ' + l.WhatsApp, 'City: ' + l.Area, 'Monthly bill: ' + l['Monthly bill'], 'Solution: ' + (l.Solution || '-'),
+    return ['Name: ' + l.Name, 'Came from: ' + srcOf(l), 'WhatsApp: ' + l.WhatsApp, 'City: ' + l.Area, 'Monthly bill: ' + l['Monthly bill'], 'Solution: ' + (l.Solution || '-'),
       'System / package: ' + (l['System / package'] || '-')].concat(hasCalc(l) ? CALC_F.map(function (f) { return f[0] + ': ' + (l[f[0]] || '-'); }) : [])
-      .concat(['Received: ' + l['Submitted (PKT)'], 'Status: ' + stOf(l)]).concat(l.Message ? ['Message: ' + l.Message] : []).join('\n');
+      .concat(['Received: ' + l['Submitted (PKT)'], 'Status: ' + stOf(l)], l['Added by'] && l['Added by'] !== 'Website form' ? ['Added by: ' + l['Added by']] : []).concat(l.Message ? ['Message: ' + l.Message] : []).join('\n');
   }
   function openLead(id, list) {
     var l = leadById(id); if (!l) return;
@@ -249,18 +270,20 @@
     var page = String(l.Page || ''), path = page.replace(/^https?:\/\/[^/]+/, '').split('#')[0].split('?')[0] || '/', sec = (page.split('#')[1] || '').replace(/[-_]/g, ' ');
     var pageShort = (path === '/' ? 'Home page' : path.replace(/^\/|\.html$/g, '').replace(/[-_/]/g, ' ')) + (sec ? ', ' + sec + ' section' : '');
     $('#lcInfo').innerHTML =
+      cell(srcIcon(srcBase(l)), 'Came from', '<div class="src-l">' + srcBadge(l) + '</div>' + (l['Added by'] && l['Added by'] !== 'Website form' ? '<span class="lc-by">Added by ' + esc(l['Added by']) + '</span>' : ''), 'lc-full') +
       cell('call', 'WhatsApp / phone', '<b>' + esc(l.WhatsApp) + '</b>') +
       cell('location_on', 'City', l.Area ? '<b>' + esc(l.Area) + '</b>' : '') +
       cell('solar_power', 'Solution', l.Solution ? '<b>' + esc(l.Solution) + '</b>' : '') +
       cell('bolt', 'System / package', l['System / package'] ? '<b>' + esc(l['System / package']) + '</b>' : '') +
       cell('receipt_long', 'Monthly electricity bill', l['Monthly bill'] ? '<b>' + esc(l['Monthly bill']) + '</b>' : '') +
-      cell('language', 'Sent from page', /^https?:\/\//.test(page) ? '<a href="' + esc(page) + '" target="_blank" rel="noopener">' + esc(pageShort) + '</a>' : (page ? '<b>' + esc(page) + '</b>' : '')) +
+      (l.manual ? '' : cell('language', 'Sent from page', /^https?:\/\//.test(page) ? '<a href="' + esc(page) + '" target="_blank" rel="noopener">' + esc(pageShort) + '</a>' : (page ? '<b>' + esc(page) + '</b>' : ''))) +
       (hasCalc(l) ? '<div class="lc-sub"><span class="ms">calculate</span>System the visitor built in the website calculator</div>' +
         CALC_F.map(function (f) { return cell(f[1], f[0] === 'Calculator used' ? 'Calculator' : f[0], l[f[0]] ? '<b>' + esc(l[f[0]]) + '</b>' : '', f[0] === 'Calculator used' ? 'lc-full' : ''); }).join('') : '');
     $('#lcMsgWrap').hidden = !l.Message; $('#lcMsg').textContent = l.Message || '';
-    var A = l.activity || [], ICON = { note: 'sticky_note_2', status: 'flag', whatsapp: 'chat', call: 'call' };
+    var A = (l.activity || []).filter(function (a) { return a.kind !== 'added'; }), added = (l.activity || []).filter(function (a) { return a.kind === 'added'; })[0], ICON = { note: 'sticky_note_2', status: 'flag', whatsapp: 'chat', call: 'call' };
     $('#lcAct').innerHTML = A.map(function (a) { return '<li class="k-' + esc(a.kind) + '"><span class="ic"><span class="ms">' + (ICON[a.kind] || 'history') + '</span></span><div><p>' + esc(a.text) + '</p><span>' + esc(a.by) + ' &middot; ' + esc(when(a.at)) + '</span></div></li>'; }).join('') +
-      '<li><span class="ic"><span class="ms">inbox</span></span><div><p>Survey request received from the website</p><span>' + esc(l['Submitted (PKT)']) + '</span></div></li>';
+      (l.manual ? '<li><span class="ic"><span class="ms">person_add</span></span><div><p>Added by hand from ' + esc(srcOf(l)) + '</p><span>' + esc(l['Added by'] || (added && added.by) || '') + (added ? ' &middot; ' + esc(when(added.at)) : '') + '</span></div></li>'
+        : '<li><span class="ic"><span class="ms">inbox</span></span><div><p>Survey request received from the website' + (srcVia(l) ? ' (visitor came from ' + esc(srcVia(l)) + ')' : '') + '</p><span>' + esc(l['Submitted (PKT)']) + '</span></div></li>');
     $('#lcDel').hidden = D.user.role !== 'admin';
     var back = $('#leadCard'); if (back.hidden) { back.hidden = false; document.body.style.overflow = 'hidden'; $('#lcClose').focus(); }
     $('.lc-body').scrollTop = 0;
@@ -317,23 +340,122 @@
       D.leads = leads().filter(function (x) { return x.id !== l.id; }); closeLead(); renderLeads(); renderHome(); toast('Enquiry deleted.');
     }).catch(function () {});
   });
+  $('#srcFilter').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; srcFilter = b.dataset.src; renderLeads(); });
+
+  /* ---------- Add an enquiry by hand (phone, WhatsApp, social media, walk-in) ---------- */
+  var alSrc = '', alSolV = '', alBusy = false;
+  function alErr(errors) {
+    $$('#addLeadEd .al-err').forEach(function (p) { var m = errors && errors[p.dataset.for]; p.hidden = !m; p.textContent = m || ''; var f = p.closest('.field'); if (f) f.classList.toggle('bad', !!m); });
+  }
+  function paintSrc() {
+    $('#alSource').innerHTML = MANUAL.map(function (p) { var on = p[0] === alSrc; return '<button type="button" role="radio" aria-checked="' + on + '" data-v="' + esc(p[0]) + '" class="src-opt ' + srcSlug(p[0]) + (on ? ' on' : '') + '"><span class="ms">' + p[1] + '</span>' + esc(p[0]) + '</button>'; }).join('');
+    $('#alWhereWrap').hidden = alSrc !== 'Other';
+  }
+  function openAddLead() {
+    alSrc = ''; alSolV = ''; alErr(null); paintSrc();
+    ['#alName', '#alPhone', '#alArea', '#alSize', '#alMsg', '#alWhere'].forEach(function (s) { $(s).value = ''; });
+    $('#alBill').value = '';
+    var now = new Date(Date.now() + 5 * 3600000); $('#alDate').value = now.toISOString().slice(0, 10); $('#alDate').max = $('#alDate').value;
+    $$('#alSol button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === ''); b.setAttribute('aria-checked', String(b.dataset.v === '')); });
+    $('#addLeadEd').hidden = false; document.body.style.overflow = 'hidden'; $('#addLeadEd .lc-body').scrollTop = 0;
+    var first = $('#alSource button'); if (first) first.focus();
+  }
+  function closeAddLead() { $('#addLeadEd').hidden = true; document.body.style.overflow = ''; var b = $('#addLead'); if (b) b.focus(); }
+  $('#addLead').addEventListener('click', openAddLead);
+  $('#alClose').addEventListener('click', closeAddLead); $('#alCancel').addEventListener('click', closeAddLead);
+  $('#addLeadEd').addEventListener('click', function (e) { if (e.target === this) closeAddLead(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#addLeadEd').hidden) closeAddLead(); });
+  $('#alSource').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; alSrc = b.dataset.v; paintSrc(); var p = $('#addLeadEd .al-err[data-for=source]'); p.hidden = true; if (alSrc === 'Other') $('#alWhere').focus(); });
+  $('#alSol').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; alSolV = b.dataset.v; $$('#alSol button').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); }); });
+  $('#alSave').addEventListener('click', function () {
+    if (alBusy) return;
+    var body = { source: alSrc, sourceNote: $('#alWhere').value, name: $('#alName').value, phone: $('#alPhone').value, area: $('#alArea').value, bill: $('#alBill').value, solution: alSolV, size: $('#alSize').value, date: $('#alDate').value, message: $('#alMsg').value };
+    var errs = {};
+    if (!body.source) errs.source = 'Choose where the enquiry came from.';
+    if (body.name.trim().length < 2) errs.name = 'Enter the customer\u2019s name.';
+    var dg = body.phone.replace(/\D/g, ''); if (dg.length < 7 || dg.length > 15) errs.phone = 'Enter a phone or WhatsApp number.';
+    if (Object.keys(errs).length) { alErr(errs); var k = errs.source ? '#alSource button' : errs.name ? '#alName' : '#alPhone'; $(k).focus(); return; }
+    alBusy = true; var btn = this; btn.disabled = true;
+    call('/api/leads', 'POST', body).then(function (j) {
+      alBusy = false; btn.disabled = false;
+      if (!j.ok) { alErr(j.errors || null); toast(j.error || 'Could not save.', true); return; }
+      D.leads = [j.lead].concat(leads()); closeAddLead(); renderLeads(); renderHome();
+      toast('Enquiry from ' + j.lead.Name + ' added. It is also on its way to your Google Sheet.');
+    }).catch(function () { alBusy = false; btn.disabled = false; toast('Could not save. Check your connection.', true); });
+  });
   $('#leadFilter').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; leadFilter = b.dataset.f; $$('#leadFilter button').forEach(function (x) { x.classList.toggle('on', x === b); }); renderLeads(); });
 
   /* ---------- Google Sheet ---------- */
   function renderSheet() {
     $('#sheetUrl').value = D.settings.sheetUrl; $('#sheetTab').value = D.settings.sheetTab; $('#openSheet').href = D.settings.sheetUrl;
     var s = $('#sheetStatus'); s.textContent = D.sheetsConnected ? 'Connected' : 'Not connected'; s.classList.toggle('off', !D.sheetsConnected);
+    var on = !!D.robotEmail;
+    $('#robotOn').hidden = !on; $('#robotOff').hidden = on; $('#robotMail').textContent = D.robotEmail || '';
+    $('#removeRobot').hidden = !D.canRobot; $('#connectRobot').hidden = !D.canRobot; $('#robotAdminOnly').hidden = !!D.canRobot;
+    $('#checkSheet').hidden = !on; $('#robotGuide').open = !on && !sheetChecked;
+    if (on && !sheetChecked) { sheetChecked = true; checkSheet(true); }
+    else if (!on) showCheck(null);
   }
+  var sheetChecked = false;
+  function showCheck(c) {
+    var p = $('#robotState'), ok = c && c.ok;
+    if (!D.robotEmail) {
+      p.className = 'robot-state ' + (D.sheetsConnected ? 'ok' : 'bad');
+      p.innerHTML = D.sheetsConnected ? '<span class="ms">check_circle</span>Enquiries are reaching this sheet through its current connection.' : '<span class="ms">info</span>Not connected yet.';
+      $('#setupSheet').hidden = true; return;
+    }
+    p.className = 'robot-state ' + (ok ? 'ok' : 'bad');
+    if (ok) p.innerHTML = '<span class="ms">check_circle</span>Connected to "' + esc(c.title) + '". ' + (c.ready ? 'The "' + esc(D.settings.sheetTab) + '" tab is set up and ready.' : 'Press Set up this sheet to lay out the "' + esc(D.settings.sheetTab) + '" tab.');
+    else if (c && c.code === 'no-access') p.innerHTML = '<span class="ms">info</span>' + (D.sheetsConnected ? 'Enquiries reach this sheet through its current connection. ' : '') + 'The website robot is not shared on this sheet. That is fine for your current sheet; for a new sheet, share it with the robot\u2019s email as Editor, then press Check connection.';
+    else p.innerHTML = '<span class="ms">error</span>' + esc((c && c.error) || 'Could not check the sheet.');
+    $('#setupSheet').hidden = !(ok && !c.ready);
+  }
+  function checkSheet(quiet) {
+    var b = $('#checkSheet'); b.disabled = true;
+    return api('POST', { check: true }).then(function (j) { showCheck(j.check); if (!quiet) toast(j.check && j.check.ok ? 'The website robot can open this sheet.' : 'The robot cannot open this sheet yet. See the note.', !(j.check && j.check.ok)); })
+      .catch(function () { if (!quiet) toast('Could not reach the server.', true); }).then(function () { b.disabled = false; });
+  }
+  var robotText = '';
+  $('#robotFile').addEventListener('change', function () {
+    var f = this.files && this.files[0]; robotText = ''; $('#connectRobot').disabled = true;
+    if (!f) return;
+    if (f.size > 10000) { toast('That file is too large to be a robot key.', true); return; }
+    $('#robotFileName').textContent = f.name;
+    var r = new FileReader(); r.onload = function () { robotText = String(r.result || ''); $('#connectRobot').disabled = !robotText; }; r.readAsText(f);
+  });
+  $('#connectRobot').addEventListener('click', function () {
+    var b = this; if (!robotText) return; b.disabled = true;
+    api('POST', { robotKey: robotText }).then(function (j) {
+      if (!j.ok) return toast(j.error || 'Could not connect the robot.', true);
+      robotText = ''; $('#robotFile').value = ''; $('#robotFileName').textContent = 'Choose the key file (.json)';
+      D.robotEmail = j.robotEmail; renderSheet(); if (j.check) showCheck(j.check);
+      toast('Website robot connected. You can now delete the key file from your computer.');
+    }).catch(function () { toast('Could not reach the server.', true); }).then(function () { b.disabled = !robotText; });
+  });
+  $('#removeRobot').addEventListener('click', function () {
+    if (!confirm('Remove the website robot? Your current sheet keeps its connection. Sheets connected only through the robot stop receiving enquiries until you connect it again.')) return;
+    api('POST', { robotRemove: true }).then(function (j) { if (!j.ok) return toast(j.error, true); D.robotEmail = ''; sheetChecked = false; renderSheet(); toast('Website robot removed.'); });
+  });
+  $('#copyRobot').addEventListener('click', function () {
+    var m = D.robotEmail || ''; (navigator.clipboard ? navigator.clipboard.writeText(m) : Promise.reject()).then(function () { toast('Robot email copied.'); }, function () { prompt('Copy this email:', m); });
+  });
+  $('#checkSheet').addEventListener('click', function () { checkSheet(false); });
+  $('#setupSheet').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    api('POST', { setup: true }).then(function (j) { if (!j.ok) return toast(j.error, true); showCheck(j.check); toast('Sheet set up: columns, colours, drop-downs, Summary and How to use.'); })
+      .catch(function () { toast('Could not set up the sheet.', true); }).then(function () { b.disabled = false; });
+  });
   $('#saveSheet').addEventListener('click', function () {
     var b = this; b.disabled = true;
     api('POST', { settings: { sheetUrl: $('#sheetUrl').value, sheetTab: $('#sheetTab').value } }).then(function (j) {
       if (!j.ok) return toast(j.error, true);
-      D.settings = j.settings; renderSheet(); renderHome(); toast('Saved. New enquiries go to "' + j.settings.sheetTab + '".');
+      D.settings = j.settings; renderSheet(); renderHome(); if (j.check) showCheck(j.check);
+      var warn = D.robotEmail && j.check && !j.check.ok; toast(warn ? 'Saved. If this is a new sheet, share it with the website robot.' : 'Saved. New enquiries go to "' + j.settings.sheetTab + '".', warn);
     }).catch(function () { toast('Could not save. Check your connection.', true); }).then(function () { b.disabled = false; });
   });
   $('#testSheet').addEventListener('click', function () {
     var b = this; b.disabled = true;
-    api('POST', { test: true }).then(function (j) { j.ok ? toast('Test row added to your sheet.') : toast('The sheet did not accept the row. Check it is shared with the website account.', true); })
+    api('POST', { test: true }).then(function (j) { j.ok ? toast('Test row added to your sheet.') : toast(j.error || 'The sheet did not accept the row. Check it is shared with the website robot.', true); })
       .catch(function () { toast('Could not reach the sheet.', true); }).then(function () { b.disabled = false; });
   });
 

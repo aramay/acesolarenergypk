@@ -7,6 +7,24 @@
   var telHref = function (p) { return 'tel:' + String(p).replace(/[^\d+]/g, ''); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
+  /* ---------- Where this visit came from (kept for the survey form's Source, e.g. "Website \u00b7 via Facebook") ---------- */
+  (function () {
+    try {
+      if (sessionStorage.getItem('ace-via-set')) return;
+      sessionStorage.setItem('ace-via-set', '1');
+      var q = new URLSearchParams(location.search), u = (q.get('utm_source') || '').toLowerCase(), host = '';
+      try { host = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ''; } catch (x) {}
+      if (host === location.hostname) host = '';
+      var s = u || host || (q.get('fbclid') ? 'facebook' : q.get('gclid') ? 'google' : q.get('ttclid') ? 'tiktok' : q.get('li_fat_id') ? 'linkedin' : '');
+      if (!s) return;
+      var M = [[/facebook|(^|\.)fb(\.|$)|^fb_/, 'Facebook'], [/instagram|^ig$/, 'Instagram'], [/tiktok/, 'TikTok'], [/linkedin|lnkd\.in/, 'LinkedIn'], [/youtube|youtu\.be/, 'YouTube'], [/whatsapp|wa\.me/, 'WhatsApp'], [/google/, 'Google'], [/bing/, 'Bing']];
+      var via = '';
+      M.some(function (m) { if (m[0].test(s)) { via = m[1]; return true; } return false; });
+      if (!via) via = s.replace(/^www\./, '').replace(/[^a-z0-9.\-]/g, '').slice(0, 40);
+      sessionStorage.setItem('ace-via', via);
+    } catch (x) {}
+  })();
+
   function loadContent() {
     return fetch('/api/content', { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })

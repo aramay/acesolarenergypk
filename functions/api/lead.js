@@ -36,8 +36,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
     if (!v.success) return json({ ok: false, error: 'Security check failed, please try again' }, 400);
   }
 
+  // Where the visitor came from (detected on the website, e.g. Facebook): a short name or a bare domain only.
+  const via = clean(d.via, 40).replace(/[^A-Za-z0-9.\- ]/g, '');
   const row = {
     'Submitted (PKT)': pktStamp(),
+    'Source': 'Website' + (via ? ' \u00b7 via ' + via : ''),
     'Name': name, 'WhatsApp': phone, 'Area': area, 'Monthly bill': bill,
     'Solution': clean(d.solution, 30), 'System / package': clean(d.size, 120),
     // Filled only when the visitor used the savings calculator and pressed "Lock in this size"
@@ -46,6 +49,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
     'Est. annual savings': clean(d.savings, 40), 'Payback': clean(d.payback, 20),
     'Page': clean(d.page, 200),
     'Message': String(d.message == null ? '' : d.message).replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, 600)
+,
+    'Added by': 'Website form'
   };
 
   if (env.ACE) {

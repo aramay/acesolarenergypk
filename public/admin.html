@@ -17,7 +17,7 @@
 <script>(function(){var t;try{t=localStorage.getItem('ace-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t)})();</script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@24,500,0..1&display=block" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=292caf4041">
+<link rel="stylesheet" href="admin.css?v=9ac5031d60">
 </head>
 <body>
 <!-- Sign in -->
@@ -85,9 +85,10 @@
 
     <!-- Enquiries -->
     <section class="view" data-view="leads" hidden>
-      <header class="vh"><div><h1>Enquiries</h1><p class="muted">Survey requests from the website. Every one is also saved in your Google Sheet.</p></div>
-        <div class="vh-r"><button class="icon-btn" id="alertBtn" type="button" aria-pressed="true" aria-label="Alert sound for new enquiries: on" title="Alert sound for new enquiries: on"><span class="ms">notifications_active</span></button><div class="search"><span class="ms">search</span><input id="leadSearch" placeholder="Search name, phone or area" aria-label="Search enquiries"></div></div></header>
+      <header class="vh"><div><h1>Enquiries</h1><p class="muted">Survey requests from the website and enquiries your team adds by hand. Every one is also saved in your Google Sheet, with where it came from.</p></div>
+        <div class="vh-r"><button class="icon-btn" id="alertBtn" type="button" aria-pressed="true" aria-label="Alert sound for new enquiries: on" title="Alert sound for new enquiries: on"><span class="ms">notifications_active</span></button><div class="search"><span class="ms">search</span><input id="leadSearch" placeholder="Search name, phone or area" aria-label="Search enquiries"></div><button class="btn red" id="addLead" type="button"><span class="ms">add</span>Add enquiry</button></div></header>
       <div class="chips" id="statusFilter" role="group" aria-label="Filter by status"></div>
+      <div class="chips src-f" id="srcFilter" role="group" aria-label="Filter by where the enquiry came from"></div>
       <div class="chips" id="leadFilter" role="group" aria-label="Filter by solution"><button class="on" data-f="">All</button><button data-f="On-Grid">On-Grid</button><button data-f="Hybrid">Hybrid</button><button data-f="Off-Grid">Off-Grid</button><button data-f="Captive">Captive</button><button data-f="BESS">BESS</button><button data-f="calc">From calculator</button></div>
       <div class="card flush"><div id="leadList"></div></div>
     </section>
@@ -143,15 +144,44 @@
 
     <!-- Google Sheet -->
     <section class="view" data-view="sheet" hidden>
-      <header class="vh"><div><h1>Google Sheets</h1><p class="muted">Every survey request is added as a new row in this sheet.</p></div><span class="status" id="sheetStatus"></span></header>
+      <header class="vh"><div><h1>Google Sheets</h1><p class="muted">Every enquiry is added as a new row in this sheet: website enquiries and the ones your team adds here.</p></div><span class="status" id="sheetStatus"></span></header>
       <div class="card">
         <div class="grid2">
           <div class="field span2"><label for="sheetUrl">Google Sheet link</label><input id="sheetUrl" placeholder="https://docs.google.com/spreadsheets/d/..."><p class="hint">Copy it from your browser's address bar while the sheet is open.</p></div>
-          <div class="field"><label for="sheetTab">Tab name</label><input id="sheetTab" placeholder="Website Leads"><p class="hint">Created automatically if it doesn't exist.</p></div>
+          <div class="field"><label for="sheetTab">Tab name</label><input id="sheetTab" placeholder="Website Leads"><p class="hint">Created and laid out automatically if it doesn't exist.</p></div>
         </div>
-        <div class="row-btns"><button class="btn red" id="saveSheet" type="button"><span class="ms">save</span>Save sheet</button><button class="btn ghost" id="testSheet" type="button"><span class="ms">send</span>Send a test row</button><a class="btn ghost" id="openSheet" target="_blank" rel="noopener"><span class="ms">open_in_new</span>Open sheet</a></div>
+        <p class="robot-state" id="robotState" role="status"></p>
+        <div class="row-btns"><button class="btn red" id="saveSheet" type="button"><span class="ms">save</span>Save sheet</button><button class="btn ghost" id="checkSheet" type="button" hidden><span class="ms">sync</span>Check connection</button><button class="btn ghost" id="setupSheet" type="button" hidden><span class="ms">auto_fix_high</span>Set up this sheet</button><button class="btn ghost" id="testSheet" type="button"><span class="ms">send</span>Send a test row</button><a class="btn ghost" id="openSheet" target="_blank" rel="noopener"><span class="ms">open_in_new</span>Open sheet</a></div>
       </div>
-      <div class="card tip"><span class="ms">lightbulb</span><div><b>Starting a new sheet?</b><p>Create it in Google Sheets, share it with the Google account that runs the website connection, paste its link above and save. The next enquiry goes to the new sheet.</p></div></div>
+
+      <div class="card robot" id="robotCard">
+        <div class="robot-h"><span class="ms">smart_toy</span><div><b>Website robot</b><p>A Google robot account that belongs to your own Google account. It lets you connect any new sheet yourself: share the sheet with the robot's email and paste the link above. Your current sheet keeps working without it.</p></div></div>
+        <div id="robotOn" hidden>
+          <div class="robot-mail"><code id="robotMail"></code><button class="btn ghost" id="copyRobot" type="button"><span class="ms">content_copy</span>Copy email</button><button class="btn ghost" id="removeRobot" type="button"><span class="ms">link_off</span>Remove robot</button></div>
+          <p class="hint">Share a sheet with this email as <b>Editor</b> to connect it. Untick "Notify people" when you share.</p>
+        </div>
+        <div id="robotOff" hidden>
+          <p class="robot-off"><span class="ms">info</span>Not set up yet. Follow the steps below once (about 10 minutes), then upload the key file here.</p>
+          <div class="robot-up"><label class="btn ghost" for="robotFile"><span class="ms">upload_file</span><span id="robotFileName">Choose the key file (.json)</span></label><input type="file" id="robotFile" accept=".json,application/json" hidden><button class="btn red" id="connectRobot" type="button" disabled><span class="ms">link</span>Connect robot</button></div>
+          <p class="hint" id="robotAdminOnly" hidden>Only an admin can connect the robot.</p>
+        </div>
+        <details class="guide" id="robotGuide">
+          <summary><span class="ms">menu_book</span>How to create the website robot (one time)</summary>
+          <p>Do this in the Google account that owns your enquiries sheet. It is free and needs no card.</p>
+          <ol class="steps">
+            <li><b>Open Google Cloud.</b> Go to <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">console.cloud.google.com</a> and sign in with your company Google account. If Google asks, choose Pakistan and accept the terms.</li>
+            <li><b>Create a project.</b> At the top of the page, click the project list, then <b>New project</b>. Name it <b>Ace Website</b> and press <b>Create</b>. When it is ready, make sure <b>Ace Website</b> is selected at the top.</li>
+            <li><b>Turn on Google Sheets.</b> In the search bar at the top, type <b>Google Sheets API</b>, open it and press <b>Enable</b>.</li>
+            <li><b>Create the robot.</b> Search for <b>Service accounts</b> and open it. Press <b>Create service account</b>, name it <b>ace-website</b>, press <b>Create and continue</b>, skip the optional steps and press <b>Done</b>.</li>
+            <li><b>Download its key.</b> Click the robot you just made, open the <b>Keys</b> tab, then <b>Add key</b> &rsaquo; <b>Create new key</b> &rsaquo; <b>JSON</b> &rsaquo; <b>Create</b>. A small .json file downloads to your computer.</li>
+            <li><b>Connect it here.</b> Above, press <b>Choose the key file</b>, pick that file and press <b>Connect robot</b>. The robot's email appears.</li>
+            <li><b>Delete the key file</b> from your Downloads folder and empty the Recycle Bin. The website keeps its own protected copy. Do not send the file to anyone.</li>
+          </ol>
+          <p class="hint">If Google says that creating keys is turned off for your organisation, send us a message and we will help.</p>
+        </details>
+      </div>
+
+      <div class="card tip"><span class="ms">lightbulb</span><div><b>Moving to a new sheet later?</b><ol class="steps"><li>Create a new sheet in any Google account.</li><li>Press <b>Share</b> in the sheet, paste the website robot's email, choose <b>Editor</b> and share.</li><li>Paste the sheet's link above and press <b>Save sheet</b>.</li><li>Press <b>Set up this sheet</b>. The website adds the columns, colours, drop-downs, Summary and How to use tabs.</li><li>Press <b>Send a test row</b> to see it arrive.</li></ol><p>Old enquiries stay in the old sheet and in the Enquiries screen here.</p></div></div>
     </section>
     <!-- Team: role-based access -->
     <section class="view" data-view="team" hidden>
@@ -209,6 +239,30 @@
     <footer class="lc-f"><button class="del" id="lcDel" type="button"><span class="ms">delete</span>Delete enquiry</button><button class="btn ghost" id="lcDone" type="button">Close</button></footer>
   </div>
 </div>
+<!-- Add an enquiry by hand -->
+<div class="lc-back" id="addLeadEd" hidden>
+  <div class="lc" role="dialog" aria-modal="true" aria-labelledby="alTitle">
+    <header class="lc-h"><div class="lc-t"><h2 id="alTitle">Add an enquiry</h2><span>For enquiries that came by phone, WhatsApp, social media or a visit. It is saved here and in your Google Sheet.</span></div><button class="icon-btn" id="alClose" type="button" aria-label="Close"><span class="ms">close</span></button></header>
+    <div class="lc-body" data-lenis-prevent>
+      <div class="lc-sec"><h3>Where did it come from? <span class="req">Required</span></h3>
+        <div class="src-pick" id="alSource" role="radiogroup" aria-label="Where the enquiry came from"></div>
+        <div class="field al-where" id="alWhereWrap" hidden><label for="alWhere">Where exactly?</label><input id="alWhere" maxlength="40" placeholder="For example: exhibition, newspaper, signboard"></div>
+        <p class="al-err" data-for="source" hidden></p>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="alName">Customer name <span class="req">Required</span></label><input id="alName" maxlength="80" autocomplete="off"><p class="al-err" data-for="name" hidden></p></div>
+        <div class="field"><label for="alPhone">Phone / WhatsApp <span class="req">Required</span></label><input id="alPhone" maxlength="24" inputmode="tel" autocomplete="off" placeholder="03xx xxxxxxx"><p class="al-err" data-for="phone" hidden></p></div>
+        <div class="field"><label for="alArea">City / area <span class="opt">Optional</span></label><input id="alArea" maxlength="80" placeholder="For example: DHA, Islamabad"></div>
+        <div class="field"><label for="alBill">Monthly bill <span class="opt">Optional</span></label><select id="alBill"><option value="">Not known</option><option>Rs 20,000 to Rs 40,000</option><option>Rs 40,000 to Rs 70,000</option><option>Rs 70,000 to Rs 120,000</option><option>Rs 120,000 to Rs 200,000</option><option>Commercial / above Rs 200,000</option></select></div>
+        <div class="field span2"><label>Solution <span class="opt">Optional</span></label><div class="chips al-sol" id="alSol" role="radiogroup" aria-label="Solution"><button type="button" class="on" data-v="">Not decided</button><button type="button" data-v="On-Grid">On-Grid</button><button type="button" data-v="Hybrid">Hybrid</button><button type="button" data-v="Off-Grid">Off-Grid</button><button type="button" data-v="Captive">Captive</button><button type="button" data-v="BESS">BESS</button></div></div>
+        <div class="field"><label for="alSize">System / package <span class="opt">Optional</span></label><input id="alSize" maxlength="120" placeholder="For example: 10 kW hybrid"></div>
+        <div class="field"><label for="alDate">Enquiry date <span class="opt">Optional</span></label><input id="alDate" type="date"><p class="hint">Leave as today unless it came in earlier.</p></div>
+        <div class="field span2"><label for="alMsg">What they asked for <span class="opt">Optional</span></label><textarea id="alMsg" maxlength="600" placeholder="For example: wants a survey next week, roof is 2 kanal, load-shedding 6 hours"></textarea></div>
+      </div>
+    </div>
+    <footer class="lc-f"><span class="hint">Saved as New, with your name as the person who added it.</span><div class="pe-btns"><button class="btn ghost" id="alCancel" type="button">Cancel</button><button class="btn red" id="alSave" type="button"><span class="ms">save</span>Save enquiry</button></div></footer>
+  </div>
+</div>
 <!-- Project editor -->
 <div class="lc-back" id="projEd" hidden>
   <div class="lc" role="dialog" aria-modal="true" aria-labelledby="peTitle">
@@ -219,6 +273,6 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="admin.js?v=5c8e5e4498"></script>
+<script src="admin.js?v=2f16f65cb1"></script>
 </body>
 </html>
