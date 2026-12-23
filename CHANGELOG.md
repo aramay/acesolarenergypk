@@ -2,6 +2,21 @@
 
 Work by Umer Masood Studio for Ace Solar Energy.
 
+## Version 1.8 (23 Dec 2026): Enquiry sources, calculator sizing, Islamabad areas, tighter layout, new office address
+Website
+- Office address updated everywhere to 5th Floor, Anchor Arcade, Plaza No. 43, Street No. 10, Block C-Ext, Naval Anchorage, Islamabad (home, contact, Naval Anchorage, privacy and terms pages, and the search listing data).
+- Calculator: systems are now sized the way Ace's engineers size them. About 80% of the panels' rating must cover the daytime load and charge the battery at the night-time load's rate, rounded up to a whole kW; the monthly bill still sets the minimum. Example: 4 kW day and 2 kW night give an 8 kW system, 13 panels of 645 W.
+- Opening section example card: a time line under the solar curve with hour labels; the chosen time moves along it with the dot, and it can be dragged too. Sunrise and sunset markers above the curve. Winter hours now 7 AM to 5 PM.
+- Tighter layout: the space between sections is roughly halved on every page, and section headings sit closer to their content.
+- Credentials strip: each logo sits beside its title with the description underneath; the NEPRA / DISCO Compliant card now shows the NEPRA emblem; all four logos are trimmed to fill their tiles alike.
+- Why Ace Solar cards: the icon sits beside the title (and the "Net Metering pioneers" subtitle), with the description underneath, so the cards are shorter.
+- Survey form City: Islamabad is back as the first choice, and Islamabad's sectors and areas (for example G-11, Blue Area, Bani Gala, DHA Phase 2, Naval Anchorage) can be searched and picked.
+Dashboard and enquiries
+- Every enquiry shows where it came from: "Website", or "Website · via Facebook" (or another platform) when the visitor arrived from a link there.
+- The team can add enquiries by hand (phone call, walk-in, referral or other) from the dashboard; name, phone and source are required.
+- Coloured source badges and a "Came from" filter in the dashboard; the Google Sheet gets a Source column and an "Added by" column, with website enquiries shown as light-blue rows.
+- Google Sheets: Ace can connect a sheet through its own Google service account (uploaded by an admin in the dashboard, stored encrypted, with a step-by-step guide on the Sheets screen). The current sheet keeps its existing connection.
+
 ## Version 1.7 (22 Dec 2026): Solutions in one row with BESS, two-tab calculator, hero card, design polish
 Website
 - Solar Solutions: all five packages now sit in one row on one screen (no slider); three plus two on tablets and stacked on phones. Card text is shorter and the buttons are clearer.
@@ -111,7 +126,7 @@ Behind the scenes
 - Fixed the previous-arrow icon showing as text.
 - Fixed the gap between the header and the mobile menu.
 
-## Version 1.1 (10 Dec 2026): Revision 1 changes from the first meeting
+## Version 1.1 (10 Dec 2026): Changes from the first meeting
 - Menu: Solar Packages is a drop-down with the four packages; Solar Solutions is a plain link. Mobile menu matches.
 - "Compare all systems" is now "Open all packages"; the four solution cards open the packages pop-up from a click anywhere on the card.
 - Every package has an (i) button with a plain-English description, editable in the dashboard.

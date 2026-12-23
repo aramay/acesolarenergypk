@@ -18,6 +18,24 @@
   var C = null; // site content (content.json, overridden by the dashboard through /api/content)
   var fmt = function (n) { return Math.round(n).toLocaleString('en-PK'); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+
+  /* ---------- Where this visit came from (kept for the survey form's Source, e.g. "Website \u00b7 via Facebook") ---------- */
+  (function () {
+    try {
+      if (sessionStorage.getItem('ace-via-set')) return;
+      sessionStorage.setItem('ace-via-set', '1');
+      var q = new URLSearchParams(location.search), u = (q.get('utm_source') || '').toLowerCase(), host = '';
+      try { host = document.referrer ? new URL(document.referrer).hostname.toLowerCase() : ''; } catch (x) {}
+      if (host === location.hostname) host = '';
+      var s = u || host || (q.get('fbclid') ? 'facebook' : q.get('gclid') ? 'google' : q.get('ttclid') ? 'tiktok' : q.get('li_fat_id') ? 'linkedin' : '');
+      if (!s) return;
+      var M = [[/facebook|(^|\.)fb(\.|$)|^fb_/, 'Facebook'], [/instagram|^ig$/, 'Instagram'], [/tiktok/, 'TikTok'], [/linkedin|lnkd\.in/, 'LinkedIn'], [/youtube|youtu\.be/, 'YouTube'], [/whatsapp|wa\.me/, 'WhatsApp'], [/google/, 'Google'], [/bing/, 'Bing']];
+      var via = '';
+      M.some(function (m) { if (m[0].test(s)) { via = m[1]; return true; } return false; });
+      if (!via) via = s.replace(/^www\./, '').replace(/[^a-z0-9.\-]/g, '').slice(0, 40);
+      sessionStorage.setItem('ace-via', via);
+    } catch (x) {}
+  })();
   var telHref = function (p) { return 'tel:' + String(p).replace(/[^\d+]/g, ''); };
 
   /* ---------- Content ---------- */
@@ -320,7 +338,11 @@
 
   /* ---------- System calculator: daytime load, night-time load and bill in; plant, panels, battery, savings and payback out ---------- */
   // Estimate settings (one place to change them). Figures are guidance only: the final design comes after the site survey.
-  var CALC = { panelW: 645, yearKwh: 1450, dayKwhPerKw: 4, dayHours: 8, backupHours: 6, usable: 0.9, tariff: 60, plantPerKw: 172800, batPerKwh: 60000, panelM2: 2.7 };
+  // Sizing follows Ace Solar's engineers: the panels give about 80% of their rating (derate), and that output must run the
+  // daytime load and, at the same time, charge the battery at the night-time load's rate (it recharges over about
+  // chargeHours of sun, the same hours it covers at night). The bill check makes sure the system also covers the units on the bill.
+  // Example: 4 kW day + 2 kW night -> (4 + 2) / 0.8 = 7.5 kW -> 8 kW system -> 13 panels of 645 W (8.4 kWp).
+  var CALC = { panelW: 645, derate: 0.8, chargeHours: 6, yearKwh: 1450, backupHours: 6, usable: 0.9, tariff: 60, plantPerKw: 172800, batPerKwh: 60000, panelM2: 2.7 };
   var bill = $('#bill'), dayL = $('#dayLoad'), nightL = $('#nightLoad'), calcOut = $('#calcOut'), last = null, calcMode = 'own', lastPreset = '10 Marla';
   var kwTxt = function (v) { return (Math.round(v * 10) / 10) + ' kW'; };
   function hint(v, steps) { for (var i = 0; i < steps.length; i++) if (v <= steps[i][0]) return steps[i][1]; return steps[steps.length - 1][1]; }
@@ -338,8 +360,10 @@
     var b = +bill.value, d = +dayL.value, n = +nightL.value, C = CALC;
     var units = b / C.tariff, annualUnits = units * 12;
     var bat = n > 0 ? Math.max(5, Math.ceil(n * C.backupHours / C.usable / 2.5) * 2.5) : 0;
-    var loadKw = (d * C.dayHours + bat / C.usable) / C.dayKwhPerKw, billKw = annualUnits / C.yearKwh;
-    var panels = Math.max(3, Math.ceil(Math.max(loadKw, billKw) * 1000 / C.panelW)), plant = panels * C.panelW / 1000;
+    var chargeKw = n * C.backupHours / C.chargeHours;            // battery charging power while the sun is up
+    var loadKw = (d + chargeKw) / C.derate, billKw = annualUnits / C.yearKwh;
+    var systemKw = Math.ceil(Math.max(loadKw, billKw) - 1e-9);   // rounded up to the next whole kW, as Ace sizes systems
+    var panels = Math.max(3, Math.ceil(systemKw * 1000 / C.panelW - 1e-9)), plant = panels * C.panelW / 1000;
     var offset = Math.min(plant * C.yearKwh, annualUnits), save = Math.round(offset * C.tariff / 1000) * 1000;
     var cost = plant * C.plantPerKw + bat * C.batPerKwh, pay = save > 0 ? cost / save : 0;
     return { b: b, d: d, n: n, bat: bat, panels: panels, plant: plant, save: save, pay: pay };
@@ -420,10 +444,10 @@
     function items() {
       var q = inp.value.trim().toLowerCase(), out = [];
       Object.keys(data).forEach(function (p) { if (prov && p !== prov) return; data[p].forEach(function (c) { var i = c.toLowerCase().indexOf(q); if (!q || i > -1) out.push({ c: c, p: p, r: i }); }); });
-      out.sort(function (a, b) { return (a.r > 0) - (b.r > 0) || a.c.localeCompare(b.c); });
+      out.sort(function (a, b) { return (a.r > 0) - (b.r > 0) || (b.c === b.p) - (a.c === a.p) || a.c.localeCompare(b.c, undefined, { numeric: true }); });
       return out.slice(0, 8);
     }
-    function lab(o) { return o.p === 'Islamabad' ? 'Islamabad (ICT)' : o.c + ', ' + o.p; }
+    function lab(o) { return o.p === 'Islamabad' ? (o.c === 'Islamabad' ? 'Islamabad (ICT)' : o.c + ', Islamabad') : o.c + ', ' + o.p; }
     function show() {
       if (inp._picked) { inp._picked = false; return; }
       load().then(function () {
@@ -494,7 +518,7 @@
     var data;
     waitToken().then(function () {
       data = Object.fromEntries(new FormData(form).entries());
-      data.page = location.href; data.submittedAt = new Date().toISOString();
+      data.page = location.href; data.submittedAt = new Date().toISOString(); try { data.via = sessionStorage.getItem('ace-via') || ''; } catch (x) {}
       return fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
     })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || 'send'); return j; }); })
@@ -650,10 +674,11 @@
         return h12 + ':' + (mm < 10 ? '0' : '') + mm + ' ' + ap;
       };
       var fmtKw = function (v) { return v >= 100 ? String(Math.round(v)) : v.toFixed(1); };
-      var SEASON = { summer: { start: 6, end: 18, peak: 0.84, bill: 90 }, winter: { start: 7, end: 19, peak: 0.70, bill: 75 } };
+      var SEASON = { summer: { start: 6, end: 18, peak: 0.84, bill: 90 }, winter: { start: 7, end: 17, peak: 0.70, bill: 75 } };
       var SUB = { hybrid: 'Residential, battery backup, near-zero WAPDA bill', ongrid: 'Net Billing, no battery, extra units credited against your bill', offgrid: 'Standalone with batteries, no grid connection and no grid bill' };
       var kwIn = $('#scKw'), typeSel = $('#scType'), season = 'summer', kw = 15, type = 'hybrid';
       var seasonBtns = $$('.sc-season button');
+      var timeBox = $('#scTime'), readEl = $('#scRead'), stFill = $('#stFill'), stMark = $('#stMark'), stTicks = $('#stTicks'), stLabels = $('#stLabels'), ticksFor = '';
       var set = function (v) {
         t = Math.min(0.98, Math.max(0.02, v));
         var S = SEASON[season], hour = S.start + (S.end - S.start) * t;
@@ -666,6 +691,22 @@
         $('#axStart').textContent = clock(S.start); $('#axEnd').textContent = clock(S.end);
         $('#axPeak').textContent = 'Peak at midday, ' + fmtKw(peakKw) + ' kW';
         $('#scRead').textContent = clock(hour);
+        // Time line under the curve: the green time rides along it with the dot
+        var pct = t * 100, tw = timeBox.clientWidth, lw = readEl.offsetWidth, lx = tw * t;
+        stFill.style.width = pct + '%'; stMark.style.left = pct + '%';
+        readEl.style.transform = 'translateX(' + Math.max(0, Math.min(tw - lw, lx - lw / 2)) + 'px)';
+        if (ticksFor !== season) {
+          ticksFor = season; var hrs = S.end - S.start, h = '';
+          for (var k = 0; k <= hrs; k++) h += '<i style="left:' + (k / hrs * 100) + '%"' + (k * 2 === hrs ? ' class="mid"' : '') + '></i>';
+          stTicks.innerHTML = h;
+          // Hour labels every 2 hours (6 AM, 8 AM ... 6 PM in summer; 7 AM ... 5 PM in winter)
+          var lb = '';
+          for (var q = 0; q <= hrs; q += 2) {
+            var hr = S.start + q, cls = q === 0 ? ' class="first"' : (q + 2 > hrs && q === hrs ? ' class="last"' : '');
+            lb += '<span style="left:' + (q / hrs * 100) + '%"' + cls + '>' + ((hr % 12) || 12) + ' ' + (hr >= 12 ? 'PM' : 'AM') + '</span>';
+          }
+          stLabels.innerHTML = lb;
+        }
         dot.setAttribute('aria-valuemin', S.start * 60); dot.setAttribute('aria-valuemax', S.end * 60);
         dot.setAttribute('aria-valuenow', Math.round(hour * 60));
         dot.setAttribute('aria-valuetext', clock(hour) + ', output ' + fmtKw(yieldKw) + ' kW');
@@ -688,6 +729,11 @@
       plot.addEventListener('pointermove', function (e) { if (dragging) fromPointer(e); });
       var end = function () { dragging = false; dot.classList.remove('on'); };
       plot.addEventListener('pointerup', end); plot.addEventListener('pointercancel', end);
+      var fromTime = function (e) { var r = timeBox.getBoundingClientRect(); set((e.clientX - r.left) / r.width); };
+      timeBox.addEventListener('pointerdown', function (e) { dragging = true; dot.classList.add('on'); try { timeBox.setPointerCapture(e.pointerId); } catch (x) {} fromTime(e); e.preventDefault(); });
+      timeBox.addEventListener('pointermove', function (e) { if (dragging) fromTime(e); });
+      timeBox.addEventListener('pointerup', end); timeBox.addEventListener('pointercancel', end);
+      window.addEventListener('resize', function () { set(t); });
       dot.addEventListener('keydown', function (e) {
         var step = { ArrowLeft: -0.025, ArrowDown: -0.025, ArrowRight: 0.025, ArrowUp: 0.025, PageDown: -0.1, PageUp: 0.1 }[e.key];
         if (e.key === 'Home') { set(0.02); e.preventDefault(); } else if (e.key === 'End') { set(0.98); e.preventDefault(); }

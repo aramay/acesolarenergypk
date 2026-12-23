@@ -9,7 +9,7 @@ body.inner{overflow-x:hidden}
 .ph-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
 .upd{margin-top:14px;color:var(--mut);font-size:15px}
 .ph-h .ln{display:block;overflow:hidden;padding-bottom:.22em;margin-bottom:-.16em}.ph-h .ln>span{display:block}
-.sec.tight{padding:clamp(40px,5vw,72px) 0}
+.sec.tight{padding:clamp(26px,3vw,40px) 0}
 /* reveal on scroll */
 .rv{opacity:0;transform:translateY(22px);transition:opacity .7s var(--e),transform .7s var(--e)}
 .rv.in{opacity:1;transform:none}
