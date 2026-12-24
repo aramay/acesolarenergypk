@@ -17,7 +17,7 @@
 <script>(function(){var t;try{t=localStorage.getItem('ace-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t)})();</script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL@24,500,0..1&display=block" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=9ac5031d60">
+<link rel="stylesheet" href="admin.css?v=6113cae017">
 </head>
 <body>
 <!-- Sign in -->
@@ -33,8 +33,30 @@
     <div class="pass-wrap"><input id="pass" type="password" autocomplete="current-password" required><button type="button" class="eye" id="eye" aria-label="Show password"><span class="ms">visibility</span></button></div>
     <p class="err" id="loginErr" hidden></p>
     <button class="btn red big" type="submit">Sign in <span class="ms">arrow_forward</span></button>
+    <button class="linkish" id="forgot" type="button">Forgot password?</button>
     <a class="back" href="./"><span class="ms">arrow_back</span>Back to website</a>
   </form>
+  <form class="login-card" id="resetForm" hidden>
+    <img data-logo src="img/ace-logo-light.png" alt="Ace Solar Energy" width="170" height="65">
+    <h1>Forgot password?</h1>
+    <p>Owner account (admin): enter your recovery code and choose a new password. Team members: ask your admin to set a new one.</p>
+    <label for="rcCode">Recovery code</label>
+    <input id="rcCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" required>
+    <label for="rcNew">New password</label>
+    <input id="rcNew" type="password" autocomplete="new-password" required>
+    <label for="rcAgain">Type it again</label>
+    <input id="rcAgain" type="password" autocomplete="new-password" required>
+    <p class="err" id="rcErr" hidden></p>
+    <button class="btn red big" id="rcSave" type="submit">Set new password <span class="ms">arrow_forward</span></button>
+    <button class="linkish" id="rcBack" type="button">Back to sign in</button>
+  </form>
+  <div class="login-card" id="codeCard" hidden>
+    <h1>Save your recovery code</h1>
+    <p>Your password has been changed. If you forget it, this code is the way back in. It is shown only once, and it replaces any earlier code.</p>
+    <output class="rcode" id="codeText"></output>
+    <button class="btn ghost" id="codeCopy" type="button"><span class="ms">content_copy</span>Copy code</button>
+    <button class="btn red big" id="codeDone" type="button">I have saved it <span class="ms">arrow_forward</span></button>
+  </div>
 </div>
 
 <div class="app" id="app" hidden>
@@ -150,38 +172,30 @@
           <div class="field span2"><label for="sheetUrl">Google Sheet link</label><input id="sheetUrl" placeholder="https://docs.google.com/spreadsheets/d/..."><p class="hint">Copy it from your browser's address bar while the sheet is open.</p></div>
           <div class="field"><label for="sheetTab">Tab name</label><input id="sheetTab" placeholder="Website Leads"><p class="hint">Created and laid out automatically if it doesn't exist.</p></div>
         </div>
-        <p class="robot-state" id="robotState" role="status"></p>
-        <div class="row-btns"><button class="btn red" id="saveSheet" type="button"><span class="ms">save</span>Save sheet</button><button class="btn ghost" id="checkSheet" type="button" hidden><span class="ms">sync</span>Check connection</button><button class="btn ghost" id="setupSheet" type="button" hidden><span class="ms">auto_fix_high</span>Set up this sheet</button><button class="btn ghost" id="testSheet" type="button"><span class="ms">send</span>Send a test row</button><a class="btn ghost" id="openSheet" target="_blank" rel="noopener"><span class="ms">open_in_new</span>Open sheet</a></div>
+        <p class="robot-state" id="sheetState" role="status"></p>
+        <div class="row-btns"><button class="btn red" id="saveSheet" type="button"><span class="ms">save</span>Save sheet</button><button class="btn ghost" id="checkSheet" type="button" hidden><span class="ms">sync</span>Check connection</button><button class="btn ghost" id="testSheet" type="button"><span class="ms">send</span>Send a test row</button><a class="btn ghost" id="openSheet" target="_blank" rel="noopener"><span class="ms">open_in_new</span>Open sheet</a></div>
       </div>
 
-      <div class="card robot" id="robotCard">
-        <div class="robot-h"><span class="ms">smart_toy</span><div><b>Website robot</b><p>A Google robot account that belongs to your own Google account. It lets you connect any new sheet yourself: share the sheet with the robot's email and paste the link above. Your current sheet keeps working without it.</p></div></div>
-        <div id="robotOn" hidden>
-          <div class="robot-mail"><code id="robotMail"></code><button class="btn ghost" id="copyRobot" type="button"><span class="ms">content_copy</span>Copy email</button><button class="btn ghost" id="removeRobot" type="button"><span class="ms">link_off</span>Remove robot</button></div>
-          <p class="hint">Share a sheet with this email as <b>Editor</b> to connect it. Untick "Notify people" when you share.</p>
-        </div>
-        <div id="robotOff" hidden>
-          <p class="robot-off"><span class="ms">info</span>Not set up yet. Follow the steps below once (about 10 minutes), then upload the key file here.</p>
-          <div class="robot-up"><label class="btn ghost" for="robotFile"><span class="ms">upload_file</span><span id="robotFileName">Choose the key file (.json)</span></label><input type="file" id="robotFile" accept=".json,application/json" hidden><button class="btn red" id="connectRobot" type="button" disabled><span class="ms">link</span>Connect robot</button></div>
-          <p class="hint" id="robotAdminOnly" hidden>Only an admin can connect the robot.</p>
-        </div>
-        <details class="guide" id="robotGuide">
-          <summary><span class="ms">menu_book</span>How to create the website robot (one time)</summary>
-          <p>Do this in the Google account that owns your enquiries sheet. It is free and needs no card.</p>
+      <div class="card robot" id="connectCard">
+        <div class="robot-h"><span class="ms">link</span><div><b>Connect your Google Sheet</b><p>A one-time setup in the Google account that owns your sheet. About five minutes.</p></div></div>
+        <details class="guide" id="connectGuide">
+          <summary><span class="ms">menu_book</span><span id="connectSummary">Setup steps</span></summary>
           <ol class="steps">
-            <li><b>Open Google Cloud.</b> Go to <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">console.cloud.google.com</a> and sign in with your company Google account. If Google asks, choose Pakistan and accept the terms.</li>
-            <li><b>Create a project.</b> At the top of the page, click the project list, then <b>New project</b>. Name it <b>Ace Website</b> and press <b>Create</b>. When it is ready, make sure <b>Ace Website</b> is selected at the top.</li>
-            <li><b>Turn on Google Sheets.</b> In the search bar at the top, type <b>Google Sheets API</b>, open it and press <b>Enable</b>.</li>
-            <li><b>Create the robot.</b> Search for <b>Service accounts</b> and open it. Press <b>Create service account</b>, name it <b>ace-website</b>, press <b>Create and continue</b>, skip the optional steps and press <b>Done</b>.</li>
-            <li><b>Download its key.</b> Click the robot you just made, open the <b>Keys</b> tab, then <b>Add key</b> &rsaquo; <b>Create new key</b> &rsaquo; <b>JSON</b> &rsaquo; <b>Create</b>. A small .json file downloads to your computer.</li>
-            <li><b>Connect it here.</b> Above, press <b>Choose the key file</b>, pick that file and press <b>Connect robot</b>. The robot's email appears.</li>
-            <li><b>Delete the key file</b> from your Downloads folder and empty the Recycle Bin. The website keeps its own protected copy. Do not send the file to anyone.</li>
+            <li><b>Copy the script.</b><div class="row-btns"><button class="btn ghost" id="copyScript" type="button"><span class="ms">content_copy</span>Copy script</button></div><textarea class="script-box" id="scriptBox" readonly hidden aria-label="Script to copy" spellcheck="false"></textarea></li>
+            <li><b>Open your sheet</b> signed in as its owner, then <b>Extensions</b> &rsaquo; <b>Apps Script</b>.</li>
+            <li><b>Paste.</b> Delete everything in the editor, paste the script and press <b>Save</b>.</li>
+            <li><b>Deploy</b> &rsaquo; <b>New deployment</b> &rsaquo; gear &rsaquo; <b>Web app</b>. Execute as <b>Me</b>, Who has access <b>Anyone</b>. Press <b>Deploy</b>.</li>
+            <li><b>Allow access.</b> Choose your account. If Google says it has not verified the app, press <b>Advanced</b>, then <b>Go to project</b>, then <b>Allow</b>. The script is your own.</li>
+            <li><b>Copy the Web app link</b>, paste it below and press <b>Connect</b>.</li>
           </ol>
-          <p class="hint">If Google says that creating keys is turned off for your organisation, send us a message and we will help.</p>
+          <div class="field"><label for="scriptUrl">Web app link</label><input id="scriptUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></div>
+          <p class="err" id="scriptErr" hidden></p>
+          <div class="row-btns"><button class="btn red" id="connectScript" type="button"><span class="ms">link</span>Connect</button></div>
         </details>
+        <p class="hint" id="connectAdminOnly" hidden>Only an admin can set up the connection.</p>
       </div>
 
-      <div class="card tip"><span class="ms">lightbulb</span><div><b>Moving to a new sheet later?</b><ol class="steps"><li>Create a new sheet in any Google account.</li><li>Press <b>Share</b> in the sheet, paste the website robot's email, choose <b>Editor</b> and share.</li><li>Paste the sheet's link above and press <b>Save sheet</b>.</li><li>Press <b>Set up this sheet</b>. The website adds the columns, colours, drop-downs, Summary and How to use tabs.</li><li>Press <b>Send a test row</b> to see it arrive.</li></ol><p>Old enquiries stay in the old sheet and in the Enquiries screen here.</p></div></div>
+      <div class="card tip"><span class="ms">lightbulb</span><div><b>Moving to a new sheet later?</b><ol class="steps"><li>Create the sheet in the same Google account, or share it with that account as <b>Editor</b>.</li><li>Paste its link above and press <b>Save sheet</b>. That is all.</li></ol><p class="hint">Old enquiries stay in the old sheet and in the Enquiries screen here.</p></div></div>
     </section>
     <!-- Team: role-based access -->
     <section class="view" data-view="team" hidden>
@@ -200,6 +214,18 @@
         <label class="switch"><input type="checkbox" id="ufActive" checked><span></span>Account active</label>
         <p class="err" id="ufErr" hidden></p>
         <div class="row-btns"><button class="btn red" id="ufSave" type="button"><span class="ms">save</span>Save team member</button><button class="btn ghost" id="ufCancel" type="button">Cancel</button></div>
+      </div>
+      <div class="card" id="pwForm" hidden>
+        <div class="card-h"><h2>Change owner password</h2><button class="icon-btn" id="pwClose" type="button" aria-label="Close"><span class="ms">close</span></button></div>
+        <div class="grid3">
+          <div class="field"><label for="pwNow">Current password</label><input id="pwNow" type="password" autocomplete="current-password"></div>
+          <div class="field"><label for="pwNew">New password</label><input id="pwNew" type="password" autocomplete="new-password"><p class="hint">At least 10 characters.</p></div>
+          <div class="field"><label for="pwAgain">Type it again</label><input id="pwAgain" type="password" autocomplete="new-password"></div>
+        </div>
+        <label class="switch"><input type="checkbox" id="pwShow"><span></span>Show passwords</label>
+        <p class="hint">Changing it signs the owner account out on every other device.</p>
+        <p class="err" id="pwErr" hidden></p>
+        <div class="row-btns"><button class="btn red" id="pwSave" type="button"><span class="ms">lock_reset</span>Change password</button><button class="btn ghost" id="pwCancel" type="button">Cancel</button></div>
       </div>
       <div class="card flush"><div id="userList"></div></div>
     </section>
@@ -273,6 +299,6 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="admin.js?v=2f16f65cb1"></script>
+<script src="admin.js?v=92ce9aaa70"></script>
 </body>
 </html>

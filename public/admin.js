@@ -76,6 +76,36 @@
   }
   $('#loginForm').addEventListener('submit', function (e) { e.preventDefault(); signIn($('#user').value.trim(), $('#pass').value); });
   $('#eye').addEventListener('click', function () { var i = $('#pass'); i.type = i.type === 'password' ? 'text' : 'password'; this.firstChild.textContent = i.type === 'password' ? 'visibility' : 'visibility_off'; });
+  /* ---------- Recovery code and forgotten password ---------- */
+  var afterCode = null;
+  function loginCard(id) { ['loginForm', 'resetForm', 'codeCard'].forEach(function (c) { document.getElementById(c).hidden = c !== id; }); }
+  function showCode(code, done) {
+    afterCode = done; $('#codeText').textContent = code;
+    $('#app').hidden = true; $('#login').hidden = false; loginCard('codeCard'); window.scrollTo(0, 0);
+  }
+  $('#codeDone').addEventListener('click', function () { var done = afterCode; afterCode = null; $('#codeText').textContent = ''; loginCard('loginForm'); if (done) done(); });
+  $('#codeCopy').addEventListener('click', function () {
+    var b = this;
+    navigator.clipboard.writeText($('#codeText').textContent).then(function () { b.lastChild.textContent = 'Copied'; }, function () { b.lastChild.textContent = 'Select the code and copy it'; });
+  });
+  $('#forgot').addEventListener('click', function () { $('#rcErr').hidden = true; $('#rcCode').value = $('#rcNew').value = $('#rcAgain').value = ''; loginCard('resetForm'); $('#rcCode').focus(); });
+  $('#rcBack').addEventListener('click', function () { loginCard('loginForm'); });
+  $('#resetForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = $('#rcErr'), next = $('#rcNew').value, btn = $('#rcSave');
+    function say(m) { err.textContent = m; err.hidden = false; }
+    err.hidden = true;
+    if (next.length < 10) return say('Use at least 10 characters.');
+    if (next !== $('#rcAgain').value) return say('The two new passwords do not match.');
+    btn.disabled = true;
+    fetch('/api/auth', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'reset', code: $('#rcCode').value, password: next }) })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.ok) return say(j.error || 'Could not reset the password.');
+        token = j.token; try { sessionStorage.setItem('ace-tok', token); } catch (x) {}
+        $('#rcCode').value = $('#rcNew').value = $('#rcAgain').value = '';
+        showCode(j.recoveryCode, load);
+      }).catch(function () { say('Could not reach the server. Check your connection.'); }).then(function () { btn.disabled = false; });
+  });
   function logout() {
     if (dirty && !confirm('You have unsaved changes. Sign out anyway?')) return;
     var t = token; dirty = false;
@@ -389,73 +419,46 @@
   function renderSheet() {
     $('#sheetUrl').value = D.settings.sheetUrl; $('#sheetTab').value = D.settings.sheetTab; $('#openSheet').href = D.settings.sheetUrl;
     var s = $('#sheetStatus'); s.textContent = D.sheetsConnected ? 'Connected' : 'Not connected'; s.classList.toggle('off', !D.sheetsConnected);
-    var on = !!D.robotEmail;
-    $('#robotOn').hidden = !on; $('#robotOff').hidden = on; $('#robotMail').textContent = D.robotEmail || '';
-    $('#removeRobot').hidden = !D.canRobot; $('#connectRobot').hidden = !D.canRobot; $('#robotAdminOnly').hidden = !!D.canRobot;
-    $('#checkSheet').hidden = !on; $('#robotGuide').open = !on && !sheetChecked;
-    if (on && !sheetChecked) { sheetChecked = true; checkSheet(true); }
-    else if (!on) showCheck(null);
+    $('#checkSheet').hidden = !D.scriptUrl;
+    $('#connectGuide').hidden = !D.canConnect; $('#connectAdminOnly').hidden = !!D.canConnect;
+    $('#connectGuide').open = !D.sheetsConnected;
+    $('#connectSummary').textContent = D.sheetsConnected ? 'Connect again (only if the Google account changes)' : 'Setup steps';
+    showCheck(null);
   }
-  var sheetChecked = false;
   function showCheck(c) {
-    var p = $('#robotState'), ok = c && c.ok;
-    if (!D.robotEmail) {
-      p.className = 'robot-state ' + (D.sheetsConnected ? 'ok' : 'bad');
-      p.innerHTML = D.sheetsConnected ? '<span class="ms">check_circle</span>Enquiries are reaching this sheet through its current connection.' : '<span class="ms">info</span>Not connected yet.';
-      $('#setupSheet').hidden = true; return;
-    }
+    var p = $('#sheetState'), ok = c ? c.ok : D.sheetsConnected;
     p.className = 'robot-state ' + (ok ? 'ok' : 'bad');
-    if (ok) p.innerHTML = '<span class="ms">check_circle</span>Connected to "' + esc(c.title) + '". ' + (c.ready ? 'The "' + esc(D.settings.sheetTab) + '" tab is set up and ready.' : 'Press Set up this sheet to lay out the "' + esc(D.settings.sheetTab) + '" tab.');
-    else if (c && c.code === 'no-access') p.innerHTML = '<span class="ms">info</span>' + (D.sheetsConnected ? 'Enquiries reach this sheet through its current connection. ' : '') + 'The website robot is not shared on this sheet. That is fine for your current sheet; for a new sheet, share it with the robot\u2019s email as Editor, then press Check connection.';
-    else p.innerHTML = '<span class="ms">error</span>' + esc((c && c.error) || 'Could not check the sheet.');
-    $('#setupSheet').hidden = !(ok && !c.ready);
+    p.innerHTML = c && !c.ok ? '<span class="ms">error</span>' + esc(c.error) : ok ? '<span class="ms">check_circle</span>Enquiries are sent to this sheet.' : '<span class="ms">info</span>Not connected yet. Follow the steps below once.';
   }
-  function checkSheet(quiet) {
-    var b = $('#checkSheet'); b.disabled = true;
-    return api('POST', { check: true }).then(function (j) { showCheck(j.check); if (!quiet) toast(j.check && j.check.ok ? 'The website robot can open this sheet.' : 'The robot cannot open this sheet yet. See the note.', !(j.check && j.check.ok)); })
-      .catch(function () { if (!quiet) toast('Could not reach the server.', true); }).then(function () { b.disabled = false; });
-  }
-  var robotText = '';
-  $('#robotFile').addEventListener('change', function () {
-    var f = this.files && this.files[0]; robotText = ''; $('#connectRobot').disabled = true;
-    if (!f) return;
-    if (f.size > 10000) { toast('That file is too large to be a robot key.', true); return; }
-    $('#robotFileName').textContent = f.name;
-    var r = new FileReader(); r.onload = function () { robotText = String(r.result || ''); $('#connectRobot').disabled = !robotText; }; r.readAsText(f);
-  });
-  $('#connectRobot').addEventListener('click', function () {
-    var b = this; if (!robotText) return; b.disabled = true;
-    api('POST', { robotKey: robotText }).then(function (j) {
-      if (!j.ok) return toast(j.error || 'Could not connect the robot.', true);
-      robotText = ''; $('#robotFile').value = ''; $('#robotFileName').textContent = 'Choose the key file (.json)';
-      D.robotEmail = j.robotEmail; renderSheet(); if (j.check) showCheck(j.check);
-      toast('Website robot connected. You can now delete the key file from your computer.');
-    }).catch(function () { toast('Could not reach the server.', true); }).then(function () { b.disabled = !robotText; });
-  });
-  $('#removeRobot').addEventListener('click', function () {
-    if (!confirm('Remove the website robot? Your current sheet keeps its connection. Sheets connected only through the robot stop receiving enquiries until you connect it again.')) return;
-    api('POST', { robotRemove: true }).then(function (j) { if (!j.ok) return toast(j.error, true); D.robotEmail = ''; sheetChecked = false; renderSheet(); toast('Website robot removed.'); });
-  });
-  $('#copyRobot').addEventListener('click', function () {
-    var m = D.robotEmail || ''; (navigator.clipboard ? navigator.clipboard.writeText(m) : Promise.reject()).then(function () { toast('Robot email copied.'); }, function () { prompt('Copy this email:', m); });
-  });
-  $('#checkSheet').addEventListener('click', function () { checkSheet(false); });
-  $('#setupSheet').addEventListener('click', function () {
+  $('#copyScript').addEventListener('click', function () {
     var b = this; b.disabled = true;
-    api('POST', { setup: true }).then(function (j) { if (!j.ok) return toast(j.error, true); showCheck(j.check); toast('Sheet set up: columns, colours, drop-downs, Summary and How to use.'); })
-      .catch(function () { toast('Could not set up the sheet.', true); }).then(function () { b.disabled = false; });
+    api('POST', { scriptCode: true }).then(function (j) { if (!j.ok) return toast(j.error, true); var box = $('#scriptBox');
+      return (navigator.clipboard ? navigator.clipboard.writeText(j.code) : Promise.reject()).then(function () { box.hidden = true; toast('Script copied. Paste it into Apps Script.'); },
+        function () { box.value = j.code; box.hidden = false; box.focus(); box.select(); toast('Press Ctrl+C to copy the selected script.'); }); })
+      .catch(function () { toast('Could not reach the server.', true); }).then(function () { b.disabled = false; });
+  });
+  $('#connectScript').addEventListener('click', function () {
+    var b = this, err = $('#scriptErr'); err.hidden = true; b.disabled = true;
+    api('POST', { scriptUrl: $('#scriptUrl').value.trim() }).then(function (j) {
+      if (!j.ok) { err.textContent = j.error || 'Could not connect.'; err.hidden = false; return; }
+      $('#scriptUrl').value = ''; D.sheetsConnected = true; D.scriptUrl = 'set'; renderSheet(); renderHome(); toast('Google Sheet connected.');
+    }).catch(function () { toast('Could not reach the server.', true); }).then(function () { b.disabled = false; });
+  });
+  $('#checkSheet').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    api('POST', { check: true }).then(function (j) { showCheck(j.check); }).catch(function () { toast('Could not reach the server.', true); }).then(function () { b.disabled = false; });
   });
   $('#saveSheet').addEventListener('click', function () {
     var b = this; b.disabled = true;
     api('POST', { settings: { sheetUrl: $('#sheetUrl').value, sheetTab: $('#sheetTab').value } }).then(function (j) {
       if (!j.ok) return toast(j.error, true);
       D.settings = j.settings; renderSheet(); renderHome(); if (j.check) showCheck(j.check);
-      var warn = D.robotEmail && j.check && !j.check.ok; toast(warn ? 'Saved. If this is a new sheet, share it with the website robot.' : 'Saved. New enquiries go to "' + j.settings.sheetTab + '".', warn);
+      var warn = j.check && !j.check.ok; toast(warn ? 'Saved, but the sheet cannot be opened yet. See the note.' : 'Saved. New enquiries go to "' + j.settings.sheetTab + '".', warn);
     }).catch(function () { toast('Could not save. Check your connection.', true); }).then(function () { b.disabled = false; });
   });
   $('#testSheet').addEventListener('click', function () {
     var b = this; b.disabled = true;
-    api('POST', { test: true }).then(function (j) { j.ok ? toast('Test row added to your sheet.') : toast(j.error || 'The sheet did not accept the row. Check it is shared with the website robot.', true); })
+    api('POST', { test: true }).then(function (j) { j.ok ? toast('Test row added to your sheet.') : toast(j.error || 'The sheet did not accept the row. Press Check connection.', true); })
       .catch(function () { toast('Could not reach the sheet.', true); }).then(function () { b.disabled = false; });
   });
 
@@ -666,7 +669,7 @@
   function permTags(perms) { return PERM_INFO.filter(function (m) { return perms.indexOf(m.p) > -1; }).map(function (m) { return '<span class="ptag">' + m.name + '</span>'; }).join(''); }
   function initials(n) { return String(n).split(' ').map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase(); }
   function renderUsers() {
-    var ownerRow = '<div class="user owner-row"><div class="who"><span class="av">' + 'AS' + '</span><div><b>Ace Solar<span class="role admin">Owner</span></b><span>Username: admin</span></div></div><div class="ptags"><span class="ptag">Full access to everything</span></div><div class="user-acts"></div></div>';
+    var ownerRow = '<div class="user owner-row"><div class="who"><span class="av">' + 'AS' + '</span><div><b>Ace Solar<span class="role admin">Owner</span></b><span>Username: admin</span></div></div><div class="ptags"><span class="ptag">Full access to everything</span></div><div class="user-acts">' + (D.user.owner ? '<button class="btn ghost" data-pw type="button"><span class="ms">lock_reset</span>Change password</button>' : '') + '</div></div>';
     $('#userList').innerHTML = ownerRow + (USERS.length ? USERS.map(function (u) {
       var badge = !u.active ? '<span class="role off">Disabled</span>' : '<span class="role ' + u.role + '">' + (u.role === 'admin' ? 'Admin' : 'Staff') + '</span>';
       var self = D.user.id === u.id;
@@ -715,7 +718,30 @@
       closeForm(); loadUsers();
     }).catch(function () {}).then(function () { btn.disabled = false; });
   });
+  function pwToggle(open) {
+    $('#pwForm').hidden = !open; $('#pwErr').hidden = true; $('#pwShow').checked = false;
+    ['#pwNow', '#pwNew', '#pwAgain'].forEach(function (s) { $(s).value = ''; $(s).type = 'password'; });
+    if (open) { closeForm(); $('#pwNow').focus(); $('#pwForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  }
+  $('#pwClose').addEventListener('click', function () { pwToggle(false); }); $('#pwCancel').addEventListener('click', function () { pwToggle(false); });
+  $('#pwShow').addEventListener('change', function () { var t = this.checked ? 'text' : 'password'; ['#pwNow', '#pwNew', '#pwAgain'].forEach(function (s) { $(s).type = t; }); });
+  $('#pwSave').addEventListener('click', function () {
+    var btn = this, err = $('#pwErr'), next = $('#pwNew').value;
+    function say(m) { err.textContent = m; err.hidden = false; }
+    err.hidden = true;
+    if (!$('#pwNow').value) return say('Enter your current password.');
+    if (next.length < 10) return say('Use at least 10 characters.');
+    if (next !== $('#pwAgain').value) return say('The two new passwords do not match.');
+    btn.disabled = true;
+    call('/api/auth', 'POST', { action: 'password', current: $('#pwNow').value, password: next }).then(function (j) {
+      if (!j.ok) return say(j.error || 'Could not change the password.');
+      token = j.token; try { sessionStorage.setItem('ace-tok', token); } catch (x) {}
+      pwToggle(false);
+      showCode(j.recoveryCode, function () { $('#login').hidden = true; $('#app').hidden = false; toast('Your password has been changed.'); });
+    }).catch(function () {}).then(function () { btn.disabled = false; });
+  });
   $('#userList').addEventListener('click', function (e) {
+    if (e.target.closest('[data-pw]')) return pwToggle(true);
     var ed = e.target.closest('[data-edit]'), rm = e.target.closest('[data-remove]');
     if (ed) openForm(USERS.filter(function (u) { return u.id === ed.dataset.edit; })[0]);
     if (rm) {

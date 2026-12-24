@@ -2,6 +2,13 @@
 
 Work by Umer Masood Studio for Ace Solar Energy.
 
+## Version 1.9 (24 Dec 2026): Owner password change and recovery, simpler Google Sheet connection
+Dashboard
+- The owner account can change its password on the Team screen; other signed-in owner devices are signed out.
+- "Forgot password?" on the sign-in screen: a one-time recovery code, shown when the password is set, resets a forgotten password without email.
+- Google Sheets: the sheet's owner connects it once from their own Google account, using a script copied from the Sheets screen and the Web app link pasted back. No Google Cloud setup is needed; this replaces the service-account box.
+- "Check connection" confirms the script can open the sheet without writing a row.
+
 ## Version 1.8 (23 Dec 2026): Enquiry sources, calculator sizing, Islamabad areas, tighter layout, new office address
 Website
 - Office address updated everywhere to 5th Floor, Anchor Arcade, Plaza No. 43, Street No. 10, Block C-Ext, Naval Anchorage, Islamabad (home, contact, Naval Anchorage, privacy and terms pages, and the search listing data).

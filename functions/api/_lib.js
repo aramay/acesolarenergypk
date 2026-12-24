@@ -7,6 +7,7 @@
  */
 // Shared helpers for the Ace Solar preview API (Cloudflare Pages Functions + KV binding ACE).
 import { robot, appendRow } from './_gsheets.js';
+import { getScript } from './_script.js';
 export const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
@@ -31,7 +32,9 @@ export async function getSettings(env) {
 // shared with the robot; otherwise the older Apps Script connection is used, so a sheet connected before
 // the robot existed keeps working.
 export async function sendToSheet(env, settings, row) {
-  if (await robot(env)) {
+  const s = await getScript(env); // connected from the dashboard
+  if (s.url) env = { ACE: env.ACE, APPS_SCRIPT_URL: s.url, SHEETS_TOKEN: s.key };
+  if (!s.url && await robot(env)) {
     try { await appendRow(env, settings, row); return { ok: true, via: 'robot' }; }
     catch (e) { if (!env.APPS_SCRIPT_URL) return { ok: false, error: e.message }; } // any problem: use the earlier connection
   }
@@ -90,6 +93,28 @@ export async function newSession(env, uid) {
   return token;
 }
 export async function endSession(env, token) { if (token) await env.ACE.delete('sess:' + token); }
+// The owner's own password, once changed from the dashboard (KV "owner": { salt, hash, changedAt }).
+// Until then the ADMIN_PASSCODE secret applies. Deleting this key in Cloudflare brings the secret back.
+export async function getOwnerPassword(env) { return env.ACE.get('owner', 'json'); }
+export async function checkOwnerPassword(env, password) {
+  const rec = await getOwnerPassword(env);
+  return rec ? checkPassword(password, rec) : safeEqual(password, env.ADMIN_PASSCODE);
+}
+// One-time recovery code for "Forgot password?". Shown once; only a salted SHA-256 is stored.
+// The code is random (about 79 bits), so a fast hash is enough and keeps the request light.
+const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const plainCode = (code) => String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const codeHash = async (code, salt) => b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + plainCode(code))));
+export async function setOwnerPassword(env, password) {
+  const code = Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => CODE_CHARS[n % CODE_CHARS.length]).join('').replace(/.{4}(?=.)/g, '$&-');
+  const rsalt = b64(crypto.getRandomValues(new Uint8Array(16)));
+  await env.ACE.put('owner', JSON.stringify({ ...(await hashPassword(password)), rsalt, rhash: await codeHash(code, rsalt), changedAt: Date.now() }));
+  return code;
+}
+export async function checkRecoveryCode(env, code) {
+  const rec = await getOwnerPassword(env);
+  return !!(rec && rec.rhash && safeEqual(await codeHash(code, rec.rsalt), rec.rhash));
+}
 export const bearer = (request) => (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim();
 
 // Returns the signed-in person (with their effective permissions) or null.
@@ -98,7 +123,10 @@ export async function currentUser(request, env) {
   if (!token || !env.ACE) return null;
   const sess = await env.ACE.get('sess:' + token, 'json');
   if (!sess) return null;
-  if (sess.uid === 'owner') return OWNER;
+  if (sess.uid === 'owner') {
+    const rec = await getOwnerPassword(env); // a password change signs out every older owner session
+    return rec && sess.at < rec.changedAt ? null : OWNER;
+  }
   const u = (await getUsers(env)).find((x) => x.id === sess.uid);
   if (!u || u.active === false) return null; // deleted or disabled accounts lose access immediately
   return publicUser(u);

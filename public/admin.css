@@ -413,3 +413,10 @@ details.guide ol.steps{padding-left:22px;font-size:15px;line-height:1.6}details.
 details.guide a{color:inherit;text-decoration:underline}
 .tip ol.steps b,.tip ol.steps strong{display:inline;margin:0;font-size:inherit}
 .tip ol.steps{padding-left:22px}
+
+@media (max-width:640px){.owner-row .user-acts{grid-column:1/-1;order:4}.owner-row .user-acts .btn{width:100%}.owner-row .user-acts:empty{display:none}}
+
+.linkish{align-self:center;color:var(--tx2);font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px;padding:6px}.linkish:hover{color:var(--tx)}
+.rcode{display:block;text-align:center;font:800 20px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.04em;padding:16px 10px;border:1px dashed var(--line2);border-radius:14px;user-select:all;overflow-wrap:anywhere}
+.login-card[hidden]{display:none}
+.script-box{width:100%;height:120px;margin-top:10px;font:13px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
