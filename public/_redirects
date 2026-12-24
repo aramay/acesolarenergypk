@@ -1,0 +1,45 @@
+# _redirects for go-live, built 19 Dec 2026 from Ace's own sitemaps (page-sitemap.xml and post-sitemap.xml).
+# Every old page address is covered. All are 301 (permanent). Ends with a trailing-slash rule.
+# Source of the old list: acesolarenergypk.com/sitemap_index.xml (read 19 Dec 2026).
+
+# Main pages
+/contact/                 /contact                301
+/privacy-policy/          /privacy                301
+/net-metering/            /net-billing            301
+/calculator/              /#calculator            301
+/testimonials/            /#reviews               301
+/reviews/                 /#reviews               301
+/projects/                /#projects              301
+/who-we-are/              /#why                   301
+/about-us/                /#why                   301
+/about/                   /#why                   301
+/ourteam/                 /#why                   301
+
+# Solutions and packages (open the packages dashboard on the right tab)
+/on-grid-solar-packages/            /?pkg=ongrid     301
+/on-grid-solar-solutions/           /?pkg=ongrid     301
+/on-grid-grid-tie-solar-solutions/  /?pkg=ongrid     301
+/hybrid-solar-packages/             /?pkg=hybrid     301
+/hybrid-solar-system/               /?pkg=hybrid     301
+/hybrid-solar-solution/             /?pkg=hybrid     301
+/off-grid-solar-packages/           /?pkg=offgrid    301
+/off-grid-solar-solutions/          /?pkg=offgrid    301
+/captive-solar-packages/            /?pkg=captive    301
+/captive-solar-solutions/           /?pkg=captive    301
+/solar-packages/          /#solutions             301
+/solar-solutions/         /#solutions             301
+/our-services/            /#solutions             301
+/solar-energy-plants-service/       /#solutions   301
+/solar-panel-cleaning/    /#why                   301
+/solar-system-consultancy/          /#survey      301
+/online-system-monitoring/          /#why         301
+/after-sales-services/    /#why                   301
+
+# Blog (the new site has no blog; the net metering article goes to the Net Billing page)
+/discover-the-magic-of-net-metering-save-money-and-support-clean-energy-in-pakistan/  /net-billing  301
+/blogs/                                   /   301
+/surviving-sustainably-on-solar-energy-2022/        /  301
+/expanding-the-solar-supply-chain-finance/          /  301
+/addressing-wind-energy-innovation-challenges/      /  301
+/hello-world/             /                       301
+/sample-page/             /                       301

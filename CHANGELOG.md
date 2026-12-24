@@ -2,6 +2,11 @@
 
 Work by Umer Masood Studio for Ace Solar Energy.
 
+## Version 1.9.1 (24 Dec 2026): Repository matches the live website
+- Pages are the live versions: open to search engines, with sitemap, robots file and redirects from the old website addresses.
+- Removed the copy protection used before launch and an unused image preparation script.
+- Cloudflare configuration, Google Sheet script and README brought up to date.
+
 ## Version 1.9 (24 Dec 2026): Owner password change and recovery, simpler Google Sheet connection
 Dashboard
 - The owner account can change its password on the Team screen; other signed-in owner devices are signed out.
