@@ -473,7 +473,7 @@
     });
   })();
 
-  /* ---------- Survey form: Bootstrap-style validation, honeypot, Turnstile, Sheets via /api/lead ---------- */
+  /* ---------- Survey form: Bootstrap-style validation, spam trap, Turnstile, Sheets via /api/lead ---------- */
   var form = $('#leadForm');
   function prefill(sol, size) {
     var map = { ongrid: 'On-Grid', hybrid: 'Hybrid', offgrid: 'Off-Grid', captive: 'Captive', bess: 'BESS' };
@@ -504,13 +504,13 @@
     var err = $('#fErr'); err.hidden = true;
     if (bad.length) { $('#' + bad[0]).focus(); return; }
     var btn = $('#fSubmit'); btn.disabled = true; $('.lbl', btn).textContent = 'Sending...';
-    // Give the invisible security check up to 1.5 seconds to produce its token, then send either way.
+    // Give the security check up to 6 seconds to finish, then send either way (the server has the final say).
     var waitToken = function () {
       return new Promise(function (res) {
         var t0 = Date.now();
         (function poll() {
           var i = $('[name="cf-turnstile-response"]', form);
-          if ((i && i.value) || !window.turnstile || Date.now() - t0 > 1500) return res();
+          if ((i && i.value) || !window.turnstile || Date.now() - t0 > 6000) return res();
           setTimeout(poll, 200);
         })();
       });

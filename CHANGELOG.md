@@ -2,6 +2,11 @@
 
 Work by Umer Masood Studio for Ace Solar Energy.
 
+## Version 1.10 (25 Dec 2026): Security check on the survey form
+- A visible Cloudflare Turnstile check on the survey form; the website refuses enquiries that have not passed it.
+- The form waits a little longer for the check to finish before sending.
+- Sitemap date updated.
+
 ## Version 1.9.1 (24 Dec 2026): Repository matches the live website
 - Pages are the live versions: open to search engines, with sitemap, robots file and redirects from the old website addresses.
 - Removed the copy protection used before launch and an unused image preparation script.
